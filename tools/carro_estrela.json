@@ -1,0 +1,29 @@
+{
+ "_origem": "Car Concept, Khronos glTF Sample Assets, CC BY 4.0; a partir de 'Free concept car 004' de Unity Fan (dominio publico). Logotipos retirados.",
+ "rodar": 180, "escala": [0.93, 1, 1], "subir": 0, "avancar": -0.0855,
+ "grupos": {
+  "fora": ["^WheelFront", "^WheelRearL", "^Mesh_(89|91|93)", "License", "Emblem", "^Axles", "SteeringDash$"],
+  "roda": ["^WheelRearRRim", "^Mesh_95"], "travao": ["^WheelRearRBrake"],
+  "volante": ["^InteriorSteering(Wheel|Cylinder)"], "interior": ["^Interior"]
+ },
+ "volante_eixo": [0, 0.87, 0.655], "volante_inclina": -22,
+ "materiais": [
+  ["^Paint 1", {"nome": "pintura", "cor": [0.4, 0.01, 0.01], "metal": 0.6, "rug": 0.3, "duas_faces": true}],
+  ["^Paint 2", {"nome": "preto_brilhante", "cor": [0.02, 0.02, 0.022], "metal": 0.3, "rug": 0.25, "duas_faces": true}],
+  ["^Glass", {"nome": "vidro", "cor": [0.012, 0.014, 0.016], "rug": 0.03}],
+  ["^Headlight", {"nome": "luz_dia", "cor": [0.9, 0.95, 1], "rug": 0.2}],
+  ["^Brakelight", {"nome": "luz_presenca", "cor": [0.42, 0.008, 0.008], "rug": 0.1}],
+  ["^Signallight", {"nome": "luz_pisca", "cor": [0.6, 0.25, 0.02], "rug": 0.2}],
+  ["^Mirror", {"nome": "cromado", "cor": [0.8, 0.8, 0.82], "metal": 1, "rug": 0.05}],
+  ["^Rim1", {"nome": "jante_escura", "cor": [0.012, 0.012, 0.013], "metal": 0.6, "rug": 0.3}],
+  ["^Rim2", {"nome": "jante", "cor": [0.55, 0.56, 0.58], "metal": 1, "rug": 0.2}],
+  ["^Tiretread", {"nome": "pneu_piso", "cor": [0.012, 0.012, 0.012], "rug": 0.9, "normal": true, "repete": [1, 4]}],
+  ["^Tireside", {"nome": "pneu", "cor": [0.014, 0.014, 0.014], "rug": 0.75}],
+  ["^Disc", {"nome": "disco", "cor": [0.4, 0.4, 0.41], "metal": 1, "rug": 0.35, "duas_faces": true}],
+  ["^Brake$", {"nome": "pinca", "cor": [0.5, 0.01, 0.01], "metal": 0.2, "rug": 0.25}],
+  ["^Interior 3", {"nome": "interior_cor", "cor": [0.16, 0.012, 0.01], "rug": 0.6, "duas_faces": true}],
+  ["^Interior|^Panel|^Floormat", {"nome": "interior_tecido", "cor": [0.02, 0.02, 0.022], "rug": 0.75}],
+  ["^Hardware", {"nome": "cromado", "cor": [0.8, 0.8, 0.82], "metal": 1, "rug": 0.05}],
+  ["", {"nome": "preto", "cor": [0.012, 0.012, 0.013], "rug": 0.6, "duas_faces": true}]
+ ]
+}

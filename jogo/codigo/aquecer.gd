@@ -1,0 +1,45 @@
+class_name Aquecer extends Node3D
+## Mostra uma amostra minuscula de cada material do jogo atras do ecra de carregamento, para a placa grafica os preparar ai.
+## Sem isto, eram preparados quando apareciam pela primeira vez, a meio da conducao, e a imagem parava.
+static var feito := false
+
+static func tudo(p) -> void:
+	if feito or DisplayServer.get_name() == "headless": return
+	feito = true; var a := Aquecer.new(); p.add_child(a); await a._mostrar(p)
+func _amostra(m: Mesh, mat: Material = null, gi := GeometryInstance3D.GI_MODE_STATIC) -> MeshInstance3D:
+	var mi := MeshInstance3D.new(); mi.mesh = m; mi.gi_mode = gi; if mat: mi.material_override = mat
+	return mi
+func _por(n: Node3D, i: int) -> void:      # em grelha, pequenas, a frente da camara
+	add_child(n); n.position = Vector3((i % 12 - 5.5) * .12, (i / 12 - 3) * .1, 0); n.scale = Vector3.ONE * .002
+func _varias(m: Mesh, dados: bool) -> MultiMeshInstance3D:
+	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = dados; mm.mesh = m; mm.instance_count = 1; mm.set_instance_transform(0, Transform3D())
+	var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; return mi
+func _mostrar(p) -> void:
+	var w: Mundo = p.mundo; var i := 0
+	global_transform = p.cam.global_transform.translated_local(Vector3(0, 0, -1.2))
+	var ar := []; ar.resize(Mesh.ARRAY_MAX); ar[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(-9, 0, 0), Vector3(9, 0, 0), Vector3(0, 9, 0)]); ar[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.BACK, Vector3.BACK, Vector3.BACK]); ar[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2.ZERO, Vector2.RIGHT, Vector2.DOWN]); ar[Mesh.ARRAY_TEX_UV2] = ar[Mesh.ARRAY_TEX_UV]; ar[Mesh.ARRAY_COLOR] = PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE]); ar[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 1])
+	for k in w.mats: var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar, [], {}, w.formato(k)); m.surface_set_material(0, w.mats[k]); _por(_amostra(m), i); i += 1
+	for m in [w.malha_cand, w.malha_poste, w.malha_torre] + w.arv_malhas: _por(_varias(m, false), i); i += 1
+	_por(_varias(w.imp_malha, true), i); i += 1
+	_por(_amostra(p.semaforos.malha), i); i += 1; _por(_amostra(p.policia.malha_radar), i); i += 1; _por(_amostra(p.locais.malha), i); i += 1; _por(_amostra(p.policia.malha_placa), i); i += 1; _por(_amostra(QuadMesh.new(), Mundo.material_placa()), i); i += 1
+	var vistos := {}
+	for l in w.adereços_bloco.values():
+		for a in l:
+			if a.t in ["stop", "give_way", "paragem", "localidade", "candeeiro", "poste", "torre"] or vistos.has(a.t) or a.get("k", "") == "casas": continue
+			vistos[a.t] = true; _por(w._no_adereço(a, Vector3(a.x, a.y, a.z)), i); i += 1
+	for k in Transito.MODELOS.size(): var n := Node3D.new(); p.transito.vestir(n, k); _por(n, i); i += 1
+	for k in ["escuro", "azul", "luz"]: _por(_amostra(Perseguicao.malha_caixa(), Perseguicao.material(k)), i); i += 1
+	_por(_amostra(p.efeitos.malha.mesh, Fantasma.material(), GeometryInstance3D.GI_MODE_DISABLED), i); i += 1
+	_por(_amostra(p.efeitos.chapa_solta(), null, GeometryInstance3D.GI_MODE_DISABLED), i)      # a carrocaria amolgada tem outro formato
+	for k in ["preto", "cor0", "cor1", "cor2"]: var am := ArrayMesh.new(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, Pecas.amostra()); i += 1; _por(_amostra(am, Pecas.material(k, p.carro), GeometryInstance3D.GI_MODE_DISABLED), i)      # pecas da garagem
+	for f in p.efeitos.fumo: f.emitting = true; f.global_position = global_position
+	for l in get_tree().get_nodes_in_group("luz_loja"): l.visible = true
+	var t := Time.get_ticks_msec(); var antes := -1; var iguais := 0
+	for k in 60:
+		await get_tree().process_frame; var c := contas(); iguais = iguais + 1 if c == antes else 0; antes = c
+		if k > 5 and iguais >= 4: break
+	print("Materiais preparados no carregamento: %d em %.1f s" % [contas(), (Time.get_ticks_msec() - t) / 1000.0]); queue_free()
+static func contas() -> int:
+	var s := 0
+	for m in [Performance.PIPELINE_COMPILATIONS_MESH, Performance.PIPELINE_COMPILATIONS_SURFACE, Performance.PIPELINE_COMPILATIONS_DRAW, Performance.PIPELINE_COMPILATIONS_SPECIALIZATION]: s += int(Performance.get_monitor(m))
+	return s

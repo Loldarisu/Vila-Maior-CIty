@@ -1,0 +1,158 @@
+{
+ "nome": "Lancia Delta Rali",
+ "modelo": "lancia.glb",
+ "cor": [
+  0.78,
+  0.78,
+  0.77
+ ],
+ "_fontes": "Modelo 3D: Lancia Delta HF Integrale Evo 2, de TARANTULA (Sketchfab), CC BY 4.0; decoracao, tablier e altura feitos para o jogo. Dimensoes publicas: 3,90 x 1,77 m, 2,48 m entre eixos, tracao integral, caixa de 6. Potencia (cerca de 320 cv), peso de prova, relacoes, molas, amortecedores, inercias e CG sao estimativas ao estilo de um carro de Grupo A.",
+ "massa": 1230,
+ "peso_frente": 0.56,
+ "cg_altura": 0.5,
+ "inercia": [
+  1950,
+  2100,
+  460
+ ],
+ "eixos": 2.475,
+ "via": 1.47,
+ "raio": 0.312,
+ "traccao": "integral",
+ "binario": [
+  [
+   0,
+   80
+  ],
+  [
+   1000,
+   150
+  ],
+  [
+   2000,
+   260
+  ],
+  [
+   3000,
+   430
+  ],
+  [
+   4000,
+   480
+  ],
+  [
+   5000,
+   455
+  ],
+  [
+   6000,
+   375
+  ],
+  [
+   7000,
+   290
+  ],
+  [
+   7600,
+   0
+  ]
+ ],
+ "rpm_ralenti": 1000,
+ "rpm_max": 7200,
+ "inercia_motor": 0.12,
+ "embraiagem": 700,
+ "caixa": [
+  3.2,
+  2.2,
+  1.62,
+  1.25,
+  1.02,
+  0.85
+ ],
+ "marcha_atras": 3.2,
+ "final": 4.6,
+ "tempo_mudanca": 0.09,
+ "inercia_roda": 1.2,
+ "mola": [
+  34000,
+  31000
+ ],
+ "amort_comp": [
+  2700,
+  2500
+ ],
+ "amort_ext": [
+  4700,
+  4400
+ ],
+ "barra": [
+  9000,
+  12000
+ ],
+ "aderencia": 1.02,
+ "travao_max": 6600,
+ "travao_frente": 0.6,
+ "travao_mao": 3200,
+ "viragem_max": 0.66,
+ "cx": 0.41,
+ "area": 2.05,
+ "sustent": -0.05,
+ "deposito": 65,
+ "caixas": [
+  [
+   0,
+   0.56,
+   0,
+   1.76,
+   0.56,
+   3.86
+  ],
+  [
+   0,
+   1.08,
+   0.25,
+   1.2,
+   0.46,
+   1.8
+  ]
+ ],
+ "rival": 1.08,
+ "turbo": 0.26,
+ "pedal": 3.8,
+ "ader_tras": 1.0,
+ "farol": [
+  0.54,
+  0.7,
+  -2.0
+ ],
+ "farolim": [
+  0.66,
+  0.74,
+  1.86
+ ],
+ "capo": [
+  0,
+  1.0,
+  -0.8
+ ],
+ "olhos": [
+  -0.345,
+  1.11,
+  0.03
+ ],
+ "quadrante": [
+  -0.345,
+  0.905,
+  -0.588,
+  0.27
+ ],
+ "retrovisor": [
+  0,
+  1.185,
+  -0.262
+ ],
+ "vel_mostrador": 240,
+ "rpm_mostrador": 9000,
+ "som": "lancia",
+ "terra": 0.75
+}

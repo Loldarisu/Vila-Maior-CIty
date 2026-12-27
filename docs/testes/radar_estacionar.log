@@ -1,0 +1,14 @@
+== provas carro 2 (saida 0)
+  OK    Radar: Avenida da Igreja  0.6 km: 181 km/h no radar, Ouro; alvos [127.0, 148.0, 165.0]; dano 0.00; toques de rivais 0
+  OK    Radar: Avenida da Igreja  0.6 km: 197 km/h no radar, Ouro; alvos [127.0, 148.0, 165.0]; dano 0.00; toques de rivais 0
+  OK    Radar: Rua do Centro Social  0.6 km: 156 km/h no radar, Ouro; alvos [106.0, 124.0, 138.0]; dano 0.00; toques de rivais 0
+  OK    Radar: Rua do Centro Social  0.6 km: 121 km/h no radar, Ouro; alvos [85.0, 99.0, 110.0]; dano 0.00; toques de rivais 0
+  OK    lugar livre: Estacionar: Avenida da Liberdade  
+  OK    estacionar: Estacionar: Avenida da Liberdade  1.7 s, 0 toques Ouro
+  OK    lugar livre: Estacionar: Variante à EN 222  
+  OK    estacionar: Estacionar: Variante à EN 222  1.7 s, 0 toques Ouro
+  OK    lugar livre: Estacionar: Rua do Pinhal  
+  OK    estacionar: Estacionar: Rua do Pinhal  1.7 s, 0 toques Ouro
+  OK    lugar livre: Estacionar: Rua Principal  
+  OK    estacionar: Estacionar: Rua Principal  1.7 s, 0 toques Ouro
+  OK    nao sobram adversarios nem carros parados  

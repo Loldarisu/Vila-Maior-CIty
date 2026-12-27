@@ -1,0 +1,268 @@
+{
+ "_origem": "Mercedes-Benz A45 AMG W176, de Lexyc16 (Sketchfab), CC BY-NC 4.0: uso nao comercial, com credito. Escala, eixos e materiais adaptados.",
+ "rodar": 0,
+ "escala": [
+  0.1864,
+  0.1864,
+  0.1864
+ ],
+ "subir": -0.028,
+ "avancar": -0.0974,
+ "grupos": {
+  "fora": [
+   "^TIRE1\\.00[123]",
+   "^Circle\\.00[123]$",
+   "^Plane.004",
+   "^Cube.002"
+  ],
+  "roda": [
+   "^TIRE1\\.004"
+  ],
+  "travao": [
+   "^Circle\\.004"
+  ],
+  "interior": [],
+  "volante": []
+ },
+ "materiais": [
+  [
+   "^Cube.028/light_glass",
+   {
+    "nome": "vidro",
+    "cor": [
+     0.012,
+     0.014,
+     0.016
+    ],
+    "rug": 0.03
+   }
+  ],
+  [
+   "^Cube.062/light_glass",
+   {
+    "nome": "preto_brilhante",
+    "cor": [
+     0.02,
+     0.02,
+     0.022
+    ],
+    "metal": 0.3,
+    "rug": 0.2,
+    "duas_faces": true
+   }
+  ],
+  [
+   "^light_glass",
+   {
+    "nome": "farol_vidro",
+    "cor": [
+     0.6,
+     0.63,
+     0.66
+    ],
+    "rug": 0.03,
+    "alfa": 0.14
+   }
+  ],
+  [
+   "^main_color",
+   {
+    "nome": "pintura",
+    "cor": [
+     0.4,
+     0.01,
+     0.01
+    ],
+    "metal": 0.6,
+    "rug": 0.3,
+    "duas_faces": true
+   }
+  ],
+  [
+   "^glass2",
+   {
+    "nome": "vidro",
+    "cor": [
+     0.012,
+     0.014,
+     0.016
+    ],
+    "rug": 0.03
+   }
+  ],
+  [
+   "^backlight",
+   {
+    "nome": "luz_travao",
+    "cor": [
+     0.42,
+     0.008,
+     0.008
+    ],
+    "rug": 0.1
+   }
+  ],
+  [
+   "^light_chrome",
+   {
+    "nome": "cromado",
+    "cor": [
+     0.8,
+     0.8,
+     0.82
+    ],
+    "metal": 1,
+    "rug": 0.08
+   }
+  ],
+  [
+   "^chrome",
+   {
+    "nome": "cromado",
+    "cor": [
+     0.8,
+     0.8,
+     0.82
+    ],
+    "metal": 1,
+    "rug": 0.08
+   }
+  ],
+  [
+   "^light_plastic|^nothing",
+   {
+    "nome": "preto",
+    "cor": [
+     0.012,
+     0.012,
+     0.013
+    ],
+    "rug": 0.6,
+    "duas_faces": true
+   }
+  ],
+  [
+   "^carbon",
+   {
+    "nome": "preto_brilhante",
+    "cor": [
+     0.02,
+     0.02,
+     0.022
+    ],
+    "metal": 0.3,
+    "rug": 0.2,
+    "duas_faces": true
+   }
+  ],
+  [
+   "^Material.009",
+   {
+    "nome": "luz_dia",
+    "cor": [
+     0.9,
+     0.95,
+     1
+    ],
+    "rug": 0.2
+   }
+  ],
+  [
+   "^Material.015",
+   {
+    "nome": "matricula",
+    "cor": [
+     0.6,
+     0.6,
+     0.58
+    ],
+    "rug": 0.5
+   }
+  ],
+  [
+   "^Material.002",
+   {
+    "nome": "preto_brilhante",
+    "cor": [
+     0.02,
+     0.02,
+     0.022
+    ],
+    "rug": 0.2
+   }
+  ],
+  [
+   "^wheel",
+   {
+    "nome": "jante",
+    "cor": [
+     0.1,
+     0.1,
+     0.11
+    ],
+    "metal": 0.8,
+    "rug": 0.25
+   }
+  ],
+  [
+   "^rubber",
+   {
+    "nome": "pneu",
+    "cor": [
+     0.014,
+     0.014,
+     0.014
+    ],
+    "rug": 0.8
+   }
+  ],
+  [
+   "^brake",
+   {
+    "nome": "disco",
+    "cor": [
+     0.4,
+     0.4,
+     0.41
+    ],
+    "metal": 1,
+    "rug": 0.35,
+    "duas_faces": true
+   }
+  ],
+  [
+   "^caliper",
+   {
+    "nome": "pinca",
+    "cor": [
+     0.5,
+     0.01,
+     0.01
+    ],
+    "metal": 0.2,
+    "rug": 0.25
+   }
+  ],
+  [
+   "",
+   {
+    "nome": "preto",
+    "cor": [
+     0.012,
+     0.012,
+     0.013
+    ],
+    "rug": 0.6,
+    "duas_faces": true
+   }
+  ]
+ ],
+ "simplificar": {
+  "preto": 0.35,
+  "cromado": 0.4,
+  "jante": 0.5,
+  "disco": 0.3,
+  "farol_vidro": 0.5
+ },
+ "interior_feito": "w176"
+}

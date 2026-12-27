@@ -1,0 +1,10 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+  preso em (1610.0, 216.0, 94.0) a 1.5 m do eixo; largura 3.8; toca em 1 (["@StaticBody3D@1238/@Node3D@1236"]) alvo (1603.0, 216.0, 97.0) mud 1 ac 0.8  via service up 0.99765998125076
+  fisica do carro: 0.14 ms por passo
+  1.1 km em 10 ruas; dano 0.13; consumo medio 35.7 L/100
+  manobras de marcha atras: 2; inversoes de marcha: 1
+  OK    sem ficar preso  1
+  OK    sem capotar  0
+  OK    sem quedas no vazio  
+  OK    impactos verticais < 4 g  2.2 g

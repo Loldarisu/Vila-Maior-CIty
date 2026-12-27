@@ -1,0 +1,28 @@
+== fisica carro 4 (saida 0)
+  OK    repousa sobre as 4 rodas  vel 0.000 m/s
+  OK    parado sem escorregar  0.000 m/s
+  OK    peso dianteiro como nos dados  43.9%
+WARNING: Jolt Physics job system exceeded the maximum number of jobs. This should not happen. Please report this. Waiting for jobs to become available...
+     at: CreateJob (modules/jolt_physics/spaces/jolt_job_system.cpp:124)
+  OK    0-100 km/h entre 4.0 e 5.5 s  4.77 s
+  OK    velocidade maxima 270-312 km/h  295 km/h aos 45 s
+        0-400 m: 12.67 s
+  OK    travagem 100-0 com ABS  34.9 m, desvio 0.02 m
+  OK    travagem 100-0 sem ABS  36.6 m, desvio 0.05 m
+  OK    aceleracao lateral 1.00-1.25 g  1.14 g
+  OK    nao capota em curva  inclinacao 1.5 graus
+  OK    mergulha ao travar 0,6 a 4 graus  1.6 graus
+  OK    volante a fundo a 50 km/h  1.12 g, rola 1.5, deriva max 1 e no fim 0 graus
+  OK    volante a fundo a 79 km/h  1.19 g, rola 1.5, deriva max 8 e no fim -0 graus
+  OK    volante a fundo a 119 km/h  1.18 g, rola 1.5, deriva max 13 e no fim 0 graus
+  OK    volante a fundo a 162 km/h  1.18 g, rola 1.5, deriva max 16 e no fim 0 graus
+  OK    zigue-zague a 108 km/h sem perder o carro  deriva max 21 graus, sai a 73 km/h
+  OK    travao de mao vira o carro  -106 graus em 1,7 s
+        drift: 1.4 s de 6 com mais de 10 graus, media 10 graus, piao: nao, sai a 65 km/h
+  OK    endireita sozinho ao largar tudo  -0.0 graus
+  OK    capotado pousa no chao sem o atravessar  altura 1.09 m, 0.00 m/s
+  OK    o jogo endireita o carro capotado  
+WARNING: 77 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 37 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

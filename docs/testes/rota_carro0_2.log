@@ -1,0 +1,13 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+  fisica do carro: 0.14 ms por passo
+  1.4 km em 6 ruas; dano 0.00; consumo medio 10.7 L/100
+  manobras de marcha atras: 0; inversoes de marcha: 0
+  OK    sem ficar preso  0
+  OK    sem capotar  0
+  OK    sem quedas no vazio  
+  OK    impactos verticais < 4 g  1.0 g
+WARNING: 75 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 36 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

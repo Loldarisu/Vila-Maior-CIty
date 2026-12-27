@@ -1,0 +1,103 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+  motor: i4, camadas 7, leitores 63
+ERROR: Condition "file.is_null()" is true. Returning: ERR_FILE_CANT_WRITE
+   at: save_to_wav (scene/resources/audio/audio_stream_wav.cpp:571)
+   GDScript backtrace (most recent call first):
+       [0] _fim (res://testes/teste_som.gd:45)
+       [1] _seg (res://testes/teste_som.gd:49)
+  OK    ao ralenti ouve-se o motor  1.05269911562633
+  OK    ao ralenti nao ha pneus nem vento  
+ERROR: Condition "file.is_null()" is true. Returning: ERR_FILE_CANT_WRITE
+   at: save_to_wav (scene/resources/audio/audio_stream_wav.cpp:571)
+   GDScript backtrace (most recent call first):
+       [0] _fim (res://testes/teste_som.gd:45)
+       [1] _seg (res://testes/teste_som.gd:49)
+  OK    o som do motor nao falha a acelerar  volume minimo/maximo 0.66
+  OK    rolamento e vento com a velocidade  105 km/h
+ERROR: Condition "file.is_null()" is true. Returning: ERR_FILE_CANT_WRITE
+   at: save_to_wav (scene/resources/audio/audio_stream_wav.cpp:571)
+   GDScript backtrace (most recent call first):
+       [0] _fim (res://testes/teste_som.gd:45)
+       [1] _seg (res://testes/teste_som.gd:49)
+  OK    largar o gas: valvula do turbo  
+  OK    estouros so nos desportivos  0
+ERROR: Condition "file.is_null()" is true. Returning: ERR_FILE_CANT_WRITE
+   at: save_to_wav (scene/resources/audio/audio_stream_wav.cpp:571)
+   GDScript backtrace (most recent call first):
+       [0] _fim (res://testes/teste_som.gd:45)
+       [1] _seg (res://testes/teste_som.gd:49)
+  OK    ABS  25
+  OK    parado: travoes e pneus calados  
+ERROR: Condition "file.is_null()" is true. Returning: ERR_FILE_CANT_WRITE
+   at: save_to_wav (scene/resources/audio/audio_stream_wav.cpp:571)
+   GDScript backtrace (most recent call first):
+       [0] _fim (res://testes/teste_som.gd:45)
+       [1] _carro (res://testes/teste_som.gd:23)
+  OK    pneus chiam a derrapar  0.74999999699893
+  OK    travao de mao  
+ERROR: Condition "file.is_null()" is true. Returning: ERR_FILE_CANT_WRITE
+   at: save_to_wav (scene/resources/audio/audio_stream_wav.cpp:571)
+   GDScript backtrace (most recent call first):
+       [0] _fim (res://testes/teste_som.gd:45)
+       [1] _seg (res://testes/teste_som.gd:49)
+  OK    piso rolar_terra  0.76501913313988
+ERROR: Condition "file.is_null()" is true. Returning: ERR_FILE_CANT_WRITE
+   at: save_to_wav (scene/resources/audio/audio_stream_wav.cpp:571)
+   GDScript backtrace (most recent call first):
+       [0] _fim (res://testes/teste_som.gd:45)
+       [1] _seg (res://testes/teste_som.gd:49)
+  OK    piso rolar_paralelo  0.7268601359151
+ERROR: Condition "file.is_null()" is true. Returning: ERR_FILE_CANT_WRITE
+   at: save_to_wav (scene/resources/audio/audio_stream_wav.cpp:571)
+   GDScript backtrace (most recent call first):
+       [0] _fim (res://testes/teste_som.gd:45)
+       [1] _seg (res://testes/teste_som.gd:49)
+  OK    piso rolar_erva  0.62705193117477
+ERROR: Condition "file.is_null()" is true. Returning: ERR_FILE_CANT_WRITE
+   at: save_to_wav (scene/resources/audio/audio_stream_wav.cpp:571)
+   GDScript backtrace (most recent call first):
+       [0] _fim (res://testes/teste_som.gd:45)
+       [1] _seg (res://testes/teste_som.gd:49)
+  OK    pancada da suspensao ao aterrar  3
+ERROR: Condition "file.is_null()" is true. Returning: ERR_FILE_CANT_WRITE
+   at: save_to_wav (scene/resources/audio/audio_stream_wav.cpp:571)
+   GDScript backtrace (most recent call first):
+       [0] _fim (res://testes/teste_som.gd:45)
+       [1] _carro (res://testes/teste_som.gd:26)
+       [2] _espera (res://testes/teste_som.gd:41)
+  OK    embate leve e forte  
+  OK    reparar nao soa a embate  
+ERROR: Condition "file.is_null()" is true. Returning: ERR_FILE_CANT_WRITE
+   at: save_to_wav (scene/resources/audio/audio_stream_wav.cpp:571)
+   GDScript backtrace (most recent call first):
+       [0] _fim (res://testes/teste_som.gd:45)
+       [1] _seg (res://testes/teste_som.gd:49)
+  OK    dentro do carro o som fica abafado  
+ERROR: Condition "file.is_null()" is true. Returning: ERR_FILE_CANT_WRITE
+   at: save_to_wav (scene/resources/audio/audio_stream_wav.cpp:571)
+   GDScript backtrace (most recent call first):
+       [0] _fim (res://testes/teste_som.gd:45)
+       [1] _seg (res://testes/teste_som.gd:49)
+  OK    mata de dia: passaros e nada de grilos  { "amb_passaros": 0.5996019433043, "amb_grilos": 0.0, "amb_vento": 0.38008231669666, "amb_longe": 0.10002848795041 }
+ERROR: Condition "file.is_null()" is true. Returning: ERR_FILE_CANT_WRITE
+   at: save_to_wav (scene/resources/audio/audio_stream_wav.cpp:571)
+   GDScript backtrace (most recent call first):
+       [0] _fim (res://testes/teste_som.gd:45)
+       [1] _seg (res://testes/teste_som.gd:49)
+  OK    noite: grilos em vez de passaros  { "amb_passaros": 0.0006133158378, "amb_grilos": 0.54943742058451, "amb_vento": 0.38000008419942, "amb_longe": 0.10000002913952 }
+ERROR: Condition "file.is_null()" is true. Returning: ERR_FILE_CANT_WRITE
+   at: save_to_wav (scene/resources/audio/audio_stream_wav.cpp:571)
+   GDScript backtrace (most recent call first):
+       [0] _fim (res://testes/teste_som.gd:45)
+       [1] _rua (res://testes/teste_som.gd:33)
+       [2] _espera (res://testes/teste_som.gd:41)
+  OK    o sino da as 9 horas  4 badaladas em 9 s, igreja a 79 m
+ERROR: Condition "file.is_null()" is true. Returning: ERR_FILE_CANT_WRITE
+   at: save_to_wav (scene/resources/audio/audio_stream_wav.cpp:571)
+   GDScript backtrace (most recent call first):
+       [0] _fim (res://testes/teste_som.gd:45)
+       [1] _rua (res://testes/teste_som.gd:36)
+  OK    ouvem-se os carros do transito  ate 6 ao mesmo tempo
+  OK    custo por fotograma abaixo de 0,3 ms  0.082 ms
+  OK    trocar de carro mantem um so ambiente  

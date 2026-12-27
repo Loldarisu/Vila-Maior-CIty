@@ -1,0 +1,42 @@
+{
+ "_origem": "2012-2016 Seat Leon (5F), de BloxBloger (Sketchfab), CC BY-NC 4.0: uso nao comercial, com credito. Malha reduzida, escala, eixos e materiais adaptados; pecas FR e pormenores do interior acrescentados.",
+ "rodar": -90, "escala": [0.00483, 0.00483, 0.00495], "subir": 0.5922, "avancar": -0.1491, "desviar": -0.0176, "roda_raio": 0.317, "separar_piscas": true, "pecas": "leon_fr", "matriculas": [[0.437, 1, -4], [0.555, -1, 6]], "interior_feito": "leon",
+ "reduzir": [
+  ["^(Chrome30|gum20|Plane005|Black1$|Black4|Black3)", 0],
+  ["^Chrome(28|35|26)$", 0.07], ["^Chrome(34|33|21|27|29)$", 0.14], ["^Chrome", 0.3], ["^chrome01[024]|^chrome08", 0.16], ["^Rim(00[1357]|2)$", 0.5], ["^gum1$|^gum40[579]", 0.2],
+  ["^Body(12|2)$", 0.42], ["^Body", 0.36], ["^silver", 0.25], ["^(Gum1|Rubber1)$", 0.25], ["^Plastic|^Plastci|^plastic$|^PlGlos", 0.3], ["^(Rglass1|HdGlas1|Glass1)$", 0.35], ["^dash$", 0.8], ["^Black", 0.4], ["^gum", 0.5], ["", 1.0]
+ ],
+ "grupos": {
+  "fora": ["^(st_wheel|gum412|gum1|gum405|gum407|gum404|gum406|gum408|Rim00[3456]|Rim[12]|chrome00[9]|chrome01[0123]|chrome0[48]|silver00[23]|silver01|Blacksl00[23]|Blacksl1)$"],
+  "roda": ["^gum409$", "^Rim007$", "^gum410$", "^Blacksl004$"], "travao": ["^silver004$", "^chrome014$", "^Rim008$"],
+  "volante": [], "interior": ["^(dash|door|gum|gum412|int|int0|int01|int1|gum0|plastic\\.001)$"]
+ },
+ "volante_eixo": [-0.391, 0.558, 0.834], "volante_inclina": -22,
+ "materiais": [
+  ["^chrome013/", {"nome": "cromado", "cor": [0.8, 0.8, 0.82], "metal": 1, "rug": 0.08}],
+  ["^Rim007/", {"nome": "jante", "cor": [0.30, 0.31, 0.33], "metal": 0.9, "rug": 0.25}],
+  ["^Rim008/|^chrome014/", {"nome": "disco", "cor": [0.4, 0.4, 0.41], "metal": 1, "rug": 0.35, "duas_faces": true}],
+  ["^silver004/", {"nome": "pinca", "cor": [0.30, 0.31, 0.32], "metal": 0.3, "rug": 0.35}],
+  ["^gum409/", {"nome": "pneu", "cor": [0.014, 0.014, 0.014], "rug": 0.8}],
+  ["^HdGlas1/", {"nome": "luz_dia", "cor": [0.9, 0.95, 1], "rug": 0.2}],
+  ["^Chrome011/", {"nome": "luz_medios", "cor": [0.8, 0.82, 0.86], "metal": 0.2, "rug": 0.08}],
+  ["^(HdGlass2|Chrome25)/", {"nome": "luz_pisca", "cor": [0.62, 0.60, 0.56], "metal": 0.4, "rug": 0.2}],
+  ["^Chrome24/", {"nome": "luz_marcha_atras", "cor": [0.75, 0.75, 0.75], "metal": 0.3, "rug": 0.15}],
+  ["^Chrome(27|28|29)/", {"nome": "luz_travao", "cor": [0.42, 0.008, 0.008], "rug": 0.1}],
+  ["^RGlass2/", {"nome": "luz_travao", "cor": [0.42, 0.008, 0.008], "rug": 0.1}],
+  ["^Rglass1/", {"nome": "farolim_vidro", "cor": [0.55, 0.004, 0.006], "rug": 0.03, "alfa": 0.5}],
+  ["^RGlass3/", {"nome": "refletor", "cor": [0.42, 0.008, 0.008], "rug": 0.12}],
+  ["^(HdGlass1|Glass3|WGlass1)/", {"nome": "farol_vidro", "cor": [0.6, 0.63, 0.66], "rug": 0.03, "alfa": 0.14}],
+  ["^(Glass1)/", {"nome": "luz_pisca", "cor": [0.62, 0.60, 0.56], "metal": 0.4, "rug": 0.2}],
+  ["^Mirror1/", {"nome": "cromado", "cor": [0.8, 0.8, 0.82], "metal": 1, "rug": 0.08}],
+  ["^d_glass_glass", {"nome": "vidro", "cor": [0.012, 0.014, 0.016], "rug": 0.03}],
+  ["^(Body)", {"nome": "pintura", "cor": [0.4, 0.01, 0.01], "metal": 0.6, "rug": 0.3, "duas_faces": true}],
+  ["^body", {"nome": "pintura", "cor": [0.4, 0.01, 0.01], "metal": 0.6, "rug": 0.3, "duas_faces": true}],
+  ["^(dash|gum412|st_wheel)/", {"nome": "interior_macio", "cor": [0.032, 0.032, 0.035], "rug": 0.8, "duas_faces": true}],
+  ["^(door|gum)/", {"nome": "interior_escuro", "cor": [0.022, 0.022, 0.024], "rug": 0.62, "duas_faces": true}],
+  ["^(int|int0|int01|int1)/", {"nome": "interior_tecido", "cor": [0.035, 0.035, 0.038], "rug": 0.9, "duas_faces": true}],
+  ["^chrome|^silver", {"nome": "cromado", "cor": [0.8, 0.8, 0.82], "metal": 1, "rug": 0.08}],
+  ["^black|^plastic(\\.000)?/|^(Gum1|Black10|Plastic1|Plastic3|Black|PlGlos1|Plastic(12|13))/", {"nome": "preto_brilhante", "cor": [0.02, 0.02, 0.022], "metal": 0.3, "rug": 0.2, "duas_faces": true}],
+  ["", {"nome": "preto", "cor": [0.012, 0.012, 0.013], "rug": 0.6, "duas_faces": true}]
+ ]
+}

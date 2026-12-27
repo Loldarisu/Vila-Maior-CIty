@@ -1,0 +1,43 @@
+== garagem carro 0 (saida 0)
+  OK    comeca com um carro no nivel 1  
+  OK    nao compra sem nivel nem dinheiro  
+  OK    nivel 3  
+  OK    nao compra sem dinheiro  
+  OK    compra  
+  OK    nao compra duas vezes  
+  OK    melhoria Motor 1  
+  OK    melhoria Motor 2  
+  OK    melhoria Motor 3  
+  OK    melhoria Travões 1  
+  OK    melhoria Travões 2  
+  OK    melhoria Travões 3  
+  OK    melhoria Suspensão 1  
+  OK    melhoria Suspensão 2  
+  OK    melhoria Suspensão 3  
+  OK    melhoria Pneus 1  
+  OK    melhoria Pneus 2  
+  OK    melhoria Pneus 3  
+  OK    melhorias param no 3  
+  OK    gravar e ler a garagem  
+  OK    A 180 W176: melhorias fazem diferenca  122 para 158 cv
+  OK    Vale Turbo 4: melhorias fazem diferenca  306 para 394 cv
+  OK    Vale Deriva: melhorias fazem diferenca  285 para 368 cv
+  OK    A 45 AMG W176: melhorias fazem diferenca  381 para 491 cv
+  OK    Estrela GT: melhorias fazem diferenca  407 para 525 cv
+  OK    Estrela Corsa: melhorias fazem diferenca  548 para 707 cv
+  OK    carrega A 180 W176  15 nos
+WARNING: Jolt Physics job system exceeded the maximum number of jobs. This should not happen. Please report this. Waiting for jobs to become available...
+     at: CreateJob (modules/jolt_physics/spaces/jolt_job_system.cpp:124)
+  OK    carrega Vale Turbo 4  20 nos
+  OK    carrega Vale Deriva  20 nos
+  OK    carrega A 45 AMG W176  15 nos
+  OK    carrega Estrela GT  13 nos
+  OK    carrega Estrela Corsa  18 nos
+  OK    jogo da 0.2 converte o dinheiro  
+  OK    a chapa deforma  zonas [0.31, 0.0, 0.0, 0.15]
+  OK    mossa visivel e limitada  8 cm
+  OK    reparar repoe a chapa  
+WARNING: 70 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 35 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

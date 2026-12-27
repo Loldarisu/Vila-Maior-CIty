@@ -1,0 +1,10 @@
+== deriva carro 2 (saida 0)
+   drift de 1636
+   drift de 1198
+   drift de 1205
+   drift de 1189
+  OK    um drift simples da pontos  5229 pontos em 5 tentativas; bronze numa zona de 640 m: 716 a 896
+WARNING: 76 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 38 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

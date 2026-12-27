@@ -1,0 +1,156 @@
+{
+ "nome": "Renault Clio II 1.2 16V",
+ "modelo": "clio.glb",
+ "cor": [
+  0.012,
+  0.012,
+  0.014
+ ],
+ "_fontes": "Modelo 3D feito de raiz para este jogo (tools/build_clio.py). Ficha publica do Clio 1.2 16V: 75 cv as 5500 rpm, 105 Nm as 4250 rpm, caixa de 5, 0-100 em cerca de 13 s, 170 km/h, 3,773 x 1,639 x 1,417 m, 2,472 m entre eixos. Relacoes da caixa, molas, amortecedores, inercias, CG, Cx e area sao estimativas.",
+ "massa": 985,
+ "peso_frente": 0.62,
+ "cg_altura": 0.51,
+ "inercia": [
+  1230,
+  1330,
+  330
+ ],
+ "eixos": 2.472,
+ "via": 1.4,
+ "raio": 0.2915,
+ "traccao": "frente",
+ "binario": [
+  [
+   0,
+   45
+  ],
+  [
+   1000,
+   72
+  ],
+  [
+   2000,
+   90
+  ],
+  [
+   3000,
+   99
+  ],
+  [
+   4250,
+   105
+  ],
+  [
+   5000,
+   100
+  ],
+  [
+   5500,
+   96
+  ],
+  [
+   6000,
+   82
+  ],
+  [
+   6500,
+   0
+  ]
+ ],
+ "rpm_ralenti": 750,
+ "rpm_max": 6200,
+ "inercia_motor": 0.08,
+ "embraiagem": 190,
+ "caixa": [
+  3.36,
+  1.86,
+  1.32,
+  1.03,
+  0.86
+ ],
+ "marcha_atras": 3.55,
+ "final": 4.07,
+ "tempo_mudanca": 0.24,
+ "inercia_roda": 0.8,
+ "mola": [
+  19000,
+  17500
+ ],
+ "amort_comp": [
+  1300,
+  1150
+ ],
+ "amort_ext": [
+  2400,
+  2150
+ ],
+ "barra": [
+  9000,
+  6500
+ ],
+ "aderencia": 0.95,
+ "travao_max": 4300,
+ "travao_frente": 0.72,
+ "travao_mao": 2000,
+ "viragem_max": 0.62,
+ "cx": 0.34,
+ "area": 1.88,
+ "sustent": 0.02,
+ "deposito": 50,
+ "caixas": [
+  [
+   0,
+   0.55,
+   0,
+   1.62,
+   0.6,
+   3.72
+  ],
+  [
+   0,
+   1.08,
+   0.3,
+   1.15,
+   0.5,
+   1.9
+  ]
+ ],
+ "rival": 0.88,
+ "turbo": 0,
+ "pedal": 4.0,
+ "ader_tras": 1.03,
+ "farol": [
+  0.59,
+  0.675,
+  -1.8
+ ],
+ "farolim": [
+  0.66,
+  0.75,
+  1.75
+ ],
+ "capo": [
+  0,
+  1.0,
+  -0.85
+ ],
+ "olhos": [
+  -0.345,
+  1.135,
+  0.14
+ ],
+ "quadrante": [
+  -0.345,
+  0.944,
+  -0.5,
+  0.31
+ ],
+ "retrovisor": [
+  0,
+  1.245,
+  -0.297
+ ],
+ "vel_mostrador": 220,
+ "rpm_mostrador": 7000,
+ "som": "clio"
+}

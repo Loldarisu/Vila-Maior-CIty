@@ -1,0 +1,4 @@
+# Para medir a fotografia aerea com tools/fotografia/.
+-r requirements.txt
+opencv-python-headless
+scikit-image

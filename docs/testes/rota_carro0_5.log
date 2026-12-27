@@ -1,0 +1,5 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+WARNING: Jolt Physics job system exceeded the maximum number of jobs. This should not happen. Please report this. Waiting for jobs to become available...
+     at: CreateJob (modules/jolt_physics/spaces/jolt_job_system.cpp:124)
+  preso em (-1965.0, 119.0, 739.0) a 0.9 m do eixo; largura 5.2; toca em 1 (["@StaticBody3D@1364/@Node3D@1362"]) alvo (-1960.0, 118.0, 734.0) mud 1 ac 0.8 Rua da Fábrica via residential up 0.99839562177658

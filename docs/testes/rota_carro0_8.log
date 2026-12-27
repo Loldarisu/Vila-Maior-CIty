@@ -1,0 +1,9 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+  fisica do carro: 0.13 ms por passo
+  1.4 km em 5 ruas; dano 0.08; consumo medio 10.2 L/100
+  manobras de marcha atras: 1; inversoes de marcha: 0
+  OK    sem ficar preso  0
+  OK    sem capotar  0
+  OK    sem quedas no vazio  
+  OK    impactos verticais < 4 g  0.9 g

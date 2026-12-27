@@ -1,0 +1,10 @@
+== fluidez carro 0 (saida 0)
+  Sprint de Vila Maior         2108 m, 76 km/h med | a acelerar: cortado 0.7% (TC 5.1 ESC 1.0 caixa 6.3) quebras bruscas 3 | trocas 24 | roda no ar 0.5% (4: 0.1%) | vertical rms 0.15 g max 3.4 g | solavancos 0.1/s | dano 0.00
+  Subida a Framil              1678 m, 60 km/h med | a acelerar: cortado 3.1% (TC 7.9 ESC 1.5 caixa 9.5) quebras bruscas 3 | trocas 39 | roda no ar 1.1% (4: 0.0%) | vertical rms 0.10 g max 0.8 g | solavancos 0.2/s | dano 0.00
+  Travessia da floresta        1755 m, 63 km/h med | a acelerar: cortado 0.2% (TC 4.3 ESC 1.4 caixa 13.5) quebras bruscas 7 | trocas 39 | roda no ar 0.0% (4: 0.0%) | vertical rms 0.09 g max 0.7 g | solavancos 0.0/s | dano 0.00
+  Grande Volta de Vila Maior   913 m, 49 km/h med | a acelerar: cortado 8.0% (TC 20.3 ESC 2.7 caixa 8.1) quebras bruscas 2 | trocas 22 | roda no ar 1.6% (4: 0.0%) | vertical rms 0.10 g max 1.0 g | solavancos 0.6/s | dano 0.22
+  Descida da lua               986 m, 74 km/h med | a acelerar: cortado 1.5% (TC 2.6 ESC 0.0 caixa 7.6) quebras bruscas 1 | trocas 16 | roda no ar 0.0% (4: 0.0%) | vertical rms 0.14 g max 5.1 g | solavancos 0.1/s | dano 0.08
+WARNING: 16 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

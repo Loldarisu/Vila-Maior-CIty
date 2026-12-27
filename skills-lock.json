@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "game-development": {
+      "commit": "1c7e268428bedd77ebac16662747a78780ea95f3",
+      "computedHash": "96ad85bbb039ac906b4805ce8a8a95722d83e6cc81b0c113a6cc8d28a5fe47b9",
+      "skillPath": "cli-tool/components/skills/creative-design/game-development/SKILL.md",
+      "source": "davila7/claude-code-templates",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

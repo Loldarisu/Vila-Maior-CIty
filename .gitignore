@@ -1,0 +1,19 @@
+# Godot e exportações
+.godot/
+dist/
+*.tmp
+*~
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# O mapa gerado muda inteiro em cada versão (324 MB): saca-se à parte, ver CONTRIBUIR.md
+jogo/mapas/*/*
+jogo/mapas/LEIA-ME.txt
+!jogo/mapas/*/*.import
+
+# Placa com a fotografia de uma pessoa: so vai no jogo publicado, nunca solta no repositorio
+jogo/texturas/placa_casas.png
+jogo/texturas/placa_casas.png.import

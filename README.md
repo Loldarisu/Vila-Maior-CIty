@@ -69,6 +69,16 @@ Com comando, os gatilhos aceleram e travam e o analógico esquerdo vira. A lista
 
 Encontraste um erro? [Conta aqui](https://github.com/Loldarisu/Vila-Maior-CIty/issues) o que aconteceu e que placa gráfica tens.
 
+## Código do jogo
+
+O projeto completo está neste repositório, em Godot 4.8. O mapa gerado saca-se à parte, do ramo `dados-do-mapa`.
+
+- Instalar, testar e continuar: [docs/CONTINUAR.md](docs/CONTINUAR.md)
+- Regras para contribuir: [CONTRIBUIR.md](CONTRIBUIR.md)
+- Para o Claude Code: [CLAUDE.md](CLAUDE.md), lido sozinho ao abrir a pasta
+
+O código está à vista para quem ajuda no projeto, mas ainda não tem uma licença própria. Os modelos, sons e dados têm as suas, em [docs/LICENCAS.md](docs/LICENCAS.md).
+
 ## Licenças e créditos
 
 **O jogo é gratuito e só para uso não comercial.** Os modelos do Mercedes W176 e do Seat Leon têm licença CC BY-NC 4.0, por isso não o vendas nem o uses para ganhar dinheiro. É um projeto de fãs, sem ligação às marcas dos carros.

@@ -1,0 +1,10 @@
+== provas carro 0 (saida 0)
+  OK    Taça da Manhã  2.6 km: 1.º lugar, Ouro; alvos []; dano 0.04; toques de rivais 20
+        voltou a estrada 2 vezes
+  OK    Volta das aldeias  3.3 km: 4.º lugar, Sem medalha; alvos []; dano 0.39; toques de rivais 22
+  OK    Prémio do Poente  3.5 km: 1.º lugar, Ouro; alvos []; dano 0.26; toques de rivais 16
+  OK    nao sobram adversarios nem carros parados  
+WARNING: 92 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 43 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

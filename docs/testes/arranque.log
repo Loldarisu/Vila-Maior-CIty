@@ -1,0 +1,10 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+  OK    queima pneu parado  100% do tempo a patinar, rodas a 51 km/h, 5743 rpm
+  OK    fica no sitio enquanto queima  0.00 m em 3 s
+  OK    arranca a patinar e segue direito  0.57 s a patinar, 0-60 em 2.46 s, desvio 0 graus
+        arranque normal: 0-60 em 3.35 s
+  OK    travar sem acelerar continua a parar o carro  
+        TC desligado: 2.74 s a patinar, 0-60 em 3.36 s, desvio 2 graus
+        curva a fundo com TC ligado: deriva max 3 graus, 0.0 s de 4 a derrapar, sai a 89 km/h
+        curva a fundo com TC desligado: deriva max 17 graus, 2.7 s de 4 a derrapar, sai a 39 km/h

@@ -1,0 +1,34 @@
+{
+ "nome": "Vila Maior",
+ "centro_lonlat": [
+  -8.4653822393,
+  41.0089115778
+ ],
+ "tamanho_m": 7168,
+ "dados": "../dados/overture_grande",
+ "relevo": [
+  "../dados/relevo/cop.tif",
+  "../dados/relevo/cop40.tif"
+ ],
+ "relevo_inclui_copas": true,
+ "correcao_copas_m": 5,
+ "suavizar_m": 24,
+ "partida_lonlat": [
+  -8.4859548,
+  41.0081188
+ ],
+ "saida": "../jogo/mapas/vila_maior",
+ "aspeto_das_casas": "aspeto_casas",
+ "semente": 7,
+ "locais_a_mao": true, "ilhas": true,
+ "atribuicao": "© OpenStreetMap contributors (ODbL), Overture Maps Foundation, Microsoft ML Buildings (ODbL). Moradas: INE, via OpenAddresses e Overture (CC BY 4.0). Larguras, telhados e cores medidos nas Ortofotos 2021 da DGT. Relevo: Copernicus DEM GLO-30 © DLR e.V. 2010-2014, © Airbus Defence and Space GmbH 2014-2018, fornecido ao abrigo do programa COPERNICUS pela União Europeia e ESA.",
+ "detalhe_zona": [
+  -1536,
+  -150,
+  2100
+ ],
+ "locais_centro_m": [
+  -1536,
+  0
+ ]
+}

@@ -1,0 +1,12 @@
+== transito carro 2 (saida 0)
+WARNING: Jolt Physics job system exceeded the maximum number of jobs. This should not happen. Please report this. Waiting for jobs to become available...
+     at: CreateJob (modules/jolt_physics/spaces/jolt_job_system.cpp:124)
+  20.0 carros em media, 33 km/h em media, 0.055 ms por passo a decidir
+  OK    anda transito  
+  OK    poucos choques entre carros  0
+  OK    sem bloqueios longos  0
+  OK    seguem a faixa  0 de 18005, max 0.5 m
+  OK    decisao abaixo de 0,6 ms  
+  OK    nao bate no jogador parado e contorna  aproximou-se a 2.6 m
+  OK    sem nos orfaos  0.0
+  OK    pancada credivel por tras  89 para 52 km/h, dano 0.19, outro a 65 km/h

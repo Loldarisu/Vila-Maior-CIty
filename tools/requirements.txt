@@ -1,0 +1,8 @@
+numpy
+scipy
+shapely>=2.1
+pyproj
+pyarrow
+rasterio
+pillow
+mapbox_earcut

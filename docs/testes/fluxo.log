@@ -1,0 +1,16 @@
+== fluxo carro 0 (saida 0)
+  OK    menu inicial visivel e jogo parado  
+  OK    novo jogo no espaco 4  
+  OK    pausa  
+  OK    carregar repoe lugar, dinheiro e hora  0.16 m, 777 €, 13.51 h
+  OK    ver um carro que nao e meu  
+  OK    sem dinheiro nao compra  
+  OK    sair da garagem volta ao meu carro  
+  OK    comprar melhoria  
+  OK    avancar para a noite  
+  OK    avancar para a manha muda o dia  
+  OK    fechar o mapa  
+WARNING: 70 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 35 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

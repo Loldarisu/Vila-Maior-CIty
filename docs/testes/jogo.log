@@ -1,0 +1,17 @@
+== jogo carro 0 (saida 0)
+  OK    ha 10 trabalhos  ["encomenda 3.7 km 312 €", "refeicao 4.3 km 267 €", "taxi 4.1 km 276 €", "peca 1.8 km 190 €", "encomenda 3.3 km 290 €", "refeicao 1.7 km 137 €", "taxi 2.2 km 173 €", "peca 2.5 km 235 €", "encomenda 2.6 km 248 €", "refeicao 3.7 km 236 €"]
+  OK    ha provas de todos os tipos  { "corrida": 5, "corrida_dia": 3, "contra": 4, "velocidade": 4, "drift": 5, "estaciona": 4 }
+  OK    ha postos e oficinas na rua  9
+  OK    14 dias com trabalhos  
+  OK    de dia nao ha corridas noturnas  
+  OK    de noite nao ha trabalhos nem corridas de dia  
+  OK    trabalho encomenda  +421 €, +57 reputacao
+  OK    trabalho refeicao  +360 €, +63 reputacao
+  OK    trabalho taxi  +373 €, +61 reputacao
+  OK    trabalho peca  +257 €, +38 reputacao
+  OK    4 trabalhos retirados da lista  
+  OK    partidas em sitios diferentes  
+  OK    abastecer no posto  71 €
+  OK    reparar na oficina  360 €
+  OK    reboque sem combustivel  
+  OK    gravar e ler  3420 €, 5 trabalhos

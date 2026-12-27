@@ -1,0 +1,28 @@
+{
+ "_origem": "Nissan Skyline R34 GTR, de Blue3D / Blueberry12 (Sketchfab), CC BY 4.0. Eixos, materiais, matriculas e grelha adaptados; interior novo.",
+ "rodar": 180, "escala": [1, 1, 1], "subir": -0.02, "avancar": -0.0075, "separar_piscas": true, "pecas": "r34", "matriculas": [[0.40, 1, 0], [0.415, -1, 0]], "interior_feito": "r34",
+ "separar": ["^Circle\\.001$", "^headlights$"],
+ "reduzir": [["^grill$", 0.45], ["^logos$", 1.0], ["^Circle\\.0(07|11|12)", 0], ["^license plate", 0], ["", 1.0]],
+ "grupos": {"roda": ["^Circle\\.001\\|(tires|rim|black plastic)"], "travao": ["^Circle\\.001\\|"], "interior": [], "volante": []},
+ "materiais": [
+  ["^Circle.*/black plastic", {"nome": "jante_escura", "cor": [0.012, 0.012, 0.013], "metal": 0.6, "rug": 0.3}],
+  ["^body$", {"nome": "pintura", "cor": [0.01, 0.05, 0.4], "metal": 0.6, "rug": 0.3, "duas_faces": true}],
+  ["^windows$", {"nome": "vidro", "cor": [0.012, 0.014, 0.016], "rug": 0.03}],
+  ["^glass$", {"nome": "farol_vidro", "cor": [0.6, 0.63, 0.66], "rug": 0.03, "alfa": 0.14}],
+  ["^headlights$", {"nome": "luz_medios", "cor": [0.85, 0.87, 0.9], "metal": 0.6, "rug": 0.12}],
+  ["^headlights_2", {"nome": "cromado", "cor": [0.8, 0.8, 0.82], "metal": 1, "rug": 0.08}],
+  ["^rear_lights", {"nome": "luz_presenca", "cor": [0.42, 0.008, 0.008], "rug": 0.1}],
+  ["^orange_lights", {"nome": "luz_pisca", "cor": [0.75, 0.22, 0.01], "rug": 0.15}],
+  ["^white_lights", {"nome": "luz_marcha_atras", "cor": [0.75, 0.75, 0.75], "rug": 0.12}],
+  ["^red", {"nome": "vermelho", "cor": [0.5, 0.01, 0.012], "metal": 0.1, "rug": 0.3}],
+  ["^white$", {"nome": "branco", "cor": [0.7, 0.7, 0.7], "rug": 0.4}],
+  ["^rim", {"nome": "jante", "cor": [0.38, 0.39, 0.41], "metal": 1, "rug": 0.2}],
+  ["^tires", {"nome": "pneu", "cor": [0.014, 0.014, 0.014], "rug": 0.8}],
+  ["^brakes2", {"nome": "pinca", "cor": [0.55, 0.36, 0.05], "metal": 0.4, "rug": 0.3}],
+  ["^brakes", {"nome": "disco", "cor": [0.4, 0.4, 0.41], "metal": 1, "rug": 0.35, "duas_faces": true}],
+  ["^chrome rough", {"nome": "preto", "cor": [0.012, 0.012, 0.013], "rug": 0.6, "duas_faces": true}],
+  ["^chrome|^Material\\.00[34]", {"nome": "cromado", "cor": [0.8, 0.8, 0.82], "metal": 1, "rug": 0.08}],
+  ["^Material\\.002|^black plastic\\.004", {"nome": "preto_brilhante", "cor": [0.02, 0.02, 0.022], "metal": 0.3, "rug": 0.2, "duas_faces": true}],
+  ["", {"nome": "preto", "cor": [0.012, 0.012, 0.013], "rug": 0.6, "duas_faces": true}]
+ ]
+}

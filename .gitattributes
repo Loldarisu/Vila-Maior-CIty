@@ -1,1 +1,20 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.bin binary
+*.f32 binary
+*.u8 binary
+*.npy binary
+*.glb binary
+*.png binary
 *.jpg binary
+*.webp binary
+*.exr binary
+*.ogg binary
+*.wav binary
+*.mp3 binary
+*.tif binary
+*.ttf binary
+*.otf binary
+*.gz binary
+*.res binary
+*.geojson -text

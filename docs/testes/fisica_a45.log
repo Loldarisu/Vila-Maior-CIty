@@ -1,0 +1,24 @@
+== fisica carro 3 (saida 0)
+  OK    repousa sobre as 4 rodas  vel 0.001 m/s
+  OK    parado sem escorregar  0.001 m/s
+  OK    peso dianteiro como nos dados  58.9%
+WARNING: Jolt Physics job system exceeded the maximum number of jobs. This should not happen. Please report this. Waiting for jobs to become available...
+     at: CreateJob (modules/jolt_physics/spaces/jolt_job_system.cpp:124)
+  OK    0-100 km/h entre 3.8 e 5.2 s  4.90 s
+  OK    velocidade maxima 240-300 km/h  285 km/h aos 45 s
+        0-400 m: 13.02 s
+  OK    travagem 100-0 com ABS  36.6 m, desvio -0.04 m
+  OK    travagem 100-0 sem ABS  38.5 m, desvio -0.17 m
+  OK    aceleracao lateral 1.00-1.25 g  1.09 g
+  OK    nao capota em curva  inclinacao 2.2 graus
+  OK    mergulha ao travar 0,6 a 4 graus  1.9 graus
+  OK    volante a fundo a 50 km/h  1.08 g, rola 2.3, deriva max 2 e no fim -0 graus
+  OK    volante a fundo a 79 km/h  1.12 g, rola 2.3, deriva max 6 e no fim 0 graus
+  OK    volante a fundo a 119 km/h  1.15 g, rola 2.4, deriva max 10 e no fim 0 graus
+  OK    volante a fundo a 162 km/h  1.16 g, rola 2.3, deriva max 12 e no fim 0 graus
+  OK    zigue-zague a 108 km/h sem perder o carro  deriva max 14 graus, sai a 87 km/h
+  OK    travao de mao vira o carro  -72 graus em 1,7 s
+        drift: 1.0 s de 6 com mais de 10 graus, media 6 graus, piao: nao, sai a 79 km/h
+  OK    endireita sozinho ao largar tudo  0.0 graus
+  OK    capotado pousa no chao sem o atravessar  altura 1.28 m, 0.00 m/s
+  OK    o jogo endireita o carro capotado  

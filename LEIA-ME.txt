@@ -1,0 +1,110 @@
+REAL WORLD DRIVE - VILA MAIOR (protótipo 0.25)
+=============================================
+
+COMO JOGAR
+1. Extrai o ZIP inteiro para uma pasta (não abras o jogo de dentro do ZIP).
+2. Faz duplo clique em VilaMaior.exe. O ficheiro VilaMaior.pck tem de ficar ao lado.
+3. O programa não está assinado, por isso o Windows pode mostrar um aviso azul.
+   Se quiseres continuar: "Mais informações" e "Executar mesmo assim".
+4. Confirma que o jogo usa a placa NVIDIA (RTX 3050 ou RTX 4060). No portátil, liga
+   também o carregador: Definições > Sistema > Ecrã > Gráficos > VilaMaior.exe >
+   Alto desempenho.
+Não precisa de instalação nem de internet. Para remover, apaga a pasta.
+
+SE O JOGO PARAR
+Espera cerca de 15 segundos: ele guarda e abre outra vez no mesmo sítio. A partir daí passa a
+usar o DirectX 12, porque estas paragens só apareceram com o Vulkan. Podes ligar e desligar
+isto em Definições ("DirectX 12"). Se o jogo deixar de abrir, usa "Abrir com Vulkan.bat" e
+desliga a opção.
+
+MENU INICIAL
+Novo Jogo e Carregar Jogo têm quatro espaços. Os jogos gravados nas versões
+anteriores continuam a funcionar.
+
+O QUE FAZER
+M abre o mapa. Clica numa marca e em "Traçar percurso", conduz até lá, para o carro e
+carrega em F. Com o botão direito marcas um destino em qualquer rua.
+Os botões por cima do mapa escolhem as marcas que queres ver (trabalhos, corridas, oficinas, bombas...).
+TELETRANSPORTE (para experimentar o jogo): no mapa, clica numa rua ou numa marca e em
+"Teletransportar para aqui", ou carrega em T. "Sítios para visitar" tem os sítios refeitos.
+Não funciona a meio de trabalhos, provas ou da fuga à GNR. Desliga-se em Definições.
+  Trabalhos        07:00 às 20:00, pagam em dinheiro e reputação
+  Corridas         de dia e, das 21:00 às 05:00, as noturnas
+  Circuitos        de dia, três voltas contra adversários
+  Eliminação       à noite: sai o último sempre que o tempo acaba
+  Arranques        à noite, em reta: espera pelo verde, partir antes dá falsa partida
+  Ralis            com notas de curva no ecrã, de 0 (fechada) a 6 (aberta)
+  Taças            três provas com pontos; a inscrição é no mapa
+  Prova do dia     paga a dobrar uma vez por dia
+  Contrarrelógio   passa em todos os pontos antes do tempo
+  Prova de velocidade  passa na meta o mais depressa possível
+  Zona de drift    soma pontos a derrapar; bater perde os pontos desse drift
+  Estacionar       entra no lugar sem tocar nos outros carros
+  Missões          no mapa, no topo da lista
+    de dia         reboque (abaixo de 70 km/h), teste de carro, rali
+    à noite        encontro no Hollywood (Lobão), carro raro, fuga à GNR
+    Mário das Casas  Rua de Gassamar; três serviços dão a primeira garagem
+Nos ralis e contrarrelógios aparece o carro-fantasma do teu recorde (desliga-se em Definições).
+Há medalhas de bronze, prata e ouro. A reputação sobe o nível e abre carros e melhorias.
+
+CARROS, OFICINAS E GASOLINA
+Um jogo novo começa com o Honda Civic Canidio.
+O menu Garagem saiu do Esc: agora vais aos sítios. Estão todos no mapa (M); para o carro no
+lugar e carrega em F.
+  Garagem       trocar de carro. A primeira fica na Rua do Padrão, perto da partida
+  Stands        Canedo (carros do dia a dia) e Gião (desportivos)
+  Vila Maior    oficina de pinturas: vês a cor no carro antes de pagar
+  Larvão        centralina, nitro, detetor de radares e vidros escuros
+  Fornos        motor, travões e suspensão
+  Alto da Fonte ailerons, para-choques, saias, jantes e pneus
+  Bombas        seis no mapa. As outras oficinas só reparam danos
+O depósito esvazia mais depressa do que na realidade. Se acabares a gasolina, podes chamar o
+reboque; sem dinheiro, fica em dívida e desconta metade de cada pagamento.
+NITRO: depois de o comprares no Larvão, tecla N (ou Shift com a caixa automática; RB no
+comando). A garrafa enche-se sozinha.
+
+MULTAS E RADARES
+Há cinco radares fixos, com placa antes e marcados no mapa. Acima de 55 km/h pagas de 30 a 200 €.
+Passar no vermelho custa 60 €. Em provas e na fuga à GNR não há multas. Desliga-se em Definições.
+
+CONDUÇÃO
+No teclado, mantém a tecla da curva carregada para a curva mais apertada que os pneus
+aguentam a essa velocidade. Toques curtos fazem correções pequenas.
+Definições > Carro tem três níveis de ajuda. Para fazer drift: tração traseira (Vale
+Deriva ou Estrela), um toque no travão de mão e acelerador; larga a tecla da curva para
+contrabrecar.
+Na terra, o Lancia de rali é o melhor de todos, a travar, a curvar e a subir. Os de tração às
+quatro vêm a seguir; os de tração atrás são os que mais custam a subir.
+Queimar pneu: com o carro parado, carrega em W e S ao mesmo tempo.
+Sacar um arranque: enquanto queimas pneu, larga o S e mantém o W.
+Tecla K: liga e desliga o controlo de tração. Desligado, o carro fica livre: patina só com
+o acelerador, sai mais de traseira e tens de ser tu a segurá-lo (o painel mostra TC OFF).
+
+TECLADO
+W A S D ou setas  acelerar, travar, virar (travar parado engata a marcha-atrás)
+Espaço            travão de mão
+E / Q             subir / descer mudança      G  caixa automática / manual
+C                 mudar de câmara             V  olhar para trás
+Rato              rodar a câmara              L  luzes
+, e .             piscas                      H  quatro piscas
+B                 buzina                      I  ligar / desligar motor
+F                 aceitar trabalho, prova ou serviço, fechar resultados
+R                 repor o carro na estrada    M  mapa
+K                 controlo de tração ligado / desligado
+N                 nitro, se o carro tiver
+T                 avançar a hora              F5 gravar
+F3                desempenho (FPS, GPU, CPU)  Esc menu
+COMANDO: gatilhos aceleram e travam, analógico esquerdo vira, A travão de mão,
+         LB/RB mudanças, Y câmara, cruzeta luzes e piscas, os dois gatilhos juntos queimam pneu,
+         X aceita trabalhos e corridas, Back repõe na estrada.
+
+SE CORRER LENTO
+O jogo escolhe a qualidade conforme a placa e baixa-a sozinho se ficar abaixo de 52 FPS
+("Ajuste automático"). Podes escolher à mão em Definições. Carrega em F3 e envia-me os
+valores e o nome da placa.
+
+SE NÃO ABRIR
+Atualiza o controlador da NVIDIA. Se continuar, abre a Linha de Comandos na pasta,
+escreve  VilaMaior.exe --verbose > registo.txt 2>&1  e envia-me o registo.txt.
+
+Licenças e atribuições: pasta "licencas".

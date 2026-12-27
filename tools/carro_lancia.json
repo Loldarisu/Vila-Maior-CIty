@@ -1,0 +1,36 @@
+{
+ "_origem": "Lancia Delta HF Integrale Evo 2, de TARANTULA (Sketchfab), CC BY 4.0. Decoracao de rali, altura, tablier e volante feitos para o jogo; marcas de patrocinadores retiradas.",
+ "rodar": 180, "escala": [1.05, 1, 1], "subir": 0.035, "avancar": 0.0075, "roda_raio": 0.312,
+ "soltos": [
+  ["Black", "lixo_volante", [0.10, -0.80, 0.55, 0.60, -0.38, 1.0]], ["Black", "lixo_capota", [-0.15, -0.76, 0.70, 0.60, -0.58, 0.95]],
+  ["Black", "lixo_espelho", [-0.12, -0.33, 1.14, 0.12, -0.28, 1.27]], ["Black", "bancos", [-0.60, -0.30, 0.45, 0.60, 0.30, 1.12]],
+  ["Black", "gaiola", [-0.67, -0.75, 0.36, 0.67, 1.32, 1.31]],
+  ["Black", "cabine", [-0.72, -0.90, 0.30, 0.72, 1.80, 1.30]],
+  ["rim F.001", "roda_boa", [0.3, 0.9, 0, 0.9, 1.6, 0.6]]
+ ],
+ "por_textura": {
+  "Light Rear": ["Light/Light glass dirt/Light_Light_BaseColor.png", [["lente_vermelha", [0.42, 0, 0]], ["lente_laranja", [0.75, 0.25, 0.03]], ["lente_branca", [0.7, 0.7, 0.7]]]],
+  "Paint": ["Paint/Car_Paint_BaseColor.png", [["Paint", [0.73, 0.73, 0.72]], ["pintado_preto", [0.02, 0.02, 0.02]]]]
+ },
+ "reduzir": [["^lixo", 0], ["^Light Glass Bump\\.00", 0], ["^Cube$", 0], ["^Plane", 0], ["^Number Plate", 0], ["^Shield", 0], ["^Frame", 0], ["^Tire_Low(\\.00[023])?$", 0], ["^rim 2", 0], ["^rim F", 0], ["^roda_boa", 0.75]],
+ "travao_feito": 0.155, "pintura_rali": "rali_lancia.jpg", "separar_piscas": true, "matriculas": [[0.785, -1, 0], [0.45, 1, 0]], "pecas": "lancia", "interior_feito": "lancia",
+ "grupos": {"roda": ["^Tire_Low", "^roda_boa"], "interior": ["^bancos", "^gaiola", "^cabine"], "volante": []},
+ "materiais": [
+  ["^bancos/", {"nome": "interior_tecido_azul", "cor": [0.018, 0.028, 0.07], "rug": 0.9}],
+  ["^gaiola/", {"nome": "gaiola", "cor": [0.42, 0.43, 0.44], "metal": 0.1, "rug": 0.45}],
+  ["^cabine/", {"nome": "interior_escuro", "cor": [0.022, 0.022, 0.024], "rug": 0.62}],
+  ["^roda_boa/Black", {"nome": "jante_escura", "cor": [0.02, 0.02, 0.02], "rug": 0.5}],
+  ["^Rim$", {"nome": "jante", "cor": [0.75, 0.75, 0.74], "metal": 0.2, "rug": 0.35}],
+  ["^Tire$", {"nome": "pneu", "cor": [0.014, 0.014, 0.014], "rug": 0.85, "textura": "tire/Tire_Low_Tire_BaseColor.png"}],
+  ["^Paint", {"nome": "pintura", "cor": [0.75, 0.75, 0.74], "metal": 0.2, "rug": 0.35}],
+  ["^glass", {"nome": "vidro", "cor": [0.012, 0.014, 0.016], "rug": 0.03}],
+  ["^detail 1", {"nome": "detalhe", "cor": [0.05, 0.05, 0.05], "rug": 0.55, "textura": "Detail/Car_detail 1_BaseColor.png"}],
+  ["^lente_vermelha", {"nome": "luz_travao", "cor": [0.42, 0.008, 0.008], "rug": 0.1}],
+  ["^lente_laranja", {"nome": "luz_pisca", "cor": [0.75, 0.22, 0.01], "rug": 0.15}],
+  ["^lente_branca", {"nome": "luz_marcha_atras", "cor": [0.75, 0.75, 0.75], "rug": 0.12}],
+  ["^LightBump|^Light$", {"nome": "farol_vidro", "cor": [0.6, 0.63, 0.66], "rug": 0.03, "alfa": 0.14}],
+  ["^Light Front/", {"nome": "luz_medios", "cor": [0.85, 0.87, 0.9], "metal": 0.6, "rug": 0.12}],
+  ["^Chrome", {"nome": "cromado", "cor": [0.8, 0.8, 0.82], "metal": 1, "rug": 0.1}],
+  ["", {"nome": "preto", "cor": [0.012, 0.012, 0.013], "rug": 0.6}]
+ ]
+}

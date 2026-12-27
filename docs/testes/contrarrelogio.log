@@ -1,0 +1,10 @@
+== provas carro 0 (saida 0)
+  OK    Contrarrelógio do centro  1.4 km: Tempo 1:12.7, Ouro; alvos [94.5, 82.7, 74.4]; dano 0.00; toques de rivais 0
+  OK    Contrarrelógio das Póvoas  3.4 km: Tempo 3:00.6, Prata; alvos [227.8, 198.8, 178.4]; dano 0.04; toques de rivais 0
+  OK    Contrarrelógio de Lobão  2.2 km: Tempo 2:07.1, Ouro; alvos [163.0, 142.4, 127.8]; dano 0.00; toques de rivais 0
+  OK    Contrarrelógio de Canedinho  3.3 km: Tempo 3:19.2, Prata; alvos [242.8, 212.0, 190.2]; dano 0.45; toques de rivais 0
+  OK    nao sobram adversarios nem carros parados  
+WARNING: 72 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 36 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
