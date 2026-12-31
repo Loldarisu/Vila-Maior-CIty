@@ -16,7 +16,7 @@ BET = Polygon([GS, BN, BS, *X((1123, -186.4), (1130.1, -201.4)), GW]); NAV = Pol
 CORPO = shapely.union_all([g.buffer(.05, join_style=2) for g in (GAR, BET, NAV)]).buffer(-.05, join_style=2)
 LARGO = Polygon([*X((1149.8, -211.2), (1147.2, -206.2)), GN, GS, BN, BS, *X((1132.4, -177.4), (1138.6, -174.8), (1143.6, -181), (1148.3, -189.5), (1151.8, -198), (1155.2, -208.5), (1153.6, -210.4))]).buffer(0).difference(CORPO)
 MURO = X((1146.4, -205.6), (1149.3, -211.6), (1152.1, -217.4), (1154.9, -223.4), (1157.1, -229.6)); FIM = X((1151.8, -210.5))[0]
-LUGAR, FRENTE = X((1145.6, -199.2))[0], (-.30, .95); NOMES = ('of_fonte', 'of_fonte_b', 'of_fonte_n'); NOME = 'Zé MecanicoMunito'
+LUGAR, FRENTE = X((1145.6, -199.2))[0], (-.30, .95); NOMES = ('of_fonte', 'of_fonte_b', 'of_fonte_n'); NOME = 'Zé MecânicoMunito'
 CHAPA, BRANCA, REB, TELHA, VERDE = (.27, .32, .36), (.80, .81, .80), (.47, .45, .41), (.44, .50, .54), (.05, .20, .11)
 
 def estradas(m, roads):

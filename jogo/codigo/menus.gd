@@ -1,12 +1,13 @@
 class_name Menus extends Control
 ## Menu inicial (Novo Jogo, Carregar Jogo, Definicoes, Sair) e menu de pausa. Quatro espacos de gravacao.
 const ESPACOS := 4; var aba := "carros"
-const ABAS := [["carros", "Carros"], ["stand", "À venda"], ["melhorias", "Melhorias"], ["pintura", "Pintura"], ["jantes", "Jantes"], ["pecas", "Peças"]]
+const ABAS := [["carros", "Carros"], ["stand", "À venda"], ["melhorias", "Melhorias"], ["pintura", "Pintura"], ["jantes", "Jantes"], ["pecas", "Peças"], ["missoes", "Missões"]]
 var local := {}      # garagem, oficina ou stand onde se esta; vazio so nos testes, e ai mostra tudo
 var abas: Array = ABAS.map(func(q): return q[0])
 func por_local(m: Dictionary) -> void:
-	local = m; var faz: Array = m.f.get("faz", []); abas = ["carros"] if m.t == "garagem" else ["stand"] if m.t == "stand" else ABAS.map(func(q): return q[0]).filter(func(q): return q in faz or (q == "pecas" and "vidros" in faz) or (q == "melhorias" and Garagem.MELHORIAS.any(func(x): return x[0] in faz)))
-	aba = abas[0]; ver_cor = -1; tipo_p = 0
+	local = m.duplicate(); if m.t == "oficina" and m.f.has("faz"): local.f = m.f.duplicate(); local.f.faz = p.trab.encomendas.abertas(m.f.id, m.f.faz)      # so o que as missoes ja abriram
+	var faz: Array = local.f.get("faz", []); abas = ["carros"] if m.t == "garagem" else ["stand"] if m.t == "stand" else ABAS.map(func(q): return q[0]).filter(func(q): return q in faz or (q == "pecas" and "vidros" in faz) or (q == "melhorias" and Garagem.MELHORIAS.any(func(x): return x[0] in faz) or (q == "missoes" and m.t == "oficina" and p.trab.encomendas.fechados(m.f.id).size() > 0)))
+	aba = abas[0]; ver_cor = SEM; tipo_p = 0
 var p; var pag: Dictionary = {}; var inicio := true; var atual := "raiz"; var coluna: VBoxContainer; var sub: Label; var antes := ""; var conversa := ""      # pagina aberta por uma missao: ao sair volta-se ao jogo
 
 var lado: FichaCarro; var estado: FichaPausa; var creditos_l: Label
@@ -184,7 +185,7 @@ var mira := ""      # melhoria apontada: a ficha mostra o que ela muda
 func _garagem() -> void:
 	var g: Garagem = p.gar; var tr: Trabalhos = p.trab; var di := tr.dinheiro; coluna.get_child(0).text = local.get("titulo", "Garagem"); coluna.get_child(1).text = "%s · Nível %d" % [Trabalhos.eur(di), g.nivel()] + (" · %d de %d lugares" % [g.meus.size(), g.lugares()] if aba in ["carros", "stand"] else ""); coluna.get_child(1).add_theme_color_override("font_color", Color(.62, .96, .68))
 	var ab := HBoxContainer.new(); ab.add_theme_constant_override("separation", 6); coluna.add_child(ab)
-	for k in ABAS.filter(func(q): return q[0] in abas and abas.size() > 1): var b := _aba(ab, "Vidros" if k[0] == "pecas" and _tipos().size() == 1 else k[1], aba == k[0], func(): aba = k[0]; g.atual = antes; p.atualizar_carro(); ver = Vector2i(g.jante(), g.jante_cor()); ver_p = g.pecas(); ver_cor = -1; mostrar("garagem"); _focar(ABAS.filter(func(q): return q[0] in abas).find(k))); b.custom_minimum_size.x = 104 if abas.size() < 6 else 85; b.add_theme_font_size_override("font_size", 19 if abas.size() < 6 else 17)
+	for k in ABAS.filter(func(q): return q[0] in abas and abas.size() > 1): var b := _aba(ab, "Vidros" if k[0] == "pecas" and _tipos().size() == 1 else k[1], aba == k[0], func(): aba = k[0]; g.atual = antes; p.atualizar_carro(); ver = Vector2i(g.jante(), g.jante_cor()); ver_p = g.pecas(); ver_cor = SEM; mostrar("garagem"); _focar(ABAS.filter(func(q): return q[0] in abas).find(k))); b.custom_minimum_size.x = 104 if abas.size() < 6 else 85; b.add_theme_font_size_override("font_size", 19 if abas.size() < 6 else 17)
 	var pc := ab.get_child_count(); var f := Garagem.ficha(g.atual); var meu: bool = g.meus.has(g.atual); _ficha()
 	match aba:
 		"carros", "stand":
@@ -212,9 +213,10 @@ func _garagem() -> void:
 		"pintura" when g.pintura_fixa():
 			_texto("O %s tem uma pintura única, só dele. Não se pode mudar a cor. As jantes e as peças montam-se como nos outros carros." % Garagem.ficha(g.atual).n, 18, Tema.SUAVE)
 		"pintura":
-			var gr := _grelha(); if ver_cor < 0: ver_cor = int(g.meu().cor)
-			for i in Garagem.CORES.size():
-				var q: Array = Garagem.CORES[i]; var no: bool = int(g.meu().cor) == i; var b := _opcao(gr, q[0], "no carro" if no else "" if q[2] == 0 else "tua" if g.tem_cor(i) else Trabalhos.eur(q[2]), i == ver_cor, pc + i, func(): _ver_cor(i)); b.bola = [q[1].linear_to_srgb()]
+			var gr := _grelha(); if ver_cor == SEM: ver_cor = int(g.meu().cor)
+			var esp := Garagem.ficha(g.atual).has("origem"); if esp: pc += 1
+			for i in range(-1 if esp else 0, Garagem.CORES.size()):
+				var q: Array = Garagem.CORES[i] if i >= 0 else ["Pintura de origem", Garagem.ficha(g.atual).origem, 0]; var no: bool = int(g.meu().cor) == i; var b := _opcao(gr, q[0], "no carro" if no else "" if q[2] == 0 else "tua" if g.tem_cor(i) else Trabalhos.eur(q[2]), i == ver_cor, pc + i, func(): _ver_cor(i)); b.bola = [q[1].linear_to_srgb()]
 				if no or g.tem_cor(i): b.etq_cor = Tema.REALCE if no else FichaCarro.VERDE
 				else: _cor_preco(b, q[2], 1)
 			if ver_cor != int(g.meu().cor): var pq := g.preco_cor(ver_cor); _compra("Pintar" if pq == 0 else "Comprar e pintar por " + Trabalhos.eur(pq), func(): _pagar(g.pintar(ver_cor, tr.dinheiro)), g._pode(pq, 1, di))
@@ -232,9 +234,27 @@ func _garagem() -> void:
 			if ver != Vector2i(g.jante(), g.jante_cor()):
 				var pj := g.preco_jante(ver.x, ver.y); var niv: int = 1 if g.tem_jante(ver.x) else Jantes.MODELOS[ver.x].nivel; _compra("Montar" if pj == 0 else ("Pintar por " if g.tem_jante(ver.x) else "Comprar e montar por ") + Trabalhos.eur(pj), func(): _pagar(g.por_jante(ver.x, ver.y, tr.dinheiro)), g._pode(pj, niv, di))
 		"pecas": _pecas(pc, g, tr)
+		"missoes": _missoes()
 	var pr := tr.preco_servico("oficina")
 	if (local.is_empty() or local.t == "oficina") and pr > 0: var b := _ct(coluna, "Reparar danos", "", Trabalhos.eur(pr), func(): tr.reparar(); p.gravar(); mostrar("garagem"), 48); b.icone = "oficina"; b.disabled = pr > di
 	_voltar()
+## missoes da oficina: o que esta fechado, com cadeado e quantas faltam, e a proxima de cada grupo
+func _missoes() -> void:
+	var tr: Trabalhos = p.trab; var e: Encomendas = tr.encomendas; var of: String = local.f.id; var l := e.loja(of)
+	for g in e.fechados(of):
+		var feitas: int = g.missoes.size() - e.faltam(of, g)
+		for q in (g.abre if g.has("etapas") else [""]):      # cada funcao fechada com o seu cadeado
+			var n := e.faltam_para(of, g, q); if n == 0: continue
+			var c := _ct(coluna, {pintura = "Pinturas", pecas = "Peças"}.get(q, g.n), {pintura = "Pintar o carro", pecas = "Para-choques, ailerons e saias"}.get(q, _funcoes(g.abre)), Encomendas.faltam_txt(n), func(): pass, 66); c.icone = "cadeado"; c.disabled = true; c.graus = Vector2i(feitas, feitas + n)
+		var m := e.proxima(of, g); _texto("%s: \"%s\"" % [Encomendas.quem(of), m.pede], 17)
+		_ct(coluna, m.n, "%s · %s · %s, a %s" % [m.peca, Trabalhos.eur(e.paga(of)), l.l.titulo, Telemovel._quilometros(l.d)], "Aceitar", func(): _aceitar_missao(of, g), 66).icone = "peca"
+	_texto("O que está com cadeado abre com estas missões. A reparação está sempre aberta.", 15, Tema.SUAVE)
+func _funcoes(abre: Array) -> String:
+	var l := Garagem.MELHORIAS.filter(func(q): return q[0] in abre).map(func(q): return q[1].to_lower()); if "vidros" in abre: l.append("vidros")
+	var t := ", ".join(PackedStringArray(l)); return t.left(1).to_upper() + t.substr(1)
+func _aceitar_missao(of: String, g: Dictionary) -> void:
+	p.gar.atual = antes; p.atualizar_carro(); conversa = ""; p.jogar()
+	if not p.trab.encomendas.aceitar(of, g): p.dizer("Acaba primeiro o que estás a fazer")
 ## ficha da direita: no stand compara com o carro em uso; nas melhorias mostra o que muda na que se aponta
 func _ficha() -> void:
 	var g: Garagem = p.gar; var f := Garagem.ficha(g.atual); var m: Dictionary = g.meus.get(g.atual, {}); var r := Garagem.resumo_de(g.atual, m); var l := "%.0f cv · %.0f Nm · %.0f kg · tração %s" % [r.cv, r.nm, r.massa, r.tracao]
@@ -256,8 +276,8 @@ func _compra(t: String, f: Callable, pode: bool) -> void: _ct(coluna, t, "", "",
 func _tipos() -> Array:
 	var faz: Array = local.get("f", {}).get("faz", []); return range(Pecas.TIPOS.size()).filter(func(i): return local.is_empty() or faz.is_empty() or (("vidros" in faz) if Pecas.TIPOS[i].id == "vidros" else "pecas" in faz))
 ## a cor escolhida ve-se logo no carro, mas so fica depois de paga
-var ver_cor := -1
-func _ver_cor(i: int) -> void: ver_cor = i; p.carro.pintar(Garagem.CORES[i][1]); mostrar("garagem")
+const SEM := -9; var ver_cor := SEM      # -1 e a pintura de origem dos carros que a tem
+func _ver_cor(i: int) -> void: ver_cor = i; p.carro.pintar(Garagem.CORES[i][1] if i >= 0 else Garagem.ficha(p.gar.atual).origem, i < 0); mostrar("garagem")
 ## pecas: escolhe-se o tipo, o modelo e o acabamento; o que se ve no carro so fica depois de comprado
 var tipo_p := 0; var ver_p: Array = []
 func _pecas(n0: int, g: Garagem, tr: Trabalhos) -> void:

@@ -35,7 +35,7 @@ def eixos(m, roads):
             if q is None: continue
             f = np.clip(1 - t / perto, 0, 1); f = f * f * (3 - 2 * f); d += (q - (0 if mexe is None else mexe[i])) * f[:, None]
         r.xz = r.xz + d; r.g = LineString(r.xz)
-    m.STATS['autoestradas_vias'] = {r.id[:8]: r.nf for r in feitas}; m.log('autoestradas: %d sentidos postos no sitio, ate %.1f m' % (len(feitas), max(float(np.hypot(*r._mexe.T).max()) for r in feitas)))
+    m.STATS['autoestradas_vias'] = {r.id[:8]: r.nf for r in feitas}; m.log('autoestradas: %d sentidos postos no sitio, ate %.1f m' % (len(feitas), max((float(np.hypot(*r._mexe.T).max()) for r in feitas), default=0)))
 def lados(r, s):
     """Meia largura do piso para a esquerda e para a direita do eixo, a 's' metros do inicio."""
     s = np.asarray(s, float)
@@ -172,7 +172,7 @@ def relevo(m):
         q = np.nonzero(tem); d = cKDTree(np.array(pontas)).query(np.c_[q[1] * G + m.X0, q[0] * G + m.Z0])[0]; a = np.clip((d - 5) / 14, 0, 1); delta[q] *= a * a * (3 - 2 * a)
     nd = m.ndimage; dist, ii = nd.distance_transform_edt(~tem, return_indices=True); dist *= G; u = np.clip(1 - dist / TALUDE, 0, 1); u = u * u * (3 - 2 * u)
     sob = teto < 1e8; dt = nd.distance_transform_edt(~sob) * G; u *= np.where(tem, 1, np.clip(fora / 5, 0, 1) * np.clip(dt / 4, 0, 1)); dH = delta[tuple(ii)] * u; H += dH; q = sob & ~tem; H[q] = np.minimum(H[q], teto[q])
-    ab = np.abs(delta[tem]); m.STATS['autoestradas_terreno_max_m'] = round(float(ab.max()), 2); m.log('autoestradas: terreno acertado em %d pontos, media %.3f m, p99 %.2f m, maximo %.2f m' % (tem.sum(), ab.mean(), np.percentile(ab, 99), ab.max()))
+    ab = np.abs(delta[tem]) if tem.any() else np.zeros(1); m.STATS['autoestradas_terreno_max_m'] = round(float(ab.max()), 2); m.log('autoestradas: terreno acertado em %d pontos, media %.3f m, p99 %.2f m, maximo %.2f m' % (tem.sum(), ab.mean(), np.percentile(ab, 99), ab.max()))
 
 
 def marcas(m, r, strip, vias):

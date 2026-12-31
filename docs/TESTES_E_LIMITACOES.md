@@ -1,6 +1,31 @@
+# Alterações para a 0.42 (31/12/2026): missões das oficinas, quatro trabalhos, sítios reais e BMW F20
+**O mapa muda**: o da 0.41 não serve. Falta fazer a versão e publicar o mapa.
+
+**Mudou**
+- Oficinas: começam só a reparar e abrem com 21 missões escritas uma a uma (Simão 4, Socipais 4, Carlos 3, Tino 5, Zé 5). No Simão e no Socipais a 3.ª abre as pinturas e a 4.ª as peças: vale o segundo documento do dono do projeto, que substitui o "3 + 4" do primeiro.
+- Trabalhos: taxista, refeições, Amazon Prime e CTT, com horário, aviso no telemóvel e gravação a meio. Substituem os simples.
+- Nomes de bombas, stands e oficinas; Simão com as funções do Socipais; o Zé sem peças exteriores; Cardoso atrás da Helar; Jaimito novo; oficina da Zona Industrial noutro pavilhão.
+- Radares: Rua do Padrão, em frente à escola, e N222 logo a seguir a Sousanil. A placa de aviso segue agora a rua pelos troços seguintes.
+- O Civic muda de cor e volta à pintura de origem de graça. BMW 118d F20 novo (ver em baixo).
+- Mapa: `tools/negocios.py` (lojas de peças, restaurantes, churrasqueiras, Cepsa, BP de Guisande, casa do Jorge, CTT, campo do Vale), O Quim da Rampinha refeito, casas e muros das ruas de Gião e de Lobão à volta das escolas.
+
+**Testado em Windows, RTX 3060 Ti, com o mapa da 0.41:** `turnos` (todas as partes), `jogo fluxo garagem ficha ecras guia volta teclas canidio saltar eventos esplanada parque gravacao_antiga gravacao_036`, `rota 60 1`, `policia lista`, `locais bombas pinturas`, e a condução e peças do A 180. Resultado do mapa novo: ver a secção seguinte.
+
+**Limitações**
+- As 11 imagens de referência não chegaram a quem fez isto. Os sítios foram vistos no Google Maps e no Street View. Por confirmar com o dono do projeto: o sítio do radar de Sousanil, o pavilhão da oficina da Zona Industrial, o do Jaimito e a casa da Rua do Marco 324, feita pela descrição escrita (o Street View só tem uma vista de 2009).
+- Letreiros só em texto: os logótipos são marcas registadas e o repositório é público.
+- Zonas de Gião, Lobão e Vale: refeitas as casas e os muros que se viam nas vistas consultadas, não todas as casas das zonas.
+- Nem todas as lojas do mapa foram melhoradas, só as nomeadas.
+
 # Testes e limitações, versão 0.41 (31/12/2026)
 Bateria no mapa final, com tudo junto, em Linux e sem placa gráfica: 70 de 71 testes. Só falha `estadio` (sai 74 de 77 m), igual na 0.40.1. À parte passaram também os testes de condução e de peças do A 180, `fisica` e `ficha` em mais doze carros, `som` nos dois Golf, `fumo` e `canidio`; `tools/confere_cortes.py` deu zero guardas no alcatrão.
 Por ver: Windows, FPS numa placa gráfica, comando verdadeiro, os sons ao ouvido e as missões (a pedido do dono do projeto). À volta da rotunda do barco há mais 31 % de triângulos do que na 0.40.
+
+## Por juntar: BMW 118d F20 (31/12/2026)
+- Carro novo, feito de raiz: Série 1 de 2012 com cinco portas, rebaixado, com BBS LM de 18 e pneus 225/40. Vende-se no stand de Canedo por 9500 €, a partir do nível 3. Motor N47 com som próprio, peças de garagem e mais um lugar no armazém de Gião. Cor nova: Cinzento mineral.
+- Medido no teste `fisica`: 0-100 em 8,9 s, 199 km/h aos 45 s (a ficha diz 212 de ponta), 100-0 em cerca de 38 m.
+- Testado em Windows, com o mapa da 0.40: `fisica visual arranque balanco solta viragem resposta tracao nitro terra garagem ficha ecras locais jantes pecas condutor jogo fluxo gravacao_antiga gravacao_036 som` e `rota 60 1` passam. `choques` falha com 2 carros em 80, o erro conhecido; nesta máquina falha também no A 180, no Leon e no Mini. Visto com imagem numa RTX 3060 Ti, de dia, de noite e por dentro.
+- Por ver: os FPS numa RTX 3050, o som ao ouvido e as missões.
 
 ## Novo na 0.41: fumo dos Golf, travão de estacionamento, cafés e bombas (31/12/2026)
 - Golf 3 com o fumo que o Golf IV tinha na 0.40.1. O Golf IV deita mais, mais escuro, com rasto de 3 s na estrada, e o corte de rotações toca mais alto. Travar depressa já não apaga o rasto.

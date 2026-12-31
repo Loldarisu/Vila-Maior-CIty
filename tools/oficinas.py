@@ -1,5 +1,5 @@
 """Cinco oficinas e dois stands escolhidos pelo dono do projeto com capturas a 26/12/2026, cada um com um lugar plano onde um carro entra e para. Chamado por bairros.py.
-Real, medido nas Ortofotos 2021 da DGT e nas moradas do INE: sitio, contornos e patios. Aproximado: fachadas. Estimado: portoes e letreiros das oficinas, porque as capturas delas sao so o mapa; os letreiros dizem apenas OFICINA e STAND, sem marcas nem contactos.
+Real, medido nas Ortofotos 2021 da DGT e nas moradas do INE: sitio, contornos e patios. Aproximado: fachadas. Estimado: portoes e letreiros das oficinas, porque as capturas delas sao so o mapa; os letreiros dizem o nome que o dono do projeto deu em 31/12/2026, so em texto e sem contactos.
 LUGARES: (id, centro do lugar, direcao da frente do carro parado). Passa para mapa.json em 'locais_jogo'."""
 import math
 import ruas, oficina_caracas as caracas, oficina_lobao as lobao
@@ -71,13 +71,13 @@ def _portoes(m, D, r, n, tx, cor, alto=3.6, aberto=True, uw=None):
 def _frente(R, v): return max(R, key=lambda r: r.n @ np.asarray(v, float) * 100 + min(r.L, 60) * .5 if r.L > 3.5 else -1e3)
 def casa(m, g, qual):
     c = g.centroid; B = m.chunks[m.cid(c.x, c.y)]; D = B['detalhe']; AZ, ESC = (.04, .11, .27), (.07, .075, .08)
-    if qual == 'of_larvao': y, R = _corpo(m, B, g, 5.4, (.66, .67, .67), _y(m, X((-1008, 285))[0]) + .06); m.bairros._plano(m, B, g, y + 5.2, (.46, .48, .50)); _portoes(m, D, _frente(R, (.3, .95)), 1, 'OFICINA', AZ)
+    if qual == 'of_larvao': y, R = _corpo(m, B, g, 5.4, (.66, .67, .67), _y(m, X((-1008, 285))[0]) + .06); m.bairros._plano(m, B, g, y + 5.2, (.46, .48, .50)); _portoes(m, D, _frente(R, (.3, .95)), 1, 'OFICINA DO TINO', AZ)
     elif qual == 'of_vm':
-        y, R = _corpo(m, B, g, 7., (.74, .74, .72), _y(m, X((-2086, -266))[0]) + .06); m.gable(B, shapely.geometry.polygon.orient(g, -1), g.minimum_rotated_rectangle, y + 7., .3, .14, np.array((.80, .80, .79)), .2, (.74, .74, .72), y, 'muro_reboco', .1); _portoes(m, D, _frente(R, (.93, -.35)), 3, 'OFICINA', AZ, 4.2)
+        y, R = _corpo(m, B, g, 7., (.74, .74, .72), _y(m, X((-2086, -266))[0]) + .06); m.gable(B, shapely.geometry.polygon.orient(g, -1), g.minimum_rotated_rectangle, y + 7., .3, .14, np.array((.80, .80, .79)), .2, (.74, .74, .72), y, 'muro_reboco', .1); _portoes(m, D, _frente(R, (.93, -.35)), 3, 'OFICINA DO SIMÃO', AZ, 4.2)
         for r in R: r.L > 25 and [_jan(D, r, u, 4.6, 2.6, 1.1, n=3) for u in np.arange(2, r.L - 3, 5)]
     elif qual in caracas.NOMES: caracas.casa(m, g, qual)
     elif qual in lobao.NOMES: lobao.casa(m, g, qual)
-    elif qual == 'of_fornos': y, R = _corpo(m, B, g, 6., (.72, .71, .68), _y(m, X((-1377, 3452))[0]) + .06); m.hip(B, g, y + 6., .3, .25, np.array((.40, .32, .28)), .3); f = _frente(R, (-.97, -.24)); _portoes(m, D, f, 4, 'OFICINA', AZ, 4.)
+    elif qual == 'of_fornos': y, R = _corpo(m, B, g, 6., (.72, .71, .68), _y(m, X((-1377, 3452))[0]) + .06); m.hip(B, g, y + 6., .3, .25, np.array((.40, .32, .28)), .3); f = _frente(R, (-.97, -.24)); _portoes(m, D, f, 4, 'OFICINA DO CARLOS', AZ, 4.)
     elif qual == 'st_giao': _stand(m, B, g)
     elif qual == 'st_giao_v':
         y, R = _corpo(m, B, g, 6.4, (.80, .80, .78)); m.hip(B, g, y + 6.4, .35, .3, np.array((.40, .32, .28)), .3); f = _frente(R, (-.2, .98)); f.y = y; caixa(D, f, .5, f.L - .5, .1, 2.7, 0, .04, VIDRO, .9, 'f'); caixa(D, f, .4, f.L - .4, 2.7, 3.2, 0, .14, (.42, .05, .05), .2, 'fcbed'); [_jan(D, f, u, 3.9, 1.1, 1.5, (.16, .14, .13)) for u in np.arange(1., f.L - 1.6, 2.8)]
@@ -86,12 +86,12 @@ def _stand(m, B, g):
     """Dois pisos em bege: montras entre pilares de pedra castanha, varanda corrida, chamine de tijolo e escada do lado poente."""
     D = B['detalhe']; BG, PC, MD = (.72, .60, .47), (.20, .145, .11), (.17, .075, .045); y, R = _corpo(m, B, g, 6.5, BG, max(_y(m, p) for p in X((-876.9, 551), (-862, 554))) + .1); m.hip(B, g.convex_hull, y + 6.5, .85, .3, np.array((.23, .20, .19)), .3); f = _frente(R, (-.2, .98)); L = f.L; p = f.t[0] > 0; U = lambda u, w=0: u if p else L - u - w
     caixa(D, f, 0, L, 0, 3., 0, .1, PC, .4, 'fced'); n = 4; w = L / n; [(caixa(D, f, U(i * w + .3, w - .6), U(i * w + .3, w - .6) + w - .6, .12, 2.75, .1, .12, VIDRO, .9, 'f'), caixa(D, f, U(i * w + w / 2) - .03, U(i * w + w / 2) + .03, .12, 2.75, .12, .15, (.06, .06, .06), .4, 'fed')) for i in range(n)]
-    caixa(D, f, 0, L, 3., 3.25, 0, 1.35, BG, .1, 'fcbed'); _varanda(D, f, .1, L - .1, 3.25, BG, 1.35); caixa(D, f, U(.4, L - .8), U(.4, L - .8) + L - .8, 3.35, 6., .0, .03, MD, .2, 'f'); [_jan(D, f, U(u, 2.6), 3.4, 2.6, 2.2, (.80, .80, .78), 2, .95) for u in (.9, 5., L - 4.)]; _placa(m, *f.p(L / 2, 3.62, 1.4), f.n, 3., .5, 'STAND', BG, (.08, .07, .07))
+    caixa(D, f, 0, L, 3., 3.25, 0, 1.35, BG, .1, 'fcbed'); _varanda(D, f, .1, L - .1, 3.25, BG, 1.35); caixa(D, f, U(.4, L - .8), U(.4, L - .8) + L - .8, 3.35, 6., .0, .03, MD, .2, 'f'); [_jan(D, f, U(u, 2.6), 3.4, 2.6, 2.2, (.80, .80, .78), 2, .95) for u in (.9, 5., L - 4.)]; _placa(m, *f.p(L / 2, 3.62, 1.4), f.n, 3., .5, 'DS AUTO', BG, (.08, .07, .07))
     q = np.array(g.centroid.coords[0]); r = Ref(q - [1., 0], q + [1., 0], y); caixa(D, r, 0, 2., 6.2, 9., -.6, .6, (.27, .10, .06), 0, 'fted'); caixa(D, r, -.15, 2.15, 9., 9.2, -.75, .75, (.07, .07, .07), .1, 'fctbed'); e = _frente(R, (-.98, -.2)); e.y = y; [caixa(B['mobil'], e, .3 + i * .28, .58 + i * .28, -.2, .3 + i * .29, .05, 1.3, (.56, .50, .42), .1, 'ftced') for i in range(int(min(11, (e.L - .5) / .28)))]
 def _totem(m, p, d):
     y = _y(m, p); t = np.array([d[1], -d[0]]); r = Ref(p - t * .95, p + t * .95, y); D = m.chunks[m.cid(*p)]['mobil']; caixa(D, r, 0, 1.9, -.3, 6.2, -.2, .2, (.56, .58, .59), .5, 'fcted')
     for s in (1, -1):
-        a, b = ((.2, .23), (-.23, -.2))[s < 0]; [caixa(D, r, .12, 1.78, v0, v1, a, b, c, .2, 'ft') for v0, v1, c in ((4.5, 5.9, (.80, .81, .81)), (3.2, 4.3, (.05, .05, .055)), (2.5, 3., (.36, .38, .39)), (1.8, 2.3, (.05, .05, .055)))]; _placa(m, *r.p(.95, 3.75, .25 * s), r.n * s, 1.5, .5, 'STAND', (.05, .05, .055), (.92, .92, .92)); _placa(m, *r.p(.95, 2.05, .25 * s), r.n * s, 1.5, .3, 'COMPRA E VENDA', (.05, .05, .055), (.92, .92, .92))
+        a, b = ((.2, .23), (-.23, -.2))[s < 0]; [caixa(D, r, .12, 1.78, v0, v1, a, b, c, .2, 'ft') for v0, v1, c in ((4.5, 5.9, (.80, .81, .81)), (3.2, 4.3, (.05, .05, .055)), (2.5, 3., (.36, .38, .39)), (1.8, 2.3, (.05, .05, .055)))]; _placa(m, *r.p(.95, 3.75, .25 * s), r.n * s, 1.5, .5, 'DS AUTO', (.05, .05, .055), (.92, .92, .92)); _placa(m, *r.p(.95, 2.05, .25 * s), r.n * s, 1.5, .3, 'COMPRA E VENDA', (.05, .05, .055), (.92, .92, .92))
 def exteriores(m, CHAO):
     m.LOCAIS_JOGO = [dict(id=k, x=round(float(p[0]), 2), y=round(_y(m, p), 2), z=round(float(p[1]), 2), r=round(math.atan2(-d[0], -d[1]), 3)) for k, p, d in LUGARES if dentro(m, Point(p).buffer(8))]
     for g, k, c in PATIOS:

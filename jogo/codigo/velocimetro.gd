@@ -43,7 +43,7 @@ func _lado() -> void:
 		if not k[1]: continue
 		var w := Tema.letra(1).get_string_size(k[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 18; if lx + w > 262: break
 		draw_style_box(Tema.caixa(ESCURO, 7, 0), Rect2(lx, o.y - 35, w, 27)); _txt(Vector2(lx + 9, o.y - 16), k[0], 16, k[2], 1); lx += w + 6
-func _gasoleo() -> bool: return carro.d.get("som", "") in ["d4", "serie1", "mini", "polo"]
+func _gasoleo() -> bool: return carro.d.get("som", "") in ["d4", "serie1", "mini", "polo", "f20"]
 func _bomba(q: Vector2, cor: Color) -> void: draw_rect(Rect2(q + Vector2(-6, -8), Vector2(9, 16)), cor); draw_rect(Rect2(q + Vector2(-4, -5.5), Vector2(5, 4)), Color(.05, .06, .07)); draw_polyline(PackedVector2Array([q + Vector2(3, -1), q + Vector2(6, 1), q + Vector2(6, 6), q + Vector2(9, 6), q + Vector2(9, -4), q + Vector2(6, -7)]), cor, 1.6, true)
 ## carro visto de cima: cada lado passa de branco a vermelho com os danos
 func _carrinho(q: Vector2) -> void:

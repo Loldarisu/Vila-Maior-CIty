@@ -21,7 +21,7 @@ func lista() -> void:
 		print("   ", r.nome, " ", r.p.round(), " largura ", r.w, " limite ", r.lim); t.ok("limite igual ao da placa", r.lim == 50); await _livre(r.poste, "radar " + r.nome)
 		for i in 2:
 			var s := 1.0 if i == 0 else -1.0; var d: float = (r.p - r.placas[i]).dot(r.dir) * s; t.ok("placa antes do radar", d > 60, "%.0f m" % d); await _livre(r.placas[i], "placa " + r.nome)
-			var e: Dictionary = p.mundo.estradas[p.mundo.estrada_proxima(r.p).i]; var a := Policia._ao_longo(e.p, r.p, -s * (Policia.AVISO + 40), r.dir); var o: Vector3 = a[0] + (a[1] * s).cross(Vector3.UP).normalized() * r.w * .25; _ve(o, r.placas[i], "placa")
+			var e: Dictionary = p.mundo.estradas[p.mundo.estrada_proxima(r.p).i]; var a := Policia._ao_longo(po._seguida(p.mundo.estrada_proxima(r.p).i), r.p, -s * (Policia.AVISO + 40), r.dir); var o: Vector3 = a[0] + (a[1] * s).cross(Vector3.UP).normalized() * r.w * .25; _ve(o, r.placas[i], "placa")
 		t.ok("longe de semaforos", p.semaforos.sinais.all(func(x): return x.linha.distance_to(r.p) > 120))
 		t.ok("longe do inicio das provas", tr.provas.all(func(m): return m.paragens[0].p.distance_to(r.poste) > 25))
 func _passa(q: Vector3, dir: Vector3, lado: float, kmh: float, antes := 25.0, seg := 0.0) -> int:
@@ -71,14 +71,14 @@ func _olhar(de: Vector3, a: Vector3) -> void: p.set_process(false); p.cam.global
 func imagens() -> void:
 	p.hora = 11.0; p.hud.visible = true; tr.dinheiro = 2400
 	for i in po.radares.size():
-		var r: Policia.Radar = po.radares[i]; var e: Dictionary = p.mundo.estradas[p.mundo.estrada_proxima(r.p).i]; var a := Policia._ao_longo(e.p, r.p, -Policia.AVISO - 16, r.dir); var d: Vector3 = a[1]; p.carro.repor(a[0] + d.cross(Vector3.UP) * r.w * .25 + Vector3(0, .3, 0), atan2(-d.x, -d.z)); await t.passos(40); await _foto("placa_%d" % i)
+		var r: Policia.Radar = po.radares[i]; var e: Dictionary = p.mundo.estradas[p.mundo.estrada_proxima(r.p).i]; var a := Policia._ao_longo(po._seguida(p.mundo.estrada_proxima(r.p).i), r.p, -Policia.AVISO - 16, r.dir); var d: Vector3 = a[1]; p.carro.repor(a[0] + d.cross(Vector3.UP) * r.w * .25 + Vector3(0, .3, 0), atan2(-d.x, -d.z)); await t.passos(40); await _foto("placa_%d" % i)
 		a = Policia._ao_longo(e.p, r.p, -17, r.dir); d = a[1]; p.carro.repor(a[0] + d.cross(Vector3.UP) * r.w * .25 + Vector3(0, .3, 0), atan2(-d.x, -d.z)); await t.passos(40)
 		if i == 0: p.carro.linear_velocity = d * 3; await t.passos(20); po.multar(60, "Excesso de velocidade", "78 km/h, o limite é 50"); p.painel.clarao = 0
 		await _foto("radar_%d" % i)
 func mapa() -> void: p.hora = 11.0; p.abrir_mapa(true); p.mapa.zoom = .3; p.mapa.centro = Vector2(-900, 300); await _foto("mapa")
 func definicoes() -> void: p.pausa(); p.menus.mostrar("def"); await _foto("definicoes")
 func noite() -> void:
-	p.hora = 22.5; var r: Policia.Radar = po.radares[0]; var e: Dictionary = p.mundo.estradas[p.mundo.estrada_proxima(r.p).i]; var a := Policia._ao_longo(e.p, r.p, -Policia.AVISO - 16, r.dir); var d: Vector3 = a[1]; p.carro.luz = 1; p.carro.repor(a[0] + d.cross(Vector3.UP) * r.w * .25 + Vector3(0, .3, 0), atan2(-d.x, -d.z)); await t.passos(40); await _foto("noite")
+	p.hora = 22.5; var r: Policia.Radar = po.radares[0]; var e: Dictionary = p.mundo.estradas[p.mundo.estrada_proxima(r.p).i]; var a := Policia._ao_longo(po._seguida(p.mundo.estrada_proxima(r.p).i), r.p, -Policia.AVISO - 16, r.dir); var d: Vector3 = a[1]; p.carro.luz = 1; p.carro.repor(a[0] + d.cross(Vector3.UP) * r.w * .25 + Vector3(0, .3, 0), atan2(-d.x, -d.z)); await t.passos(40); await _foto("noite")
 ## com ecra e AQUECE=1: ver radar e placa pela primeira vez nao pode obrigar a preparar materiais
 func preparados() -> void:
 	p.hora = 11.0; var r: Policia.Radar = po.radares[0]; po.visible = false; var maus := 0

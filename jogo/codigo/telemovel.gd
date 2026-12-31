@@ -11,7 +11,7 @@ const APPS := [
 	["locais", "Locais", Color(.32, .76, .92), Color(.06, .40, .66)], ["rede", "VilaGram", Color(.98, .44, .40), Color(.72, .12, .20)], ["fotos", "Fotografias", Color(.50, .56, .66), Color(.22, .26, .34)], ["banco", "Banco", Color(.30, .62, 1), Color(.08, .26, .70)],
 	["matricula", "Matrícula", Color(.36, .80, .78), Color(.05, .36, .46)],
 	["contactos", "Contactos", Color(.42, .86, .52), Color(.08, .52, .28)], ["mensagens", "Mensagens", Color(.36, .74, 1), Color(.06, .38, .82)], ["mapa", "Mapa", Color(.28, .82, .72), Color(.03, .44, .44)], ["camara", "Câmara", Color(.46, .49, .56), Color(.16, .18, .23)]]
-const REMETENTE := {encomenda = "Central de Encomendas", refeicao = "Entregas ao Domicílio", taxi = "Central de Táxis", peca = "Oficina do Bairro", corrida = "Pessoal da Noite", corrida_dia = "Clube da Estrada", circuito = "Clube da Estrada", elimina = "Pessoal da Noite", arranque = "Pessoal da Noite", contra = "Clube da Estrada", velocidade = "Pessoal da Noite", drift = "Pessoal da Noite", estaciona = "Clube da Estrada", rali = "Clube da Estrada", mario = "Mário das Casas", encontro = "Pessoal da Noite", reboque = "Central de Reboques", teste = "Vendedor do Stand", raro = "Número privado"}
+const REMETENTE := {taxi = "Jorge Taxista", ctt = "Ponto CTT Canedo", corrida = "Pessoal da Noite", corrida_dia = "Clube da Estrada", circuito = "Clube da Estrada", elimina = "Pessoal da Noite", arranque = "Pessoal da Noite", contra = "Clube da Estrada", velocidade = "Pessoal da Noite", drift = "Pessoal da Noite", estaciona = "Clube da Estrada", rali = "Clube da Estrada", mario = "Mário das Casas", encontro = "Pessoal da Noite", reboque = "Central de Reboques", teste = "Vendedor do Stand", raro = "Número privado"}
 const POSTS := [["noite_vm", "Hoje há motores a trabalhar depois das nove. Quem aparece?"], ["terra_e_lama", "Os caminhos de Gião estão no ponto."], ["vila_maior.hoje", "Trânsito calmo na Avenida do Padrão. Aproveitem."], ["mecanico_de_bairro", "Carro a puxar para o lado depois de um toque? Passa por cá."], ["estrada_fora", "Pôr do sol visto do monte. Sem filtro."], ["clube_da_estrada", "Contrarrelógio aberto todo o dia. Tragam pneus."]]
 const SETAS := {acel = KEY_UP, trava = KEY_DOWN, esq = KEY_LEFT, dir = KEY_RIGHT}
 const MAX_MSG := 15; const T_AVISO := 6.0
@@ -20,7 +20,7 @@ var p; var tr: Trabalhos; var aberto := false
 var pagina := "casa"; var sel := 0; var oferta := {}; var chamada := {}; var confirma := false      # chamada: {nome, o, t}
 var mensagens: Array = []; var movimentos: Array = []; var aviso := []      # aviso: [quem, texto, segundos]
 var corpo := Control.new(); var papel := Control.new(); var janela := Control.new(); var pag := Control.new(); var topo := Control.new()
-var _abre := 0.0; var _ent := 1.0; var _rolo := 0.0; var _linhas: Array = []; var _t_linhas := 0.0; var _zonas: Array = []; var _saldo := -1; var _motivo := ""; var _prox := 45.0; var _ja := {}; var _mini := {}; var _foto := false; var _tirados: Array = []; var _dica := true; var _comando := false; var _fotos_l: Array = []
+var _abre := 0.0; var _ent := 1.0; var _rolo := 0.0; var _linhas: Array = []; var _t_linhas := 0.0; var _zonas: Array = []; var _saldo := -1; var _motivo := ""; var _prox := 45.0; var _ja := {}; var _mini := {}; var _foto := false; var _tirados: Array = []; var _dica := true; var servico := ""; var _comando := false; var _fotos_l: Array = []
 var escrita := ""; var tracos := true; var _letras: Array = []      # matricula a ser escrita (sem tracos), se leva tracos, e as teclas do jogo postas de lado enquanto se escreve
 
 func preparar(principal, trab: Trabalhos) -> void:
@@ -49,7 +49,7 @@ func _novidade() -> void:
 	if tr.ativo.size() or tr.fase != "" or tr.missoes.perseguicao.ativa(): return
 	if _dica: _dica = false; avisar(Entregas.DEALER, "Tenho uma entrega para ti. Abre o telemóvel com Tab, ou B no comando.", {app = "dealer"}); return
 	if randf() < .3 and tr.entregas.feitas.size() < Entregas.MISSOES.size(): avisar(Entregas.DEALER, ["Há uma encomenda à espera de quem a leve.", "Tenho clientes impacientes. Estás livre?", "Paga-se bem hoje. Fala comigo."].pick_random(), {app = "dealer"}); return
-	var l := tr.marcas().filter(func(m): return REMETENTE.has(m.t) and not _ja.has(m.id))
+	var l := tr.marcas().filter(func(m): return REMETENTE.has(m.t) and not _ja.has(m.id) and not Turnos.HORAS.has(m.t))
 	if l.is_empty(): return
 	var m: Dictionary = l.pick_random(); _ja[m.id] = true; avisar(REMETENTE[m.t], "%s.%s Apareces?" % [m.titulo, " Pago até %s." % Trabalhos.eur(m.pag) if int(m.get("pag", 0)) > 0 else ""], {p = m.paragens[0].p, nome = m.titulo})
 func guardar() -> Dictionary:
@@ -107,6 +107,7 @@ func voltar() -> void:
 	if chamada.size(): chamada = {}; ir("contactos"); return
 	if confirma: confirma = false; _refazer(); return
 	if pagina == "oferta": ir("dealer"); return
+	if pagina == "servico": ir("trabalhos"); return
 	if pagina == "casa": abrir(false); return
 	var i := APPS.map(func(a): return a[0]).find(pagina); ir("casa", maxi(i, 0))
 func _abrir_app(id: String) -> void:
@@ -133,10 +134,11 @@ func _da_pagina() -> Array:
 	match pagina:
 		"dealer": return _dealer()
 		"oferta": return _oferta()
-		"trabalhos": return _de_marcas(tr.marcas().filter(func(m): return m in tr.lista), ocup if ocup else "Os trabalhos abrem das 07:00 às 20:00.")
+		"servico": return _servico()
+		"trabalhos": return _trabalhos()
 		"missoes": return _de_marcas(tr.marcas().filter(func(m): return m in tr.missoes.lista), ocup if ocup else "Não há missões a esta hora.")
 		"corridas": return _de_marcas(tr.marcas().filter(func(m): return m.t in Provas.TIPOS), ocup if ocup else "Não há provas a esta hora.")
-		"locais": return _de_marcas(tr.servicos + tr.missoes.garagens.filter(func(g): return p.gar.tem_garagem(g.id)), "")
+		"locais": return _de_marcas(tr.servicos + tr.lojas + tr.missoes.garagens.filter(func(g): return p.gar.tem_garagem(g.id)), "")
 		"contactos": return _contactos()
 		"mensagens": return mensagens.map(func(m): return {k = "m", m = m, f = func(): _da_mensagem(m)}) if mensagens.size() else [{k = "t", t = "Ainda não tens mensagens."}]
 		"banco": return [{k = "n", t = "Saldo", v = Trabalhos.eur(tr.dinheiro), s = "Dívida do reboque: " + Trabalhos.eur(tr.divida) if tr.divida > 0 else "Sem dívidas"}] + (movimentos.map(func(m): return {k = "c", t = m[0], s = m[2], d = ("+" if m[1] > 0 else "") + Trabalhos.eur(m[1]), cor_d = VERDE if m[1] > 0 else VERM}) if movimentos.size() else [{k = "t", t = "Ainda não há movimentos."}])
@@ -159,6 +161,25 @@ func _dealer() -> Array:
 		r.append({k = "c", ic = "dealer", t = m.titulo, s = "Precisas de confiança %d" % q.conf if falta > 0 else "%s · %s" % [_quilometros(m.dist), "GNR certa" if m.risco >= 1 else "risco " + Entregas.risco_txt(m.risco)], cor_s = SUAVE if falta > 0 else Entregas.risco_cor(m.risco), d = Trabalhos.eur(e.paga(m)), apagado = falta > 0, f = func(): oferta = m; ir("oferta")})
 	if l.is_empty(): r.append({k = "t", t = "Por hoje é tudo. Amanhã há mais."})
 	return r
+## os quatro trabalhos, com o horario de cada um; a meio de um, as paragens que faltam
+func _trabalhos() -> Array:
+	var a := tr.ativo
+	if a.size() and (a.t in Turnos.HORAS or a.t == "peca"):
+		var q: Dictionary = a.paragens[tr.etapa]; var r := [{k = "n", t = a.titulo, v = Trabalhos.eur(a.pag), s = q.passo}]
+		for i in range(1, a.paragens.size()): r.append({k = "e", t = a.paragens[i].nome, feito = i < tr.etapa, agora = i == tr.etapa})
+		r.append({k = "b", t = "Mostrar no GPS", f = func(): _gps(q.p, q.nome)}); r.append({k = "b", t = "Carrega outra vez para desistir" if confirma else "Desistir", cor = VERM, fraco = not confirma, f = _desistir}); return r
+	if a.size(): return [{k = "t", t = "Acaba primeiro o que estás a fazer."}]
+	return tr.lista.map(func(m):
+		var ab := tr.aberto(m); var longe: bool = m.get("remoto", false)
+		return {k = "c", ic = m.t, t = m.titulo, s = (("Mensagem nova" if longe else "Começa " + _km(m)) if ab else "Das " + tr.horario(m)), d = Trabalhos.eur(m.pag), apagado = not ab, f = func(): servico = m.t; ir("servico")})
+func _servico() -> Array:
+	var m := tr.turnos.oferta(servico); if m.is_empty(): return [{k = "t", t = "Este serviço já não está disponível."}]
+	var imp := tr.turnos.impede(m); var r := [{k = "n", t = m.titulo, v = Trabalhos.eur(m.pag), s = m.get("txt", Turnos.REGRA[m.t])}, {k = "l", t = "Percurso", v = _quilometros(m.dist)}, {k = "l", t = "Horário", v = tr.horario(m)}]
+	if m.get("remoto", false): for i in range(1, m.paragens.size()): r.append({k = "e", t = m.paragens[i].nome, feito = false, agora = i == 1})
+	if imp != "": r.append({k = "t", t = imp + ".", cor = VERM})
+	elif m.get("remoto", false): r.append({k = "b", t = "Aceitar", f = func(): if tr.turnos.aceitar(m): abrir(false); p.som.toque("premio")})
+	else: r.append({k = "b", t = "Ir para lá", f = func(): _gps(m.paragens[0].p, m.titulo)})
+	r.append({k = "b", t = "Agora não", fraco = true, f = voltar}); return r
 func _oferta() -> Array:
 	var e := tr.entregas; var m := oferta; var q := Entregas.missao(m.tipo); var n := int(q.clientes); var imp := e.impede(m)
 	var r := [{k = "n", t = m.titulo, v = Trabalhos.eur(e.paga(m)), s = q.txt}, {k = "l", t = "Percurso", v = _quilometros(m.dist)}, {k = "l", t = "Clientes", v = str(n)}, {k = "l", t = "Tempo", v = Trabalhos.tempo(m.tempo).get_slice(".", 0)}, {k = "l", t = "Risco de GNR", v = Entregas.risco_txt(m.risco).left(1).to_upper() + Entregas.risco_txt(m.risco).substr(1), cor = Entregas.risco_cor(m.risco)}, {k = "t", t = "Vai buscar a encomenda e leva-a %s. Para o carro em cada marca. Se a GNR te apanhar, perdes tudo e pagas multa." % ("ao cliente" if n == 1 else "aos %d clientes" % n)}]
@@ -174,10 +195,11 @@ func _contactos() -> Array:
 	r.append_array([["Oficina mais próxima", "Marca no GPS", "oficina", "oficina"], ["Bombas mais próximas", "Marca no GPS", "posto", "posto"], ["Mário das Casas", "Casas e garagens", "mario", "mario"], ["Pessoal da Noite", "Corridas depois das nove", "noite", "corrida"]]); if tr.destino != Vector3.INF and tr.ativo.is_empty(): r.append(["Apagar o GPS", tr.destino_nome, "gps", "destino"])
 	return r.map(func(c): return {k = "c", ic = c[3], t = c[0], s = c[1], f = func(): _ligar(c[0], c[2])})
 func _da_mensagem(m: Dictionary) -> void:
+	if m.has("tipo"): servico = m.tipo
 	if m.has("app"): ir(m.app)
 	elif m.has("p"): _gps(m.p, m.nome)
 func _gps(q: Vector3, nome: String) -> void:
-	if tr.ativo.size() and not (tr.entregas.em_curso() and q == tr.ativo.paragens[tr.etapa].p): p.dizer("Acaba primeiro o que estás a fazer"); return
+	if tr.ativo.size() and not ((tr.entregas.em_curso() or tr.ativo.t in Turnos.HORAS or tr.ativo.t == "peca") and q == tr.ativo.paragens[tr.etapa].p): p.dizer("Acaba primeiro o que estás a fazer"); return
 	tr.ir_para(q, nome); p.dizer("GPS: " + nome); abrir(false)
 
 # ------------------------------------------------------------------ matricula
@@ -400,7 +422,7 @@ func _topo() -> void:
 	for i in 4: _caixa(c, Rect2(L - 98 + i * 7, 43 - i * 3.5, 5, 4 + i * 3.5), CLARO, 2)
 	_caixa(c, Rect2(L - 66, 33, 27, 14), Color.TRANSPARENT, 5, Color(1, 1, 1, .7), 2); _caixa(c, Rect2(L - 62, 37, 15, 6), VERDE, 2); _caixa(c, Rect2(L - 37, 37, 3, 6), Color(1, 1, 1, .7), 1); _caixa(c, Rect2(L / 2 - 62, A - 27, 124, 5), Color(1, 1, 1, .75), 3)
 	if pagina == "casa" or chamada.size(): return
-	var nome: String = "Entrega" if pagina == "oferta" else APPS.filter(func(a): return a[0] == pagina)[0][1]; c.draw_polyline(PackedVector2Array([Vector2(40, 82), Vector2(31, 91), Vector2(40, 100)]), Tema.REALCE, 3.5, true); _tx(c, Vector2(54, 102), nome, 31, CLARO, 2)
+	var nome: String = "Entrega" if pagina == "oferta" else "Serviço" if pagina == "servico" else APPS.filter(func(a): return a[0] == pagina)[0][1]; c.draw_polyline(PackedVector2Array([Vector2(40, 82), Vector2(31, 91), Vector2(40, 100)]), Tema.REALCE, 3.5, true); _tx(c, Vector2(54, 102), nome, 31, CLARO, 2)
 	_tx(c, Vector2(L / 2, A - 46), "Cruz e A escolhem · B volta" if _comando else "Escreve no teclado · Enter guarda" if _a_escrever() else "Setas e Enter escolhem · Tab fecha", 15, Color(SUAVE, .8), 1, 1)
 
 # ------------------------------------------------------------------ desenho: paginas
@@ -495,7 +517,7 @@ func _draw() -> void:
 	_caixa(self, Rect2(r.position + Vector2(14, 15), Vector2(42, 42)), Color(.12, .46, .88, a), 12); glifo(self, "mensagens", r.position + Vector2(35, 36), 10.5, Color(1, 1, 1, a), Color(.12, .46, .88)); _tx(self, r.position + Vector2(72, 31), aviso[0], 19, Color(CLARO, a), 2, 0, 210); _tx(self, r.position + Vector2(344, 30), "Tab", 16, Color(Tema.REALCE, a), 2, 2); _varias(self, r.position + Vector2(72, 55), aviso[1], 18, 272, Color(SUAVE, a), 2)
 
 # ------------------------------------------------------------------ desenho: simbolos
-const GLIFO := {encomenda = "trabalhos", refeicao = "refeicao", taxi = "taxi", peca = "oficina", oficina = "oficina", posto = "posto", stand = "locais", garagem = "garagem", mario = "garagem", dealer = "dealer", destino = "mapa", encontro = "taxi", teste = "taxi", raro = "missoes", fuga = "missoes", reboque = "oficina"}
+const GLIFO := {encomenda = "trabalhos", refeicao = "refeicao", taxi = "taxi", peca = "oficina", ctt = "mensagens", loja = "locais", oficina = "oficina", posto = "posto", stand = "locais", garagem = "garagem", mario = "garagem", dealer = "dealer", destino = "mapa", encontro = "taxi", teste = "taxi", raro = "missoes", fuga = "missoes", reboque = "oficina"}
 static func _selo(c: CanvasItem, t: String, q: Vector2, r: float, apagado: bool) -> void:
 	var cor: Color = Icones.COR.get(t, Color.GRAY).darkened(.18); if apagado: cor = cor.lerp(Color(.25, .27, .30), .7)
 	_bola(c, q, r, cor); glifo(c, GLIFO.get(t, "corridas"), q, r * .52, Color.WHITE, cor)

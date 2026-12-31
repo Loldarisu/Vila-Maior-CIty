@@ -1,12 +1,12 @@
 class_name MapaGrande extends Control
 ## Mapa em ecra inteiro: zoom no cursor, arrastar, marcas de trabalhos e corridas, filtros por grupo, lista e percurso no GPS.
-var p; var tr: Trabalhos; var fundo: Texture2D; var tam := 4096.0; var area := Rect2(-2048, -2048, 4096, 4096); var zoom := .5; var centro := Vector2.ZERO; var locais: Array = []; var visto := 0; var espera := 0.0; var arrasta := false; var moveu := 0.0; var sel := {}; var ponto := Vector2.INF; var ponto_n := ""; var sitios: Array = []; var sobre := {}; var filtros := {encomenda = true, refeicao = true, taxi = true, peca = true, corrida = true, corrida_dia = true, circuito = true, elimina = true, arranque = true, contra = true, velocidade = true, drift = true, estaciona = true, rali = true, mario = true, encontro = true, reboque = true, teste = true, raro = true, fuga = true, servicos = true, posto = true, radar = true}
+var p; var tr: Trabalhos; var fundo: Texture2D; var tam := 4096.0; var area := Rect2(-2048, -2048, 4096, 4096); var zoom := .5; var centro := Vector2.ZERO; var locais: Array = []; var visto := 0; var espera := 0.0; var arrasta := false; var moveu := 0.0; var sel := {}; var ponto := Vector2.INF; var ponto_n := ""; var sitios: Array = []; var sobre := {}; var filtros := {encomenda = true, refeicao = true, taxi = true, ctt = true, corrida = true, corrida_dia = true, circuito = true, elimina = true, arranque = true, contra = true, velocidade = true, drift = true, estaciona = true, rali = true, mario = true, encontro = true, reboque = true, teste = true, raro = true, fuga = true, servicos = true, posto = true, radar = true}
 var lados: PanelContainer; var lista: VBoxContainer; var ficha: VBoxContainer; var cab: Label; var tela: Control; var ruas: Array = []; var antes := Vector2.ZERO
 var chao: Node2D; var ch_zoom := 0.0; var ch_centro := Vector2.ZERO; var ch_vis := Rect2(); var ch_t := 0.0; var ch_z := 0.0      # camada das ruas: arrastar so a desloca, sem a desenhar outra vez
 const LARG := 500.0
 var volta: Volta      # o verde a volta do mapa
 ## filtros no cimo do mapa: cada um junta os tipos de um grupo e mostra o simbolo do primeiro
-const GRUPOS := [["trabalhos", "Trabalhos", ["encomenda", "refeicao", "taxi", "peca"]], ["corridas", "Corridas", ["corrida", "corrida_dia", "circuito", "elimina", "arranque", "contra", "velocidade", "drift", "estaciona", "rali"]], ["missoes", "Missões", ["mario", "encontro", "reboque", "teste", "raro", "fuga"]], ["servicos", "Oficinas e stands", ["servicos"]], ["bombas", "Bombas", ["posto"]], ["radares", "Radares", ["radar"]]]
+const GRUPOS := [["trabalhos", "Trabalhos", ["taxi", "refeicao", "encomenda", "ctt"]], ["corridas", "Corridas", ["corrida", "corrida_dia", "circuito", "elimina", "arranque", "contra", "velocidade", "drift", "estaciona", "rali"]], ["missoes", "Missões", ["mario", "encontro", "reboque", "teste", "raro", "fuga"]], ["servicos", "Oficinas e lojas", ["servicos"]], ["bombas", "Bombas", ["posto"]], ["radares", "Radares", ["radar"]]]
 var grupos: Array = []      # grupos escolhidos; vazio mostra tudo
 var barra: HBoxContainer
 const RUA := {motorway = [Color(.36, .60, .92), 2.2], primary = [Color(.96, .76, .38), 1.7], secondary = [Color(.92, .84, .56), 1.5], tertiary = [Color(.93, .93, .88), 1.35], track = [Color(.52, .47, .38), .6], pedestrian = [Color(.52, .52, .52), .6]}
@@ -73,7 +73,7 @@ func _marca(e: Vector2, r := 24.0) -> Dictionary:
 		var q := ecra(Vector2(x.paragens[0].p.x, x.paragens[0].p.z)).distance_to(e); if q < d: d = q; m = x
 	return m
 ## garagens do jogador, oficinas, stands e bombas
-func _sitios() -> Array: return tr.servicos + tr.missoes.garagens.filter(func(g): return p.gar.tem_garagem(g.id))
+func _sitios() -> Array: return tr.servicos + tr.lojas + tr.missoes.garagens.filter(func(g): return p.gar.tem_garagem(g.id))
 func _rato(e: InputEvent) -> void:
 	if e is InputEventMouseButton:
 		if e.button_index == MOUSE_BUTTON_WHEEL_UP and e.pressed: _zoom(1.18, e.position)
@@ -111,12 +111,12 @@ func _lista() -> void:
 	cab.text = "Dia %d · %02d:%02d · %s · Nível %d" % [tr.dia, int(p.hora), int(fmod(p.hora, 1) * 60), Trabalhos.eur(tr.dinheiro), p.gar.nivel()]
 	var gs := []
 	for noite in [false, true]: var q := tr.missoes.lista.filter(func(m): return (m.t in Missoes.DE_NOITE) == noite); if q.size(): gs.append(["Missões da noite" if noite else "Missões do dia", q, tr.aberto(q[0]), tr.horario(q[0])])
-	gs.append(["Trabalhos de hoje", tr.lista, tr.de_dia(), "07:00 às 20:00"])
+	for m in tr.lista: gs.append([Icones.NOME[m.t], [m], tr.aberto(m), tr.horario(m)])
 	for k in Provas.TIPOS: var q := tr.provas.filter(func(m): return m.t == k); if q.size(): gs.append([Icones.NOME[k], q, tr.aberto(q[0]), tr.horario(q[0])])
 	gs.sort_custom(func(a, b): return int(a[2]) > int(b[2])); var ev: Eventos = tr.eventos; var ta := ev.disponiveis().map(func(t): return ev.ficha(t)); if ta.size(): gs.push_front(["Taças", ta, true, ""])
 	var hj := ev.hoje(); if hj.size(): gs.push_front(["Prova do dia" + (": prémio a dobrar" if ev.dobra(hj) else " (já ganhaste)"), [hj], tr.aberto(hj), tr.horario(hj)])
 	gs = gs.filter(func(g): return g[1].is_empty() and filtros.encomenda or g[1].any(_ve)); if not filtros.servicos: gs = gs.filter(func(g): return not g[1].any(func(m): return m.has("f")))
-	if filtros.servicos: gs.append(["Garagens, oficinas e stands", _sitios().filter(func(m): return m.t != "posto" and (m.t != "oficina" or m.f.has("faz"))), true, ""])
+	if filtros.servicos: gs.append(["Garagens, oficinas e stands", _sitios().filter(func(m): return m.t != "posto" and m.t != "loja" and (m.t != "oficina" or m.f.has("faz"))), true, ""]); gs.append(["Lojas e restaurantes", tr.lojas, true, ""])
 	if filtros.posto: gs.append(["Bombas", _sitios().filter(func(m): return m.t == "posto"), true, ""])
 	if p.d.saltar and sitios.size() and grupos.is_empty():
 		var b := Button.new(); b.text = "Sítios para visitar (%d)" % sitios.size(); b.add_theme_font_size_override("font_size", 18); lista.add_child(b); var cx := VBoxContainer.new(); cx.visible = false; lista.add_child(cx); b.pressed.connect(func(): cx.visible = not cx.visible)
@@ -155,7 +155,7 @@ func _ficha() -> void:
 		if tr.destino != Vector3.INF: ficha.add_child(Tema.rot("Destino: %s (%.1f km)" % [tr.destino_nome, tr.dist_rota() / 1000], 17)); bt.call("Apagar percurso", func(): tr.limpar_destino(); _ficha())
 		bt.call("Avançar para a noite (21:00)" if not tr.de_noite() else "Avançar para a manhã (08:00)", func(): p.avancar_hora(21.0 if not tr.de_noite() else 8.0); _lista(); _ficha()); return
 	if sel.t == "taca": _ficha_taca(bt); return
-	ficha.add_child(Tema.rot(sel.titulo, 24, true, Icones.COR[sel.t])); var tx: String = sel.txt if sel.has("f") else "%s\n%s%s\nPrémio até %s\nMelhor marca: %s (%s)" % [REGRA[sel.t], _detalhe(sel), " · %d adversários" % sel.rivais if sel.rivais > 0 else "", Trabalhos.eur(sel.pag), Trabalhos.marca_txt(sel.t, tr.recordes.get(sel.id, -1.0)), Provas.MEDALHA[int(tr.medalhas.get(sel.id, 0))].to_lower()] if sel.t in Provas.TIPOS else _missao(sel) if sel.t in Missoes.TIPOS else "Início: %s\n%s: %s\n%.1f km · %s · %s" % [sel.paragens[0].nome, "Entregas" if sel.paragens.size() > 2 else "Destino", ", ".join(PackedStringArray(sel.paragens.slice(1).map(func(q): return q.nome))), sel.dist / 1000, Trabalhos.tempo(sel.tempo).get_slice(".", 0) + " min", Trabalhos.eur(sel.pag)]
+	ficha.add_child(Tema.rot(sel.titulo, 24, true, Icones.COR[sel.t])); var tx: String = _oficina(sel) if sel.has("f") else Turnos.REGRA[sel.t] + "\nInício: %s\n%.1f km · até %s" % [sel.paragens[0].nome, sel.dist / 1000, Trabalhos.eur(sel.pag * 1.3)] if Turnos.HORAS.has(sel.t) else "%s\n%s%s\nPrémio até %s\nMelhor marca: %s (%s)" % [REGRA[sel.t], _detalhe(sel), " · %d adversários" % sel.rivais if sel.rivais > 0 else "", Trabalhos.eur(sel.pag), Trabalhos.marca_txt(sel.t, tr.recordes.get(sel.id, -1.0)), Provas.MEDALHA[int(tr.medalhas.get(sel.id, 0))].to_lower()] if sel.t in Provas.TIPOS else _missao(sel) if sel.t in Missoes.TIPOS else "Início: %s\n%s: %s\n%.1f km · %s · %s" % [sel.paragens[0].nome, "Entregas" if sel.paragens.size() > 2 else "Destino", ", ".join(PackedStringArray(sel.paragens.slice(1).map(func(q): return q.nome))), sel.dist / 1000, Trabalhos.tempo(sel.tempo).get_slice(".", 0) + " min", Trabalhos.eur(sel.pag)]
 	var l := Tema.rot(tx, 16); l.autowrap_mode = TextServer.AUTOWRAP_WORD; ficha.add_child(l); if not tr.aberto(sel): ficha.add_child(Tema.rot("Só entre as " + tr.horario(sel), 16, false, Color(1, .6, .45)))
 	if p.d.saltar: _bt_saltar(bt)
 	bt.call("Traçar percurso", func(): tr.ir_para(sel.paragens[0].p, sel.titulo); _ficha()); bt.call("Voltar", func(): sel = {}; _ficha())
@@ -175,6 +175,11 @@ func _ficha_taca(bt: Callable) -> void:
 	bt.call("Voltar", func(): sel = {}; _ficha())
 func _bt_saltar(bt: Callable) -> void:
 	var b: Button = bt.call("Teletransportar para aqui (T)", _saltar); b.disabled = not p.pode_saltar(); if b.disabled: b.text = "Teletransporte: só depois da fuga à GNR"
+## o que se faz numa oficina e quantas missoes faltam para abrir cada parte
+func _oficina(m: Dictionary) -> String:
+	var t: String = m.txt
+	for g in tr.encomendas.fechados(m.id): t += "\nMissões: " + Encomendas.faltam_txt(tr.encomendas.faltam(m.id, g))
+	return t
 func _missao(m: Dictionary) -> String:
 	var t: String = tr.missoes.texto(m) + "\nInício: " + m.paragens[0].nome
 	if m.paragens.size() > 1: t += "\nDepois: %s\n%.1f km · %s min" % [", ".join(PackedStringArray(m.paragens.slice(1).map(func(q): return q.nome))), m.dist / 1000, Trabalhos.tempo(m.tempo).get_slice(".", 0)]

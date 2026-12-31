@@ -134,11 +134,26 @@ def _flor(m, B):
     u = V(7.2, 3.); _jan(D, f, u + .4, 3.3, 2.2, 1.9, (.75, .75, .74), 2); caixa(D, f, u, u + 3., 3.2, 4.2, 1.1, 1.13, (.45, .55, .58), .9, 'ft')
     caixa(D, f, .3, L - .3, .1, 2.7, 0, .04, (.05, .06, .065), .9, 'f'); [caixa(D, f, s - .06, s + .06, 0, 3.1, .04, .2, DK, .1, 'fed') for s in np.linspace(.3, L - .3, 8)]; m.bairros._toldo(D, f, .2, L - .2, 3.05, 2.4, (.035, .035, .04), .5); _placa(m, *f.p(L / 2, 2.42, 2.45), f.n, 3.6, .26, 'FLOR DE CANEDO', (.035, .035, .04), (.86, .86, .84))
 def _vidrado(m, B):
-    D = B['detalhe']; c = _anel(VIDR); a, b = X((-214.5, 356.2), (-203.7, 352.2)); f = lado(a, b, 0, np.array([-.35, -.94])); y = f.y = max(_y(m, f.p(u, 0, 1.5)[::2]) for u in (1, 6, 10)) + .05; lo = min(_y(m, p) for p in c) - 1; m.wall_ring(B, 'muro_reboco', c, lo, y + 5.2, (.82, .82, .80), .1, y); g = VIDR.buffer(.35, join_style=2); m.bairros._plano(m, B, g, y + 5.45, (.36, .15, .13)); m.wall_ring(B, 'cobertura', _anel(g), y + 5.2, y + 5.45, (.09, .07, .06), .1, y)
+    """O Quim da Rampinha: sala envidracada de caixilho castanho por cima de um muro de azulejo branco, com beirado castanho, porta de lado e varanda de balaustres. Visto no Street View de 2021 e 2025, so como referencia."""
+    D = B['detalhe']; c = _anel(VIDR); a, b = X((-214.5, 356.2), (-203.7, 352.2)); f = lado(a, b, 0, np.array([-.35, -.94])); y = f.y = max(_y(m, f.p(u, 0, 1.5)[::2]) for u in (1, 6, 10)) + .05; lo = min(_y(m, p) for p in c) - 1; CST, AZU, JUN = (.13, .065, .045), (.90, .90, .88), (.66, .66, .64)
+    m.wall_ring(B, 'muro_reboco', c, lo, y + 5.2, (.86, .85, .82), .1, y); g = VIDR.buffer(.75, join_style=2); m.bairros._plano(m, B, g, y + 5.62, (.34, .15, .12)); m.wall_ring(B, 'cobertura', _anel(g), y + 5.12, y + 5.62, CST, .1, y); m.wall_ring(B, 'cobertura', _anel(VIDR.buffer(.85, join_style=2)), y + 5.50, y + 5.66, (.30, .13, .10), .1, y)
     for i in range(len(c)):
-        r = Ref(c[i], c[(i + 1) % len(c)], y)
-        if r.L < 7: continue
-        [caixa(D, r, 0, r.L, v, v + .015, 0, .004, (.62, .62, .60), 0, 'f') for v in np.arange(.25, 1.9, .25)]; [caixa(D, r, u, u + .015, 0, 1.9, 0, .004, (.62, .62, .60), 0, 'f') for u in np.arange(.25, r.L, .25 if r.n[1] < -.5 else .75)]; caixa(D, r, 0, r.L, 1.9, 2.75, 0, .05, (.30, .31, .31), .4, 'fcb'); caixa(D, r, .05, r.L - .05, 2.75, 5.1, 0, .05, (.05, .065, .07), .9, 'f'); [caixa(D, r, u - .06, u + .06, 1.9, 5.2, .05, .12, (.09, .07, .06), .2, 'fed') for u in np.linspace(.06, r.L - .06, max(3, round(r.L / 2.2)))]
+        r = lado(c[i], c[(i + 1) % len(c)], y, Ref(c[i], c[(i + 1) % len(c)], 0).n)
+        if r.L < 3: continue
+        rua = r.n @ f.n > .8; caixa(D, r, 0, r.L, -.4, 1.9, 0, .03, AZU, .4, 'f'); [caixa(D, r, 0, r.L, v, v + .012, .03, .034, JUN, 0, 'f') for v in np.arange(.2, 1.9, .2)]; [caixa(D, r, u, u + .012, 0, 1.9, .03, .034, JUN, 0, 'f') for u in np.arange(.2, r.L, .2 if rua else .6)]
+        n = max(2, round(r.L / 2.1)); caixa(D, r, 0, r.L, 1.9, 2.02, 0, .16, CST, .2, 'fcbed'); caixa(D, r, 0, r.L, 2.02, 2.62, .02, .05, (.60, .63, .62), .4, 'f'); caixa(D, r, 0, r.L, 2.62, 2.74, .03, .13, CST, .2, 'fcb'); caixa(D, r, 0, r.L, 2.74, 5.12, .02, .05, (.16, .24, .30), .9, 'f'); caixa(D, r, 0, r.L, 4.35, 4.43, .05, .11, CST, .2, 'fcb')
+        for u in np.linspace(.06, r.L - .06, n + 1): caixa(D, r, u - .07, u + .07, 1.9, 5.15, .04, .16, CST, .2, 'fed')
+        if rua:
+            for k in range(n): u = r.L * (k + .5) / n; caixa(D, r, u - .7, u + .7, 3.0, 3.85, .052, .056, (.55, .45, .30), .4, 'f'); caixa(D, r, u - .25, u + .25, 4.75, 4.85, .052, .058, (.98, .95, .82), .9, 'f')      # cortinas e luzes la dentro
+    W = f.L; e = f.t[0] > 0; U = lambda u, w=0.: u if e else W - u - w
+    _placa(m, *f.p(W / 2, 1.42, .10), f.n, min(W - .8, 7.6), .52, 'O QUIM DA RAMPINHA', (.79, .79, .75), (.26, .03, .02)); caixa(D, f, W / 2 - 4., W / 2 + 4., 1.08, 1.76, .034, .06, AZU, .4, 'fcb'); caixa(D, f, U(.7, .55), U(.7, .55) + .55, .55, 1.15, .035, .06, (.38, .38, .24), .4, 'f')      # caixa do contador
+    # entrada do lado poente: porta castanha, alpendre pequeno e degraus; do outro lado, muro com balaustres
+    s = lado(X((-214.5, 356.2))[0], X((-201., 377.))[0], y, np.array([-.84, .54])); z = s.t @ (X((-201., 377.))[0] - X((-214.5, 356.2))[0]) > 0; V = lambda u, w=0.: u if z else s.L - u - w
+    caixa(D, s, V(2.2, 1.5) - .12, V(2.2, 1.5) + 1.62, .35, 2.72, .03, .18, CST, .2, 'fcbed'); caixa(D, s, V(2.2, 1.5), V(2.2, 1.5) + 1.5, .35, 2.6, .18, .19, (.30, .36, .38), .9, 'f'); caixa(D, s, V(1.7, 2.5), V(1.7, 2.5) + 2.5, 2.8, 2.92, 0, 1.4, (.36, .15, .11), .2, 'fctbed'); [caixa(D, s, V(1.9, 2.1), V(1.9, 2.1) + 2.1, -.5, .12 * (3 - k), 0, .7 + .32 * k, (.60, .58, .54), .1, 'fced') for k in range(3)]; _placa(m, *s.p(V(5.2, 2.6) + 1.3, 1.45, .10), s.n, 2.6, .34, 'RESTAURANTE', (.79, .79, .75), (.26, .03, .02))
+    P0, P1 = X((-203.2, 351.6), (-200.6, 345.4)); n = 6; H = lambda k: P0 + (P1 - P0) * k / n
+    for k in range(n):
+        p, q = H(k), H(k + 1); ya, yb = _y(m, p) + 1.15 - .05 * k, _y(m, q) + 1.10 - .05 * k; murete(m, p, q, min(ya, yb) - 2., ya, yb, AZU, .2); t = (q - p) / math.dist(p, q); r = Ref(p, q, min(ya, yb)); caixa(D, r, 0, r.L, .58, .68, -.12, .12, CST, .2, 'ftcb')
+        for u in np.arange(.1, r.L, .22): w = p + t * u; tubo(D, *w, min(ya, yb) - .05, min(ya, yb) + .6, .045, CST, .2, 6)
 def _granito(D, r, u, v, w, h, varanda=False):
     caixa(D, r, u - .2, u + w + .2, v - .2, v + h + .24, 0, .06, GRAN, 0, 'fcbed'); caixa(D, r, u, u + w, v, v + h, .06, .065, VIDRO, .9, 'f'); [caixa(D, r, u + w * k / 2 - .03, u + w * k / 2 + .03, v, v + h, .065, .09, (.84, .84, .82), .1, 'f') for k in range(3)]; [caixa(D, r, u, u + w, v + h * k / 3 - .02, v + h * k / 3 + .02, .065, .09, (.84, .84, .82), .1, 'f') for k in range(1, 3)]; varanda and _varanda(D, r, u - .4, u + w + .4, v - .1, (.80, .80, .78), .75, False, True)
 def _jardim(m, B):

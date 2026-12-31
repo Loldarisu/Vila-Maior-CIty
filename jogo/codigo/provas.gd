@@ -174,7 +174,7 @@ func comecar(x: Dictionary) -> void:
 		if tp == "arranque": cont = 1.6
 	p.carro.freeze = true; p.cam.usar(p.cam.modo)
 func _rivais() -> void:
-	var cores := [Color(.55, .02, .02), Color(.75, .75, .74), Color(.02, .08, .35), Color(.85, .42, .02)]; var igual: String = "punto" if p.gar.pintura_fixa() else p.gar.atual; var modelos := [igual, "vale", "supra" if p.carro.d.rival > 1.12 else "golf3", igual]      # um carro de pintura unica nao se repete nos rivais
+	var cores := [Color(.55, .02, .02), Color(.75, .75, .74), Color(.02, .08, .35), Color(.85, .42, .02)]; var igual: String = "punto" if p.gar.pintura_fixa() or Garagem.ficha(p.gar.atual).has("origem") else p.gar.atual; var modelos := [igual, "vale", "supra" if p.carro.d.rival > 1.12 else "golf3", igual]      # um carro de pintura unica nao se repete nos rivais
 	if tipo() == "arranque":      # ao lado, com um carro que acelera como o do jogador
 		var n := int(m.get("grau", mini(int(tr.medalhas.get(m.id, 0)), 2))); var o: Dictionary = m.get("dono", {}); var d := Garagem.dados(o.get("carro", modelos[n])); var v := Rival.new(); add_child(v); v.preparar(p.mundo, load(d.modelo), Garagem.CORES[o.cor][1] if o.size() else cores[n], d, m.percurso, 1.0, -2.0, prog[2], o.get("n", Eventos.PILOTOS[n])); v.meia = 2.4; v.pericia = m.get("ritmo", ESCADA[n]); v.reacao = REACAO[n]; v.reta = acel_reta(p.carro.d); rivais.append(v); return
 	if m.has("donos"):      # final do Hollywood: os quatro, cada um no seu carro

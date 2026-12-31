@@ -1,6 +1,6 @@
 """Oficina da Rua Principal, 1575, em Lobao, pedida pelo dono do projeto a 29/12/2026. Chamado por oficinas.py.
 Real, medido nas Ortofotos 2021 da DGT: contornos da casa, do pavilhao e das naves, patio, entrada e muros. Visto no local: casa vermelha com cantarias e portadas verdes, sacada, escada para o terraco, pavilhao branco com faixa verde em chapa, muros com gradeamento branco e carros parados. Aproximado: alturas e numero de carros.
-O letreiro diz so OFICINA, como nas outras."""
+O letreiro diz o nome pedido pelo dono do projeto, so em texto."""
 import math
 import numpy as np, shapely
 from shapely.geometry import Polygon, LineString
@@ -50,7 +50,7 @@ def _pavilhao(m, B, g):
     a, w = U(3.8, 4.6), 4.6; caixa(D, f, a - .1, a + w + .1, 0, 3.0, 0, .05, (.28, .30, .30), .3, 'fced'); caixa(D, f, a, a + w, .02, 2.95, .05, .06, (.045, .048, .05), 0, 'f')      # portao aberto, com o escuro la dentro
     for k, h, l, t in ((.3, 1.1, .9, (.32, .04, .03)), (1.6, 1.9, 1.1, (.12, .13, .14)), (3.1, .9, .8, (.05, .10, .24))): caixa(D, f, a + k, a + k + l, .02, h, .06, .065, t, .1, 'f')
     for p, l in ((9.6, 1.1), (12.3, 1.1), (16.2, 1.1)): u = U(p, l); caixa(D, f, u - .06, u + l + .06, 1.0, 2.15, 0, .04, (.60, .60, .58), .2, 'fcbed'); caixa(D, f, u, u + l, 1.06, 2.09, .04, .05, VIDRO, .9, 'f')
-    s = 6.1 if sul else L - 6.1; _placa(m, *f.p(s, 3.58, .24), f.n, 3.6, .6, 'OFICINA', [round(x ** 2.2, 4) for x in VERDE], (.93, .93, .91)); caixa(D, f, s - 1.95, s + 1.95, 3.2, 3.96, .16, .21, VERDE, .2, 'fcbed')
+    s = 6.1 if sul else L - 6.1; _placa(m, *f.p(s, 3.58, .24), f.n, 3.6, .6, 'SOCIPAIS', [round(x ** 2.2, 4) for x in VERDE], (.93, .93, .91)); caixa(D, f, s - 1.95, s + 1.95, 3.2, 3.96, .16, .21, VERDE, .2, 'fcbed')
     q = np.array(g.centroid.coords[0]); tubo(D, q[0], q[1], y + 3.5, y + 5.1, .28, (.70, .72, .74), .6, 10); tubo(D, q[0], q[1], y + 5.1, y + 5.35, .42, (.70, .72, .74), .6, 10)
     p = lado(PN, X((-2130.5, 1764.5))[0], y, PN - PS); caixa(D, p, 0, p.L, 3.0, 4.15, 0, .1, VERDE, .2, 'fcted')
 def _nave(m, B, g):

@@ -3,21 +3,41 @@ class_name Locais extends Node3D
 ## x, z = centro do lugar e r = rotacao do carro ali parado. Se o mapa trouxer 'locais_jogo' com o mesmo id, vale a posicao do mapa.
 ## As especialidades, os nomes e a divisao dos carros pelos stands sao inventados; os sitios das cinco oficinas e dos dois stands foram escolhidos pelo dono do projeto.
 const OFICINAS := [
-	{id = "of_vm", n = "Oficina de Vila Maior", faz = ["pintura"], txt = "Pintura: vê as cores no carro antes de pagar", p = [-2025.0, -262.0, -2.783]},
-	{id = "of_larvao", n = "Oficina do Larvão", faz = ["centralina", "nitro", "detetor", "vidros"], txt = "Nitro, centralina, detetor de radares e vidros escuros", p = [-1042.5, 281.0, 2.750]},
-	{id = "of_fonte", n = "Zé MecanicoMunito", faz = ["motor", "travoes", "suspensao", "centralina", "nitro", "detetor", "vidros", "pecas"], txt = "Mecânica, nitro, vidros, ailerons, para-choques e saias", p = [1145.6, -199.2, 2.836]},
-	{id = "of_fornos", n = "Oficina de Fornos", faz = ["motor", "travoes", "suspensao"], txt = "Motor, travões e suspensão", p = [-1387.0, 3447.0, 0.0]},
-	{id = "of_lobao", n = "Oficina de Lobão", faz = ["pintura", "pecas"], txt = "Pintura, ailerons, para-choques e saias", p = [-2120.4, 1789.0, -.555]},
-	{id = "of_giao", n = "Pneus e jantes de Gião", faz = ["pneus", "jantes"], txt = "Pneus e jantes", p = [-1229.0, 1277.0, 2.398]},
+	{id = "of_vm", n = "Oficina de Vila Maior (Simão)", faz = ["pintura", "pecas"], txt = "Pintura, ailerons, para-choques e saias", p = [-2025.0, -262.0, -2.783]},
+	{id = "of_larvao", n = "Oficina do Larvão (Tino)", faz = ["centralina", "nitro", "detetor", "vidros"], txt = "Nitro, centralina, detetor de radares e vidros escuros", p = [-1042.5, 281.0, 2.750]},
+	{id = "of_fonte", n = "Oficina de Canedo (Zé MecânicoMunito)", faz = ["motor", "travoes", "suspensao", "centralina", "nitro", "detetor", "vidros"], txt = "Mecânica, nitro, centralina, detetor e vidros escuros", p = [1145.6, -199.2, 2.836]},
+	{id = "of_fornos", n = "Oficina de Fornos (Carlos)", faz = ["motor", "travoes", "suspensao"], txt = "Motor, travões e suspensão", p = [-1387.0, 3447.0, 0.0]},
+	{id = "of_lobao", n = "Oficina de Lobão (Socipais)", faz = ["pintura", "pecas"], txt = "Pintura, ailerons, para-choques e saias", p = [-2120.4, 1789.0, -.555]},
+	{id = "of_giao", n = "Pneus e Jantes Cardoso", faz = ["pneus", "jantes"], txt = "Pneus e jantes", p = [-1229.0, 1277.0, 2.398]},
+	{id = "pj_jaimito", n = "Pneus e Jantes Jaimito", faz = ["pneus", "jantes"], txt = "Pneus e jantes", p = [-836.0, -118.0, 0.0]},
 	{id = "rep_lobao", n = "Oficina", p = [-2720.0, 3096.0, 2.4]}, {id = "rep_antonio", n = "Oficina", p = [-1777.0, 3445.0, .104]}, {id = "rep_fornos", n = "Oficina", p = [-1403.5, 3310.0, -1.875]}, {id = "rep_tiago", n = "Oficina", p = [-2520.0, 2922.5, .530]},
 	{id = "rep_uima", n = "Oficina", p = [-3215.0, 2462.0, 1.707]}, {id = "rep_giao", n = "Oficina", p = [-1241.0, 1224.0, 2.633]}, {id = "rep_industrial", n = "Oficina da Zona Industrial", p = [-822.5, -133.0, 2.827]}, {id = "rep_facho", n = "Oficina", p = [576.5, -2772.0, -1.449]}, {id = "rep_fontanheira", n = "Oficina", p = [1629.0, -3536.0, 1.772]}]
 const STANDS := [
-	{id = "st_canedo", n = "Stand de Canedo", txt = "Carros do dia a dia", carros = ["clio", "corsaa", "punto", "serie1", "golf", "leon", "vale", "golf3", "mini", "polo"], p = [62.0, 282.5, 1.551]},
-	{id = "st_giao", n = "Stand de Gião", txt = "Desportivos", carros = ["r34", "s2000", "a45", "m2", "supra", "lancia"], p = [-880.5, 562.0, 1.381]}]
+	{id = "st_canedo", n = "Stand de Canedo EssencialCar", txt = "Carros do dia a dia", carros = ["clio", "corsaa", "punto", "serie1", "golf", "leon", "vale", "golf3", "mini", "polo", "f20"], p = [62.0, 282.5, 1.551]},
+	{id = "st_giao", n = "Stand de Gião DS auto", txt = "Desportivos", carros = ["r34", "s2000", "a45", "m2", "supra", "lancia"], p = [-880.5, 562.0, 1.381]}]
 ## desenho: 1 = uma bomba simples ao lado do carro, 2 = ilha com cobertura; as outras ja estao desenhadas no mapa
 const BOMBAS := [
-	{id = "po_giao", n = "Bombas de Gião", p = [-1245.2, 1245.5, .783]}, {id = "po_canedo", n = "Bombas de Canedo", p = [188.0, -153.5, 3.029]},
-	{id = "po_super", n = "Bombas do supermercado", p = [-90.5, 401.5, -1.232]}, {id = "po_eleito", n = "Bombas da Avenida do Eleito Local", p = [-79.5, 162.2, -1.326]}, {id = "po_fornos", n = "Bombas de Fornos", desenho = 2, p = [-1384.5, 3435.5, .303]}, {id = "po_vicente", n = "Bombas de São Vicente", desenho = 1, p = [586.0, 3191.5, .422]}]
+	{id = "po_giao", n = "Bombas da BP em Gião", p = [-1245.2, 1245.5, .783]}, {id = "po_canedo", n = "Bombas da Prio em Canedo", p = [188.0, -153.5, 3.029]},
+	{id = "po_super", n = "Bombas do Intermarché em Canedo", p = [-90.5, 401.5, -1.232]}, {id = "po_eleito", n = "Bombas de Canídio", p = [-79.5, 162.2, -1.326]}, {id = "po_fornos", n = "Bombas da BP em Guisande", p = [-1375.6, 3417.2, 1.249]}, {id = "po_vicente", n = "Bombas da Cepsa em São Vicente", p = [580.8, 3200.4, -1.983]}]
+## lojas, restaurantes e sitios onde comecam os trabalhos, pedidos pelo dono do projeto em 31/12/2026. tipo: pecas (missoes das oficinas), comer, compras, taxi e ctt. p: onde se para o carro
+const LOJAS := [
+	{id = "lo_centrauto", n = "Centrauto", tipo = "pecas", txt = "Peças para automóveis", p = [-846.0, -72.0, 0.0]},
+	{id = "lo_oma", n = "OMA Peças Auto", tipo = "pecas", txt = "Peças para automóveis", p = [396.0, -204.0, 0.0]},
+	{id = "lo_quebra", n = "Quebra Segment", tipo = "pecas", txt = "Peças para automóveis", p = [-1184.0, 2174.0, 0.0]},
+	{id = "re_rampinha", n = "O Quim da Rampinha", tipo = "comer", txt = "Restaurante", p = [-214.0, 347.0, 0.0]},
+	{id = "re_mosteiro", n = "Restaurante Mosteiro da Villa", tipo = "comer", txt = "Restaurante", p = [246.0, -262.0, 0.0]},
+	{id = "re_casal", n = "Restaurante Casal", tipo = "comer", txt = "Restaurante", p = [-1191.0, 1104.0, 0.0]},
+	{id = "re_casavelha", n = "Casa Velha", tipo = "comer", txt = "Restaurante", p = [-1656.0, 1989.0, 0.0]},
+	{id = "re_terraco", n = "Terraço Esplanada", tipo = "comer", txt = "Café e restaurante", p = [-1612.0, 1971.0, 0.0]},
+	{id = "re_refugio", n = "Refúgio", tipo = "comer", txt = "Restaurante e esplanada", p = [647.0, 3176.0, 0.0]},
+	{id = "ch_mourinho", n = "Churrasqueira Casa Mourinho", tipo = "comer", txt = "Frango no churrasco", p = [-840.0, 575.0, 0.0]},
+	{id = "ch_estrela", n = "Churrasqueira Estrela", tipo = "comer", txt = "Frango no churrasco", p = [-867.0, 560.0, 0.0]},
+	{id = "ch_churrasco", n = "O Churrasco", tipo = "comer", txt = "Frango no churrasco, ao lado do Jardim Bar", p = [205.0, 84.0, 0.0]},
+	{id = "co_lili", n = "Lilistore", tipo = "compras", txt = "Loja de roupa", p = [-1560.0, 30.0, 0.0]},
+	{id = "co_super", n = "Intermarché de Canedo", tipo = "compras", txt = "Supermercado", p = [-80.0, 350.0, 0.0]},
+	{id = "co_asia", n = "Ásia Shopping", tipo = "compras", txt = "Um pouco de tudo", p = [-892.0, 690.0, 0.0]},
+	{id = "tx_jorge", n = "Casa do Jorge Taxista", tipo = "taxi", txt = "Aqui começa o turno de táxi", p = [-2070.0, -1425.0, 0.0], carro = [-2064.0, -1428.0, 0.0]},
+	{id = "ct_canedo", n = "Ponto CTT de Canedo", tipo = "ctt", txt = "Aqui começa a volta das cartas", p = [74.0, 130.0, 0.0]}]
 const RAIO := 6.0      # a que distancia do centro do lugar ja se e atendido
 const CASA := 6.0; const FUNDO := 5.6      # a garagem fica a esta distancia a frente do carro
 var p; var malha: ArrayMesh; var malhas_b: Array[ArrayMesh] = []; var casas: Array[Node3D] = []
@@ -29,7 +49,7 @@ static func lugar(info: Dictionary, f: Dictionary) -> Array:
 ## circulos (x, z, raio) onde nao pode haver arvores nem arbustos: o lugar do carro, a garagem e a entrada
 static func zonas_livres(info: Dictionary) -> PackedVector3Array:
 	var r := PackedVector3Array()
-	for f in Garagem.GARAGENS + OFICINAS + STANDS + BOMBAS:
+	for f in Garagem.GARAGENS + OFICINAS + STANDS + BOMBAS + LOJAS:
 		var o := lugar(info, f); r.append(Vector3(o[0], o[1], 4.5))
 		if f in Garagem.GARAGENS: for d in [-7.0, 5.0]: r.append(Vector3(o[0] + sin(o[2]) * d, o[1] + cos(o[2]) * d, 4.5))
 	for f in Achados.LISTA: var o := lugar(info, f); r.append(Vector3(o[0], o[1], 4.0))

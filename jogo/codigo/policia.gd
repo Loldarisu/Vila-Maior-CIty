@@ -3,7 +3,7 @@ class_name Policia extends Node3D
 ## Nao multa durante provas nem na fuga a GNR; desliga-se em Definicoes (d.multas), e ai os radares desaparecem da rua e do mapa.
 signal multado(titulo: String, texto: String)
 ## sitio aproximado de cada radar: x, z e nome da rua. A posicao certa, o sentido e o limite vem da estrada do mapa
-const SITIOS := [[-2184, -362, "Rua de Gassamar"], [-146, -302, "Ligação a Canedo"], [-1418, 2520, "Rua do Comércio"], [-90, 479, "Rua do Praino"], [1153, -2052, "Rua do Rio Douro"]]
+const SITIOS := [[-1589, 281, "Rua do Padrão"], [-146, -302, "Ligação a Canedo"], [-1418, 2520, "Rua do Comércio"], [1516, -960, "Rua Principal, Sousanil"], [1153, -2052, "Rua do Rio Douro"]]
 const TOLERA := 5.0; const AVISO := 110.0      # km/h acima do limite sem multa; metros entre a placa e o radar
 const ESCALOES := [[20.0, 30], [40.0, 60], [60.0, 120], [INF, 200]]; const VERMELHO := 60      # euros
 const FOLGA := 6.0      # segundos sem multas depois de uma prova, para dar tempo de abrandar
@@ -20,12 +20,30 @@ func preparar(principal) -> void:
 		if e.is_empty(): continue
 		var est: Dictionary = m.estradas[e.i]; var r := Radar.new(); r.p = e.p; r.dir = Vector3(e.dir.x, 0, e.dir.z).normalized(); r.w = float(est.w); r.lim = float(est.v); r.nome = String(est.n) if String(est.n) != "" else String(s[2])
 		r.poste = _por(malha_radar, r.p, r.dir, r.w, 1.7); radares.append(r)
+		var rua := _seguida(e.i)
 		for q in [1.0, -1.0]:
 			var a := []
 			for d in [AVISO, AVISO - 10, AVISO + 10, AVISO - 20, AVISO + 20]:      # quem anda no sentido q encontra a placa antes do radar, fora da boca de outra rua
-				a = _ao_longo(est.p, e.p, -q * d, r.dir); if _fora(a[0] + (a[1] * q).cross(Vector3.UP).normalized() * (r.w * .5 + .9)): break
+				a = _ao_longo(rua, e.p, -q * d, r.dir); if _fora(a[0] + (a[1] * q).cross(Vector3.UP).normalized() * (r.w * .5 + .9)): break
 			r.placas.append(_por(malha_placa, a[0], a[1] * q, r.w, 1.9))
 	aplicar()
+## os dados partem as ruas em trocos curtos: junta os que seguem a direito, para haver sitio para a placa antes do radar
+func _seguida(i: int) -> Array:
+	var es: Array = p.mundo.estradas; var pts: Array = es[i].p.duplicate(); var usadas := [i]; var v := func(a: Array) -> Vector3: return Vector3(a[0], a[1], a[2])
+	for ponta in 2:
+		var falta := AVISO + 30.0
+		while falta > 0:
+			var fim: Vector3 = v.call(pts[-1]); var d: Vector3 = (fim - v.call(pts[-2])).normalized(); var melhor := []; var k := .7
+			for x in range(-1, 2): for z in range(-1, 2): for g in p.mundo.grelha_estr.get(Vector2i(floori(fim.x / 64.0) + x, floori(fim.z / 64.0) + z), []):
+				if g[0] in usadas or es[g[0]].c in ["footway", "steps", "path", "track", "service"]: continue
+				for w in [es[g[0]].p, _ao_contrario(es[g[0]].p)]:
+					if v.call(w[0]).distance_to(fim) > 1.0: continue
+					var c: float = (v.call(w[1]) - v.call(w[0])).normalized().dot(d); if c > k: k = c; melhor = [g[0], w]
+			if melhor.is_empty(): break
+			usadas.append(melhor[0]); for n in range(1, melhor[1].size()): falta -= v.call(pts[-1]).distance_to(v.call(melhor[1][n])); pts.append(melhor[1][n])
+		pts.reverse()
+	return pts
+static func _ao_contrario(a: Array) -> Array: var b := a.duplicate(); b.reverse(); return b
 func aplicar() -> void:
 	visible = ligada; perto = {}; _esquecer()
 	for c in get_children(): c.collision_layer = 2 if ligada else 0

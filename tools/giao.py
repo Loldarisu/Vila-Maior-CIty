@@ -1,5 +1,5 @@
 """Bombas BP de Giao, na N223 com a Rua Agostinho da Mota Pereira, pedidas pelo dono do projeto com capturas a 26/12/2026. Chamado por bairros.py.
-Real, medido nas Ortofotos 2021 da DGT: contorno da cobertura, da loja, da lavagem, do armazem e do muro em curva. Aproximado, visto nas capturas: altura e curva da cobertura, bombas, totem, letreiros, escada das traseiras. Abastece-se ao lado da ilha do meio (po_giao, em locais.gd); no compartimento do meio da lavagem trocam-se pneus e jantes (of_giao). As mangueiras e as pilhas de pneus sao inventadas."""
+Real, medido nas Ortofotos 2021 da DGT: contorno da cobertura, da loja, da lavagem, do armazem e do muro em curva. Aproximado, visto nas capturas: altura e curva da cobertura, bombas, totem, letreiros, escada das traseiras. Abastece-se ao lado da ilha do meio (po_giao, em locais.gd); os pneus e as jantes (of_giao, Cardoso) ficam atras da Helar, em negocios.py. As mangueiras sao inventadas."""
 import math
 import numpy as np, shapely
 from shapely.geometry import Polygon, LineString, Point
@@ -81,9 +81,7 @@ def _totem(m):
 def _lavagem(m):
     c = LAVA; t, n = (c[1] - c[0]) / math.dist(c[0], c[1]), (c[3] - c[0]) / math.dist(c[3], c[0]); L, Q = math.dist(c[0], c[1]), math.dist(c[0], c[3]); y = max(_y(m, p) for p in c) + .05; r = Ref(c[0], c[1], y); s = 1 if r.n @ n > 0 else -1; D = m.chunks[m.cid(*c.mean(0))]['mobil']; o0, o1 = sorted((0, s * Q))
     caixa(D, r, -.2, L + .2, 3.3, 3.9, o0 - .2, o1 + .2, VD, .4, 'fctbed'); [caixa(D, r, u - .08, u + .08, -.3, 3.3, o0 + .2, o1 - .2, (.70, .72, .70) if 0 < i < 4 else VD, .2, 'fted') for i, u in enumerate(np.linspace(.1, L - .1, 5))]
-    # compartimento dos pneus e jantes: letreiro dos dois lados e pilhas de pneus no compartimento ao lado
-    for o, k in ((o0 - .2, -1), (o1 + .2, 1)): _placa(m, *r.p(L / 2 + 2, 3.6, o + .05 * k), r.n * k, 3.7, .46, 'PNEUS E JANTES', [round(x ** 2.2, 4) for x in VD], (.93, .93, .91))
-    for u, o, k in ((12.75, .8, 5), (12.75, 1.55, 4), (12.75, 2.3, 5), (12.75, 3.05, 3), (15.4, 1., 4), (15.4, 1.8, 5)): q = r.p(u, 0, o0 + o); [tubo(D, q[0], q[2], y + .23 * i, y + .23 * i + .21, .33 - .015 * (i % 2), (.045, .045, .05), .1, 14) for i in range(k)]
+    for o, k in ((o0 - .2, -1), (o1 + .2, 1)): _placa(m, *r.p(L / 2, 3.6, o + .05 * k), r.n * k, 3., .46, 'LAVAGEM', [round(x ** 2.2, 4) for x in VD], (.93, .93, .91))      # os pneus passaram para tras da Helar (negocios.py)
 def exteriores(m, CHAO):
     if not feito(m): return
     m.OCUPADO += [LOTE, BAIXO, HELAR]; _cobertura(m); _totem(m); _lavagem(m); livre = lambda p, d=.4: not shapely.union_all([r.g.buffer(r.w / 2 + d) for r in m.roads if r.g.distance(Point(p)) < 12]).contains(Point(p))

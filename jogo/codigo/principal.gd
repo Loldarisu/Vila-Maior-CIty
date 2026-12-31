@@ -2,7 +2,7 @@ extends Node3D
 ## Arranque, ligacao entre sistemas, controlos, ceu/hora do dia, definicoes graficas e gravacao.
 
 const ORIGEM_08 := [-29488.1830, 148920.8688]
-const MAPA := "res://mapas/vila_maior"
+static var MAPA := "res://mapas/" + (OS.get_environment("MAPA") if OS.has_environment("MAPA") else "vila_maior")      # MAPA=ensaio_x abre um mapa pequeno, feito por tools/build_map.py, para experimentar um sitio
 const DEF := "user://definicoes.cfg"
 const JOGO := "user://jogo_%d.json"; const JOGO_ANTIGO := "user://jogo.json"
 var mundo: Mundo; var carro: Carro; var som: Som; var cam: Camara; var amb: WorldEnvironment; var sol: DirectionalLight3D; var ceu_mat: ShaderMaterial; var espelho: SubViewport; var vidro_esp: MeshInstance3D; var cam_esp: Camera3D
@@ -19,7 +19,7 @@ func _ready() -> void:
 	mundo = Mundo.new(); add_child(mundo); await get_tree().process_frame; await get_tree().process_frame
 	mundo.abrir(MAPA); add_child(efeitos); efeitos.preparar(self); _trocar_carro(); aplicar()
 	var p: Array = mundo.info.partida; carro.repor(Vector3(p[0], p[1], p[2]), p[3])
-	trab = Trabalhos.new(); add_child(trab); add_child(semaforos); semaforos.preparar(mundo); add_child(transito); portagens.medir(self); trab.preparar(self); add_child(locais); locais.preparar(self); add_child(achados); achados.preparar(self); add_child(policia); policia.preparar(self); add_child(portagens); portagens.preparar(); transito.preparar(self); aplicar(); trab.aviso.connect(dizer); esplanada = Esplanada.new(); add_child(esplanada); esplanada.preparar(self)
+	trab = Trabalhos.new(); add_child(trab); add_child(semaforos); semaforos.preparar(mundo); add_child(transito); portagens.medir(self); trab.preparar(self); add_child(locais); locais.preparar(self); add_child(achados); achados.preparar(self); add_child(policia); policia.preparar(self); add_child(portagens); portagens.preparar(); transito.preparar(self); trab.turnos.vestir_taxi(); aplicar(); trab.aviso.connect(dizer); esplanada = Esplanada.new(); add_child(esplanada); esplanada.preparar(self)
 	var mini: Minimapa = hud.get_node("mini"); mini.tex = load(MAPA + "/mapa_grande.png"); mini.volta = Volta.ler(MAPA); mini.guia.preparar(trab.rede, mundo.info.ilhas); mini.tam = float(mundo.tam); mini.trab = trab
 	painel = Painel.new(); hud.add_child(painel); painel.preparar(self); mapa = MapaGrande.new(); mapa.visible = false; mapa.theme = Tema.criar(); ui.add_child(mapa); mapa.preparar(self); menus = Menus.new(); menus.visible = false; ui.add_child(menus); menus.preparar(self); ui.move_child(carrega, -1)
 	mini.org = mundo.org; mini.med = mundo.med
@@ -42,12 +42,12 @@ func _trocar_carro() -> void:
 		if c is Velocimetro: c.carro = carro
 	if ant:
 		carro.repor(ant.global_position + Vector3(0, .25, 0), ant.global_rotation.y); carro.comb = carro.d.deposito * ant.comb / ant.d.deposito; carro.dist = ant.dist; carro.dano = ant.dano; carro.zonas = ant.zonas; carro.garrafa = ant.garrafa; carro.luz = ant.luz; carro.parque = ant.parque; remove_child(ant); ant.queue_free(); _cam(cam.modo, true); assentar()
-	ajudas(); carro.pintar(gar.cor()); carro.por_jantes(gar.jante(), gar.jante_cor())
+	ajudas(); carro.pintar(gar.cor(), gar.de_origem()); carro.por_jantes(gar.jante(), gar.jante_cor())
 func _assinatura() -> String: var m := gar.meu(); return "%s %d%d%d%d%d%d%d" % [gar.atual, m.motor, m.travoes, m.suspensao, m.pneus, m.get("centralina", 0), m.get("nitro", 0), m.get("detetor", 0)]
 ## depois de mexer na garagem: troca o carro se for preciso, senao so a pintura
 func atualizar_carro() -> void:
 	if carro_atual != _assinatura(): _trocar_carro(); aplicar()
-	else: carro.pintar(gar.cor()); carro.por_jantes(gar.jante(), gar.jante_cor()); ver_pecas(gar.pecas())
+	else: carro.pintar(gar.cor(), gar.de_origem()); carro.por_jantes(gar.jante(), gar.jante_cor()); ver_pecas(gar.pecas())
 func ver_pecas(v: Array) -> void: if carro.por_pecas(v): efeitos.religar()
 func _embate(_p: Vector3, _n: Vector3, f: float) -> void: if f > 1.2 and trab: trab.prova.toque()
 ## com o jogo parado, deixa o carro pousar nas rodas antes de o congelar

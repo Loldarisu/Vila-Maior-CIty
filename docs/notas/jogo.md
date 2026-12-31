@@ -3,9 +3,25 @@ Nomes, preços, prémios, falas e percursos são inventados e podem ser afinados
 
 ## Oficinas, stands e gasolina (`locais.gd`)
 Decidido: não se altera o carro no meio da estrada, cada oficina tem a sua especialidade, gasolina só nas bombas ou por reboque quando acaba.
-- Vila Maior: pinturas, vistas no carro antes de comprar. Lobão: pinturas, ailerons, para-choques e saias. Larvão: centralina, nitro, detetor de radares e vidros escuros. Fornos: motor, travões, suspensão. Zé MecanicoMunito, ao fundo da Rua de Caracas, em Canedo (identificador `of_fonte`, por ter estado no Alto da Fonte): o mesmo que Larvão e Fornos juntos, mais ailerons, para-choques e saias. BP de Gião: pneus e jantes num compartimento da lavagem; abastece-se ao lado das bombas, debaixo da cobertura. Stands: Canedo (dia a dia) e Gião (desportivos).
+- Vila Maior (Simão) e Lobão (Socipais): pinturas, ailerons, para-choques e saias. Larvão (Tino): centralina, nitro, detetor de radares e vidros escuros. Fornos (Carlos): motor, travões, suspensão. Canedo (Zé MecânicoMunito), ao fundo da Rua de Caracas (identificador `of_fonte`, por ter estado no Alto da Fonte): o mesmo que Larvão e Fornos juntos. Pneus e jantes: Cardoso (`of_giao`, atrás da Helar) e Jaimito (`pj_jaimito`, Rua da Zona Industrial). Nomes dados pelo dono do projeto em 31/12/2026. Stands: Canedo (dia a dia) e Gião (desportivos).
 - A gasolina gasta 4 vezes mais do que na realidade; o reboque custa 40 € mais 10 €/km, a crédito se faltar dinheiro.
 - As posições em `locais_jogo` do `mapa.json` ganham às da tabela de `locais.gd`. `locais lista` diz se um lugar ficou tapado; `locais procura` propõe outros. Vê sempre uma imagem de cima: um lugar livre pode ser um quintal.
+
+## Missões das oficinas (`encomendas.gd`)
+Pedidas pelo dono do projeto em 31/12/2026. No início as cinco oficinas com nome só reparam; o resto abre com missões: ir buscar uma peça à loja mais próxima por estrada e trazê-la.
+- Missões e falas em `GRUPOS`: Simão e Socipais 4 no total (a 3.ª abre as pinturas e a 4.ª as peças, em `etapas`), Carlos 3, Tino 5, Zé 5. O segundo pedido do dono do projeto (documento de 31/12/2026) substitui o "3 + 4" do primeiro. As de uma oficina não contam para outra e, depois de feitas, não voltam. São escritas uma a uma e saem sempre pela mesma ordem; não as sorteies nem repitas textos.
+- `fragil`: um embate com a peça no carro (dano a mais que `ESTRAGA`) parte-a e a missão repete-se. `urgente`: menos tempo para a gorjeta.
+- `menus.por_local` tira de `faz` o que está fechado, por isso o resto dos menus não sabe das missões. O separador Missões mostra os cadeados. As casas de pneus e as oficinas que só reparam não têm missões.
+- Num jogo antigo o carro mantém o que tem montado, mas as oficinas começam fechadas.
+
+## Os quatro trabalhos (`turnos.gd`)
+Taxista, refeições (Uber Eats), encomendas (Amazon Prime) e cartas (CTT). Substituem os trabalhos simples, e as missões das oficinas substituem o "levar peças". Podem repetir-se: há sempre um de cada e ao acabar nasce outro. As missões das oficinas são as especiais, feitas uma só vez. Os quatro avisam no telemóvel; as refeições são três pedidos, cada um do seu restaurante quando há outros perto.
+- Horas em `HORAS`: táxi e encomendas 07-20, refeições 19-02 (passa da meia-noite), cartas 08-17. A hora só conta para começar: quem já começou acaba o turno.
+- O táxi começa em casa do Jorge e as cartas no Ponto CTT. As refeições e as encomendas chegam por mensagem e aceitam-se no telemóvel (página `servico`) ou à porta da loja.
+- Cada paragem traz `passo` (objetivo no ecrã), `quem`, `fala`, `tempo` e, se conta como entrega, `fecha`. `Trabalhos.iniciar_trabalho` e `_passo_trabalho` servem os turnos e as missões das oficinas.
+- Nas falas `{o}` passa a "o" ou "a" conforme o nome (`HOMENS`). Clientes inventados, só nome próprio.
+- Um turno ou missão a meio fica gravado (`curso`). Testes: `turnos` (`textos horarios oficinas trabalhos gravar antigo telemovel civic`); imagens com ecrã: `turnos fotos PASTA`.
+- Lojas e restaurantes em `Locais.LOJAS`; a posição certa vem do mapa (`tools/negocios.py`).
 
 ## Provas e eventos (`provas.gd`, `eventos.gd`, `copiloto.gd`, `fantasma.gd`)
 - Partidas a mais de 25 m dos radares e a mais de 24 m de outras marcas e garagens, senão a tecla F abre a errada.
@@ -31,7 +47,7 @@ Pedida pelo dono do projeto: sair do carro, entrar a pé na esplanada, sentar, e
 Uma bomba nova é uma linha em `BOMBAS` (`locais.gd`); sem `desenho` conta com a que o mapa já tem. As da Avenida do Eleito Local são `po_eleito`, debaixo da cobertura de `_posto` em `tools/eleito.py`.
 
 ## Multas (`policia.gd`)
-Cinco radares, 30 a 200 €; vermelho, 60 €. Sem multas em provas nem na fuga. Desliga-se em Definições.
+Cinco radares, 30 a 200 €. Em 31/12/2026 dois mudaram de sítio: Rua do Padrão, em frente à escola, e N222 logo a seguir a Sousanil. `_seguida` junta os troços curtos da rua para a placa ficar 110 m antes; vermelho, 60 €. Sem multas em provas nem na fuga. Desliga-se em Definições.
 
 ## Telemóvel e entregas do dealer (`telemovel.gd`, `entregas.gd`)
 Pedidos pelo dono do projeto. Personagens, alcunhas e falas inventadas; desenho original, sem imagens de fora.

@@ -2,7 +2,7 @@ extends RefCounted
 ## Oficinas, stands, garagens e bombas. --teste=locais procura [id,x,z,raio ...]|...
 var t; var p; var tr: Trabalhos; var alpendre := false; var bomba := false; var simples := false; var folga := 0.0; var casa := false      # casa: procura tambem espaco para a garagem a frente do carro
 func correr(teste, op) -> void:
-	t = teste; p = t.principal; tr = p.trab; p.jogar(); p.transito.ligar(false)
+	t = teste; p = t.principal; tr = p.trab; p.jogar(); p.transito.ligar(false); tr.encomendas.abrir_todas()
 	if op.size() and op[0] == "procura": await _procura(op.slice(1)); return
 	if op.size() and op[0] == "imagens": await foto_de(Array(op).slice(1)); return
 	for k in (["lista", "bombas", "oficinas", "stands", "pinturas", "clandestinas", "marzido"] if op.is_empty() else Array(op)): print("-- ", k); await call(k)
@@ -78,14 +78,14 @@ func _textos() -> String: return " | ".join(PackedStringArray(p.menus.coluna.fin
 ## todos os lugares: livres, planos, fora do alcatrao, com caminho ate a rua, e longe das partidas das provas
 func lista() -> void:
 	var do_mapa: Array = p.mundo.info.get("locais_jogo", []).map(func(x): return x.id)      # nestes a entrada nao e a direito: quem a conduz e o teste 'sitios 20' a '26'
-	for m in tr.servicos + tr.missoes.garagens:
-		var q: Vector3 = m.paragens[0].p; await _pronto(q); casa = false; alpendre = m.t == "posto" or m.id == "of_giao"; var v := avaliar(q.x, q.z, m.r); var tocam := _toca(Transform3D(Basis(Vector3.UP, m.r), q + Vector3(0, 1.3, 0)), Vector3(2.4, 1.7, 5.0)); t.ok("%s: livre e com entrada" % m.id, v.size() > 0 or porque == 9 and m.id in do_mapa, v if v.size() else "regra %d, desnivel %.2f, a %.1f m do alcatrao, toca %s" % [porque, _plano(q, Basis(Vector3.UP, m.r)), _da_rua(q), tocam.map(func(x): return x.collider.get_class())])
+	for m in tr.servicos + tr.missoes.garagens + tr.lojas:
+		var q: Vector3 = m.paragens[0].p; await _pronto(q); casa = false; alpendre = m.t == "posto"; var v := avaliar(q.x, q.z, m.r); var tocam := _toca(Transform3D(Basis(Vector3.UP, m.r), q + Vector3(0, 1.3, 0)), Vector3(2.4, 1.7, 5.0)); t.ok("%s: livre e com entrada" % m.id, v.size() > 0 or porque == 9 and m.id in do_mapa, v if v.size() else "regra %d, desnivel %.2f, a %.1f m do alcatrao, toca %s" % [porque, _plano(q, Basis(Vector3.UP, m.r)), _da_rua(q), tocam.map(func(x): return x.collider.get_class())])
 		var e: Array = (tr.provas + tr.missoes.lista).filter(func(x): return x.paragens[0].p.distance_to(q) < 15).map(func(x): return x.titulo); t.ok("%s: sem partidas em cima" % m.id, e.is_empty(), e)
 		await _ir(q, m.r); t.ok("%s: o carro fica parado e direito" % m.id, p.carro.linear_velocity.length() < .4 and p.carro.global_transform.basis.y.y > .97 and p.carro.global_position.distance_to(q) < 1.5, "%.2f m/s, %.2f m" % [p.carro.linear_velocity.length(), p.carro.global_position.distance_to(q)])
 	var ids := []; for s in Locais.STANDS: ids.append_array(s.carros)
 	t.ok("cada carro vende-se num so stand", Garagem.CARROS.all(func(c): return ids.count(c.id) == (0 if c.id in [Garagem.INICIAL, Garagem.MOTA, "xf17"] else 1)) and ids.size() == Garagem.CARROS.size() - 3)
 	var fz := []; for o in Locais.OFICINAS: fz.append_array(o.get("faz", []))
-	t.ok("pneus e jantes so em Giao, tudo o resto em duas oficinas", ["motor", "travoes", "suspensao", "pneus", "jantes", "pintura", "pecas", "vidros", "centralina", "nitro", "detetor"].all(func(k): return fz.count(k) == (1 if k in ["pneus", "jantes"] else 2)) and fz.size() == 20)
+	t.ok("cada coisa faz-se em duas oficinas", ["motor", "travoes", "suspensao", "pneus", "jantes", "pintura", "pecas", "vidros", "centralina", "nitro", "detetor"].all(func(k): return fz.count(k) == 2) and fz.size() == 22)
 func bombas() -> void:
 	var c: Carro = p.carro; tr.dinheiro = 500; tr.divida = 0
 	for m in tr.servicos.filter(func(x): return x.t == "posto"):
@@ -95,14 +95,14 @@ func bombas() -> void:
 	c.comb = 0; tr.passo(.01); t.ok("avisa quando acaba", p.aviso.text.contains("Ficaste sem gasolina")); var m := tr.perto(); t.ok("oferece o reboque", m.get("reboque", false) and m.preco >= 40, "%s, %d €, %.0f m" % [m.bomba.titulo, m.preco, m.dist]); var d0 := tr.dinheiro; await tr.aceitar(); await _salto(); t.ok("reboque leva as bombas e cobra", p.carro.global_position.distance_to(m.bomba.paragens[0].p) < 3 and tr.dinheiro == d0 - m.preco and p.jogando, p.aviso.text); tr.aceitar(); t.ok("e depois abastece", p.carro.comb > p.carro.d.deposito - .1)
 	tr.dinheiro = 7; await _ir(e.p); p.carro.comb = 0; m = tr.perto(); await tr.aceitar(); await _salto(); var dv := tr.divida; t.ok("sem dinheiro fica fiado, com 10 litros", tr.dinheiro == 0 and p.carro.comb >= 9.99 and dv == m.preco + ceili(10 * Trabalhos.LITRO) - 7, "deve %d €" % dv)
 	var l := tr._ganhar(40, 0, "x"); t.ok("metade do pagamento abate a divida", tr.dinheiro == 20 and tr.divida == dv - 20 and l.size() == 1, l); var g: Dictionary = JSON.parse_string(JSON.stringify(tr.guardar())); tr.divida = 0; tr.ler(g); t.ok("a divida fica gravada", tr.divida == dv - 20); tr._ganhar(1000, 0, "x"); t.ok("a divida acaba", tr.divida == 0 and tr.dinheiro == 1000 + 20 - (dv - 20), tr.dinheiro)
-	p.hora = 10.0; var tb: Dictionary = tr.lista[0]; await _ir(tb.paragens[0].p); tr.aceitar(); t.ok("trabalho em curso", tr.ativo.size() > 0); p.carro.repor(p.carro.global_position + Vector3(0, .1, 0), 0); await t.passos(30); p.carro.comb = 0; var r0 := tr.resta; m = tr.perto(); await tr.aceitar(); await _salto(); t.ok("num trabalho o reboque funciona e o tempo conta", tr.ativo.size() > 0 and p.jogando and r0 - tr.resta > 60, "%.0f s" % (r0 - tr.resta)); p.carro.comb = 20; tr.aceitar(); t.ok("num trabalho pode-se abastecer", p.carro.comb > 40 and tr.ativo.size() > 0); tr.desistir()
+	p.hora = 10.0; var tb: Dictionary = tr.turnos.oferta("taxi"); await _ir(tb.paragens[0].p); tr.aceitar(); t.ok("trabalho em curso", tr.ativo.size() > 0); p.carro.repor(p.carro.global_position + Vector3(0, .1, 0), 0); await t.passos(30); p.carro.comb = 0; var r0 := tr.resta; m = tr.perto(); await tr.aceitar(); await _salto(); t.ok("num trabalho o reboque funciona e o tempo conta", tr.ativo.size() > 0 and p.jogando and r0 - tr.resta > 60, "%.0f s" % (r0 - tr.resta)); p.carro.comb = 20; tr.aceitar(); t.ok("num trabalho pode-se abastecer", p.carro.comb > 40 and tr.ativo.size() > 0); tr.desistir()
 	var pv: Dictionary = tr.provas.filter(func(x): return x.t == "contra")[0]; await _ir(pv.paragens[0].p); tr.aceitar(); p.carro.comb = 0; t.ok("numa prova nao ha reboque", tr.fase != "" and tr.perto().is_empty()); tr.desistir(); p.carro.comb = 30
 func _salto() -> void:
 	while p.a_saltar: await t.get_tree().process_frame
 	await t.passos(60)
 func oficinas() -> void:
 	tr.dinheiro = 90000; p.gar.xp = 99999; p.gar.meus = {vale = p.gar._novo(), clio = p.gar._novo()}; p.gar.atual = "vale"; p.atualizar_carro(); p.pausa(); t.ok("a garagem saiu do menu de pausa", _botao("Garagem") == null and not _textos().contains("epósito"), _textos()); p.jogar()
-	var tem := {of_vm = ["Azul Atlântico"], of_lobao = ["Azul Atlântico", "Peças"], of_larvao = ["Centralina", "Nitro", "Detetor", "Vidros"], of_fonte = ["Motor", "Travões", "Suspensão", "Centralina", "Nitro", "Detetor", "Peças"], of_giao = ["Pneus", "Jantes"], of_fornos = ["Motor", "Travões", "Suspensão"]}; var todos := ["Travões", "Suspensão", "Motor", "Azul Atlântico", "Nitro", "Centralina", "Jantes"]
+	var tem := {of_vm = ["Azul Atlântico", "Peças"], pj_jaimito = ["Pneus", "Jantes"], of_lobao = ["Azul Atlântico", "Peças"], of_larvao = ["Centralina", "Nitro", "Detetor", "Vidros"], of_fonte = ["Motor", "Travões", "Suspensão", "Centralina", "Nitro", "Detetor", "Vidros"], of_giao = ["Pneus", "Jantes"], of_fornos = ["Motor", "Travões", "Suspensão"]}; var todos := ["Travões", "Suspensão", "Motor", "Azul Atlântico", "Nitro", "Centralina", "Jantes"]
 	for m in tr.servicos.filter(func(x): return x.t == "oficina" and x.f.has("faz")):
 		await _ir(m.paragens[0].p, m.r); p.carro.dano = .1; tr.aceitar(); await t.passos(2); var tx := _textos(); t.ok("%s faz o que diz" % m.titulo, p.menus.montra() and tem[m.id].all(func(k): return tx.contains(k)) and not todos.any(func(k): return tx.contains(k) and not k in tem[m.id]), tx); var d := tr.dinheiro; var b := _botao("Reparar danos"); if b: b.pressed.emit()
 		t.ok("e repara a pagar", p.carro.dano == 0 and tr.dinheiro < d and _botao("Reparar danos") == null, "%d €" % (d - tr.dinheiro)); p.menus.voltar(); t.ok("sair volta ao jogo", p.jogando)

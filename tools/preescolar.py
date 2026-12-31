@@ -56,7 +56,7 @@ def recreio(m, P, NIVEL, MURO, COURT, FUNDO, y_, porta):
     for u in (.42, 1.04): [face(D, [r.p(u + .04 * (w > 0), 1.2, 1.3), r.p(u + .04 * (w > 0), .15, 3.4), r.p(u + .04 * (w > 0), .36, 3.4), r.p(u + .04 * (w > 0), 1.42, 1.3)], r.d3(w, 0, 0), (*VM, .1)) for w in (1, -1)]
     # carros encostados ao muro
     v = next((v for v in m.roads if v.name == 'Rua do Parque Desportivo' and v.g.distance(LineString(MURO[3:])) < 8 and abs(v.w - 6.8) < 1), None)
-    if v is not None:
+    if v is not None and not v.g.is_empty:
         L = LineString([p for p in MURO if p[0] < -1366.5])
         for s, mod in ((3.5, 1), (36., 0), (42.5, 2)):       # meio em cima do passeio, para a faixa ficar livre
             p = Point(L.interpolate(s)); u = v.g.project(p); c, e = np.array(v.g.interpolate(u).coords[0]), np.array(v.g.interpolate(u + .5).coords[0]); d = (e - c) / math.dist(e, c); w = np.array([p.x, p.y]) - c; c = c + w / math.hypot(*w) * (v.w / 2 + .3); m.props.append(dict(t='carro', x=round(float(c[0]), 2), y=round(y_(m, c) + .05, 2), z=round(float(c[1]), 2), r=round(math.atan2(d[0], d[1]), 3), mod=mod))

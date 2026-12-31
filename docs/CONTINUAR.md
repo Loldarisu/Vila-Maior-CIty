@@ -33,7 +33,7 @@ Não são precisos conectores, chaves nem contas pagas.
 ### Computador
 - Jogar e testar com imagem: placa gráfica dedicada (alvo: RTX 3050 a 1080p).
 - Testes sem ecrã: qualquer PC com 8 GB de memória.
-- Gerar o mapa: 16 GB de memória (usa 8 a 10) e cerca de 15 minutos.
+- Gerar o mapa: 16 GB de memória (usa 8 a 10) e 15 a 30 minutos. Para experimentar um só sítio há mapas pequenos de um minuto (`notas/mapa.md`).
 - Disco: cerca de 4 GB para o projeto com o mapa e as texturas preparadas.
 
 ## 2. Pôr a funcionar
@@ -53,7 +53,7 @@ Não são precisos conectores, chaves nem contas pagas.
 **O que falta de propósito:** `jogo/texturas/placa_casas.png`, a placa da Rua de Gassamar 651 com a fotografia de uma pessoa. Foi autorizada só para o jogo. Sem ela a placa aparece só com letras e tudo o resto funciona. Quem publica a versão oficial tem o ficheiro; não o acrescentes ao repositório.
 
 ## 3. Onde está o quê
-- `jogo/codigo/`: o jogo, em GDScript. `principal.gd` liga tudo; `mundo.gd` carrega o mapa; `carro.gd` é a física; `mota_fisica.gd` e `mota.gd` a física e o desenho da moto; `transito.gd`, `carro_ia.gd` e `rival.gd` os outros carros; `garagem.gd` a lista de carros e melhorias; `locais.gd` oficinas, stands e bombas; `trabalhos.gd`, `provas.gd`, `eventos.gd`, `missoes.gd` e `entregas.gd` o que há para fazer; `telemovel.gd` o telemóvel; `menus.gd`, `mapa.gd` e `painel.gd` os ecrãs.
+- `jogo/codigo/`: o jogo, em GDScript. `principal.gd` liga tudo; `mundo.gd` carrega o mapa; `carro.gd` é a física; `mota_fisica.gd` e `mota.gd` a física e o desenho da moto; `transito.gd`, `carro_ia.gd` e `rival.gd` os outros carros; `garagem.gd` a lista de carros e melhorias; `locais.gd` oficinas, stands e bombas; `trabalhos.gd`, `turnos.gd` (os quatro trabalhos), `encomendas.gd` (missões das oficinas), `provas.gd`, `eventos.gd`, `missoes.gd` e `entregas.gd` o que há para fazer; `telemovel.gd` o telemóvel; `menus.gd`, `mapa.gd` e `painel.gd` os ecrãs.
 - `jogo/carros/NOME/`: modelo `.glb`, peças e `dados.json` com a física.
 - `jogo/testes/`: testes automáticos. Cada `func` de `teste.gd` é um teste.
 - `tools/`: Python que gera o mapa, os carros e os sons. `dados/`: dados de origem do mapa. `mapas/vila_maior.json`: a configuração.
@@ -62,6 +62,7 @@ Não são precisos conectores, chaves nem contas pagas.
 O código tem linhas compridas e poucos comentários, em português. Segue o estilo do ficheiro.
 
 ## 4. Ponto de situação
+**Alterações para a 0.42 (31/12/2026):** missões das oficinas, quatro trabalhos novos, nomes das bombas, stands e oficinas, dois radares noutro sítio, o Civic com pintura à escolha e muitos sítios refeitos. **O mapa muda**: tem de ser gerado de novo. Pormenores no topo de `docs/TESTES_E_LIMITACOES.md`.
 A 0.41 traz o Canidio como Honda Civic EG6, gravações reais no motor de doze veículos, o travão de estacionamento, o fumo dos Golf, o café no Ritual e no Docinho, as bombas da Avenida do Eleito Local, as autoestradas com as faixas certas e divisória de betão, as grades azuis nas pontes, a zona da rotunda do barco com a Doce Alvorada, a ligação entre estrada, passeio e entradas, e a terra fora das pontes. O mapa é novo e está na pasta `0.41` do ramo `dados-do-mapa`; o da `0.40` não serve.
 A 0.40.1 junta à 0.40 a pausa no Jardim Bar (pedido 7) e arruma as teclas; o mapa é o da 0.40.
 A 0.40 traz o condutor refeito, o volante do S2000 direito e a correção das paragens na primeira abertura. O mapa é o mesmo desde a 0.38 e está na pasta `0.40` do ramo `dados-do-mapa`. As versões 0.35 a 0.39 foram só de ensaio e não têm pasta.
@@ -78,7 +79,7 @@ A 0.35 refez a casa 74 e a Travessa do Larvão e trouxe as matrículas no telem�
 
 **À espera da opinião do dono do projeto:** os ecrãs novos de garagem, mapa e menus, o som de cada carro, e as casas e ruas das versões 0.21 e 0.22.
 
-**Atenção:** há 19 carros para 19 lugares nas garagens (a moto traz o lugar dela). O próximo carro precisa de mais um lugar.
+**Atenção:** há 20 carros para 20 lugares nas garagens (a moto traz o lugar dela). O próximo carro precisa de mais um lugar.
 
 ### Erros conhecidos
 - **Imagem parada a conduzir, com o som a continuar.** Aconteceu algumas vezes entre a 0.10 e a 0.15, em placas NVIDIA com Vulkan. Voltou a acontecer na 0.25: o relatório do Windows mostra o fio principal preso dentro do `nvoglv64.dll`, o programa da placa NVIDIA. Por isso, desde a 0.26 o jogo abre em DirectX 12 e o Vulkan fica como opção nas Definições. O jogo guarda e reabre sozinho ao fim de uns 15 segundos. Ver `notas/conducao.md` antes de mexer em malhas, materiais ou tarefas paralelas.
@@ -89,7 +90,7 @@ A 0.35 refez a casa 74 e a Travessa do Larvão e trouxe as matrículas no telem�
 ## 5. O que o dono do projeto quer
 **Ordem de prioridades do jogo:** fidelidade do mapa, gráficos, condução, desempenho, trabalhos e economia, corridas noturnas, personalização, expansão do mapa, extras.
 
-**Agora:** jogabilidade e qualidade do mapa. Trânsito, pessoas na rua e missões ficam para o fim: nesses só se corrigem erros que estraguem o jogo. **Não gastes tempo a testar missões** até ele voltar a elas. Exceção, pedida em 28/12/2026: o telemóvel e as entregas do dealer.
+**Agora:** jogabilidade e qualidade do mapa. Trânsito, pessoas na rua e as missões antigas (`missoes.gd`) ficam para o fim: nesses só se corrigem erros que estraguem o jogo. Exceções pedidas por ele, que se fazem e testam: o telemóvel e as entregas do dealer (28/12/2026), as missões das oficinas e os quatro trabalhos (31/12/2026).
 
 **Já decidido, não voltes a propor:**
 - O mapa fica com 7 x 7 km, sem crescer nem mudar de sítio. O que fica logo a seguir ao limite entra em faixas estreitas coladas (`tools/faixas.py`), aprovadas uma a uma pelo dono do projeto. Melhora-se Vila Maior e, desde 28/12/2026, também Canedo.
@@ -99,7 +100,9 @@ A 0.35 refez a casa 74 e a Travessa do Larvão e trouxe as matrículas no telem�
 - Alcatrão gasto só nas ruas rurais (Retorta); as principais têm alcatrão normal; a reta de Gião é em alcatrão.
 - Mudar o carro só nas oficinas e stands, gasolina só nas bombas ou por reboque.
 - Se ele pedir um sítio, ele existe no mapa: procura-o e só diz se não o encontrares.
-- Letreiros de oficinas e stands genéricos, sem marcas nem contactos.
+- Letreiros com os nomes dados pelo dono do projeto em 31/12/2026, só em texto: sem logótipos, imagens nem contactos. Os que ele não nomeou continuam genéricos.
+- Simão, Carlos, Tino, Zé e Jorge entram no jogo porque ele pediu. Só o nome próprio.
+- Missões das oficinas: 4 no total no Simão e no Socipais, 3 no Carlos, 5 no Tino e no Zé. As de uma não contam para outra.
 - O jogo não pode ser vendido: os modelos do Mercedes W176, do Seat Leon e do Volkswagen Polo são CC BY-NC.
 
 **Forma de trabalhar:** versões pequenas e frequentes, que se possam jogar, e respostas curtas.

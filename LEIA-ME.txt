@@ -28,7 +28,12 @@ Os botões por cima do mapa escolhem as marcas que queres ver (trabalhos, corrid
 TELETRANSPORTE (para experimentar o jogo): no mapa, clica numa rua ou numa marca e em
 "Teletransportar para aqui", ou carrega em T. "Sítios para visitar" tem os sítios refeitos.
 Não funciona a meio de trabalhos, provas ou da fuga à GNR. Desliga-se em Definições.
-  Trabalhos        07:00 às 20:00, pagam em dinheiro e reputação
+  Trabalhos        quatro, pagam em dinheiro e reputação:
+    Taxista        07:00 às 20:00. Começa em casa do Jorge, em Vila Maior; 4 clientes
+    Refeições      19:00 às 02:00. A Uber Eats escreve-te no telemóvel; 3 entregas
+    Amazon Prime   07:00 às 20:00. Também por mensagem: roupa da Lilistore ou compras
+    CTT            08:00 às 17:00. Começa no Ponto CTT de Canedo; 8 cartas
+                   Quem já começou acaba o turno, mesmo depois da hora. Fica gravado a meio
   Corridas         de dia e, das 21:00 às 05:00, as noturnas
   Circuitos        de dia, três voltas contra adversários
   Eliminação       à noite: sai o último sempre que o tempo acaba
@@ -71,15 +76,19 @@ Um jogo novo começa com o Honda Civic Canidio.
 O menu Garagem saiu do Esc: agora vais aos sítios. Estão todos no mapa (M); para o carro no
 lugar e carrega em F.
   Garagem       trocar de carro. A primeira fica na Rua do Padrão, perto da partida
-  Stands        Canedo (carros do dia a dia) e Gião (desportivos)
-  Vila Maior    oficina de pinturas: vês a cor no carro antes de pagar
-  Larvão        centralina, nitro, detetor de radares e vidros escuros
-  Fornos        motor, travões e suspensão
-  Lobão         pinturas, ailerons, para-choques e saias, na Rua Principal
-  Canedo        Zé MecanicoMunito, na Rua de Caracas: tudo o que há no Larvão e em Fornos,
-                e ailerons, para-choques e saias
-  Gião          pneus e jantes, na BP
+  Stands        Canedo EssencialCar (dia a dia) e Gião DS auto (desportivos)
+  Vila Maior    Simão: pinturas, ailerons, para-choques e saias
+  Lobão         Socipais: o mesmo que o Simão
+  Larvão        Tino: centralina, nitro, detetor de radares e vidros escuros
+  Fornos        Carlos: motor, travões e suspensão
+  Canedo        Zé MecânicoMunito, na Rua de Caracas: o mesmo que o Tino e o Carlos
+  Pneus e jantes  Cardoso, em Gião (atrás da Helar), e Jaimito, na Rua da Zona Industrial
   Bombas        seis no mapa. As outras oficinas só reparam danos
+MISSÕES DAS OFICINAS: no início o Simão, o Socipais, o Tino, o Carlos e o Zé só reparam. O resto
+abre com missões: vai buscar a peça à loja que te indicarem e leva-a à oficina. No Simão e no
+Socipais são 4: a terceira abre as pinturas e a quarta as peças. No Carlos 3; no Tino e no Zé 5.
+As peças frágeis partem-se se bateres, e a missão repete-se.
+O Honda Civic pode mudar de cor. A pintura branca, laranja e verde volta sempre de graça.
 O depósito esvazia mais depressa do que na realidade. Se acabares a gasolina, podes chamar o
 reboque; sem dinheiro, fica em dívida e desconta metade de cada pagamento.
 MOTO: uma KTM 450 EXC, em qualquer jogo, novo ou já gravado, com lugar só dela na garagem.

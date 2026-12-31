@@ -24,4 +24,4 @@ def nivela(m, SW, feito):
     for _ in range(3): q = nd.gaussian_filter(np.where(B, A, 0), .8) / np.maximum(nd.gaussian_filter(f, .8), 1e-6); A = np.where(M, q, A)
     dh = np.where(M, A - H, 0.); D, ix = nd.distance_transform_edt(~M, return_indices=True); D *= G; v = dh[tuple(ix)]; alc = np.clip(np.abs(v) * 1.9, 4, 26); u = np.clip(1 - D / alc, 0, 1); u = u * u * (3 - 2 * u)
     est = nd.distance_transform_edt(~(pav | feito)) * G; u *= np.where(M, 1, np.clip((est - 1) / 5, 0, 1)); mexe = u * v; mexe[(pav | feito) & ~M] = 0; H += mexe
-    m.STATS['passeios_nivelados_pontos'] = int(M.sum()); m.log('passeios nivelados: %d pontos, mexida media %.2f m, p99 %.2f m, maior %.2f m' % (M.sum(), np.abs(dh[M]).mean(), np.percentile(np.abs(dh[M]), 99), np.abs(dh).max()))
+    m.STATS['passeios_nivelados_pontos'] = int(M.sum()); m.log('passeios nivelados: %d pontos, mexida media %.2f m, p99 %.2f m, maior %.2f m' % (M.sum(), np.abs(dh[M]).mean(), np.percentile(np.r_[0, np.abs(dh[M])], 99), np.abs(dh).max()))

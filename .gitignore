@@ -17,3 +17,5 @@ jogo/mapas/LEIA-ME.txt
 # Placa com a fotografia de uma pessoa: so vai no jogo publicado, nunca solta no repositorio
 jogo/texturas/placa_casas.png
 jogo/texturas/placa_casas.png.import
+mapas/ensaio_*.json
+jogo/mapas/ensaio_*/

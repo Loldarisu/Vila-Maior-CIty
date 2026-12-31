@@ -212,7 +212,7 @@ def _posto(m, B, D, g, rng):
     AZP, CZC = (.02, .30, .36), (.60, .61, .61); y = _cota(m, g); R = _corpo(m, B, g, 4.3, (.80, .80, .78), y); _platibanda(m, B, g, y + 4.3, (.80, .80, .78), (.62, .63, .64))
     for r in R:
         if r.L > 9: caixa(D, r, r.L * .3, r.L - .5, .3, 2.9, 0, .05, (.40, .41, .42), .4, 'fced'); caixa(D, r, r.L * .3 + .1, r.L - .6, .4, 2.8, .05, .055, (.06, .075, .08), .9, 'f'); [caixa(D, r, u - .04, u + .04, .4, 2.8, .055, .09, (.40, .41, .42), .4, 'fed') for u in np.linspace(r.L * .3 + .1, r.L - .6, 6)]
-        elif r.n[1] < -.5: caixa(D, r, .5, r.L - .5, .1, 2.8, 0, .05, (.06, .075, .08), .9, 'f'); caixa(D, r, .3, r.L - .3, 3., 3.7, 0, .12, AZP, .2, 'fcbed'); _placa(m, *r.p(r.L / 2, 3.35, .16), r.n, 3.2, .45, 'LOJA', AZP, (.92, .93, .92))
+        elif r.n[1] < -.5: caixa(D, r, .5, r.L - .5, .1, 2.8, 0, .05, (.06, .075, .08), .9, 'f'); caixa(D, r, .3, r.L - .3, 3., 3.7, 0, .12, AZP, .2, 'fcbed'); _placa(m, *r.p(r.L / 2, 3.35, .16), r.n, 3.2, .45, 'CANÍDIO', AZP, (.92, .93, .92))
     c = COB; yc = max(_y(m, p) for p in c); M = B['mobil']; k = Polygon(c); a = _anel(k.buffer(.9, join_style=2)); m.wall_ring(B, 'muro_reboco', a, yc + 4.6, yc + 5.7, CZC, .1, yc); m.bairros._plano(m, B, Polygon(a), yc + 5.66, (.66, .67, .68)); v, t = m.tri2d(Polygon(a)); D.add(np.c_[v[:, 0], np.full(len(v), yc + 4.6), v[:, 1]], (0, -1, 0), v, 0, (.80, .80, .79, .1), m.up(v, t)[::-1])
     for r in _lados(Polygon(a), yc): caixa(D, r, 0, r.L, 4.6, 4.72, 0, .03, AZP, .4, 'fcb')
     e = (c[1] - c[0]) / math.dist(c[1], c[0]); s = (c[3] - c[0]) / math.dist(c[3], c[0]); ce = c.mean(0)

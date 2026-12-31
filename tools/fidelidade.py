@@ -66,10 +66,10 @@ def larguras(m, roads):
     B = [q for g, _ in m.load('building') for q in _polys(g) if q.area > 40]; P = moradas(m); t0 = STRtree(B)
     fora = t0.query_nearest(shapely.points(P), return_distance=True, all_matches=False)[1] > 5 if len(P) else np.zeros(0, bool)
     TF = [Polygon(q['r']) for q in medidas(m, 'telhados') if _boa(q)]; B += TF if TF else list(shapely.buffer(shapely.points(P[fora]), 4.5)); T = STRtree(B); med = medidas(m, 'ruas'); mr = C.defaultdict(list)
-    LIM = dict(primary=(5.5, 9.5), secondary=(5.5, 9.5), tertiary=(4.8, 8.5), residential=(3., 8.), unclassified=(3., 7.), living_street=(3., 7.), unknown=(3., 6.), service=(2.6, 6.), pedestrian=(3., 6.)); medido = 0.
+    LIM = dict(primary=(5.5, 9.5), secondary=(5.5, 9.5), tertiary=(4.8, 8.5), residential=(3., 8.), unclassified=(3., 7.), living_street=(3., 7.), unknown=(3., 6.), service=(2.6, 6.), pedestrian=(3., 6.)); medido = 0.; esp = {}; rua = C.defaultdict(list); tot = C.Counter()
     for r in roads:
         r.med = med.get(r.id + '|%.0f|%.0f' % tuple(r.xz[0]))
-        if r.med and r.med[0] >= 2 and r.med[2] < 3: mr[(r.name, r.cls)] += [r.med[1]] * r.med[0]; esp = {}; rua = C.defaultdict(list); tot = C.Counter()
+        if r.med and r.med[0] >= 2 and r.med[2] < 3: mr[(r.name, r.cls)] += [r.med[1]] * r.med[0]
     for r in roads:
         r.wreal = bool(r.p.get('width_rules')); r.wantes = r.w
         if r.cls in ('motorway', 'track') or r.link: continue

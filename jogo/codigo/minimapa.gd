@@ -45,7 +45,7 @@ func _topo() -> void:
 	var c := size * .5; var r := size.x * .5; var t := ruas.transform; topo.draw_arc(c, r - 1, 0, TAU, 96, Color(.02, .03, .04, .85), 7, true); topo.draw_arc(c, r - 1, 0, TAU, 96, Color(1, 1, 1, .30), 2, true)
 	if trab:
 		if trab.ativo.is_empty():
-			for m in trab.servicos: _marca(t, c, r, m.t, m.paragens[0].p)
+			for m in trab.servicos + trab.lojas: _marca(t, c, r, m.t, m.paragens[0].p)
 			for g in trab.missoes.garagens: if g.id in trab.p.gar.garagens: _marca(t, c, r, "garagem", g.paragens[0].p)
 		for m in trab.marcas(): _marca(t, c, r, m.t, m.paragens[0].p)
 		for q in trab.missoes.perseguicao.carros: _ponto(t, c, r, q, Color(.25, .5, 1) if q.fase < .25 else Color(.8, .88, 1), 6)

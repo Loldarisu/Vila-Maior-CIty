@@ -628,3 +628,14 @@ def canidio(ext, inn, _v):
     for s in (-1, 1): K.loft([[(s * a, y, z) for a, y, z in ((.030, -.030, h * .046), (.062, -.026, h * .040), (.098, -.012, h * .030))] for h in (1, .4, -.4, -1)], 'interior_macio', 0); o = K.NOVOS[-1]; sum(q.normal.y * q.area for q in o.data.polygons) > 0 and K.virar(o)
     K.grupo('volante_emblema', v); K.NOVOS.extend(guarda)
     retrovisor(Vector((0, .165, 1.240))); [K.caixa((s * .34, .060, 1.270), (.36, .14, .014), 'interior_teto', .007, K.rot(-20)) for s in (-1, 1)]
+# ------------------------------------------------------------------ BMW 118d F20: o habitaculo do Serie 1 anterior, mudado para esta carrocaria, com o ecra solto em cima do tablier e costuras escuras
+def _f20(ext, inn, _v):
+    K.COR.update(costura=((.05, .05, .055), 0, .8)); serie1(ext, inn, _v); m = .02
+    for o in [o for o in K.NOVOS if o.name.startswith('tubo') and o.data.materials[0].name == 'interior_teto' and min(q.co.y for q in o.data.vertices) > .15]: K.NOVOS.remove(o); bpy.data.objects.remove(o)      # a pega da frente ficava solta, a frente do tejadilho
+    K.caixa((0, .86, .58), (1.60, .02, .66), 'interior_escuro', 0); K.caixa((0, .62, .285), (1.62, .56, .012), 'alcatifa', 0); [K.caixa((s * .790, .66, .60), (.015, .46, .66), 'interior_escuro', 0) for s in (-1, 1)]      # fundo e lados do sitio dos pes
+    R = K.rot(-12, 0, 3)
+    K.caixa((m, .560, 1.004), (.150, .050, .030), 'interior_escuro', .008, R); K.caixa((m, .548, 1.056), (.214, .018, .104), 'interior_escuro', .010, R); K.caixa((m, .5372, 1.0580), (.196, .004, .088), 'interior_brilho', .002, R); T = Matrix.Translation((m, .5345, 1.0586)) @ R
+    K.caixa(T @ Vector((0, 0, 0)), (.180, .001, .074), 'ecra', 0, R); K.caixa(T @ Vector((0, -.0008, .0305)), (.178, .0005, .012), 'ecra_azul', 0, R); K.texto('MENU', T @ Vector((-.066, -.0014, .0305)), .0058, 'ecra_texto', R, .0004); K.texto('21.5 C', T @ Vector((.064, -.0014, .0305)), .0056, 'ecra_texto', R, .0004)
+    for i, t in enumerate(('Radio', 'Telefone', 'Navegacao', 'Veiculo')): K.texto(t, T @ Vector((-.040, -.0014, .0140 - i * .0135)), .0072, 'ecra_texto', R, .0004)
+    K.caixa(T @ Vector((-.040, -.0006, .0140)), (.086, .0004, .0125), 'ecra_azul', 0, R); K.torno(T @ Vector((.048, -.0008, -.006)), [(0, .0215), (-.0008, .0205), (0, .0190)], 'ecra_texto', R, 28, frente=True)
+def f20(ext, inn, _v): _encaixar(_f20, ext, inn, (0, -.020, -.030), .985, .95, (0, .150, 1.225), (.700, 1.05, -.30), y0=-1.95, y1=.84, z0=.90, centros=(-1.5, -1.0, -.55, -.1, .12), beira=.028, furos=14, pretos=('preto', 'preto_brilhante', 'borracha', 'borracha_b', 'pintura', 'junta', 'junta_b', 'plastico'))

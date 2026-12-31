@@ -116,7 +116,13 @@ const ASSENTA := [.068, .056]
 ## 'terra' (0 a 1, nos dados do carro) diz quanto os pneus de rali recuperam; tambem se enterram menos e rolam com menos esforco
 func agarra(s: int) -> float: return lerpf(SUP[s][0] * pow(d.aderencia, -.7), 1.0, float(d.get("terra", 0.0))) if s in [0, 3, 4, 5] else float(SUP[s][0])
 func _rola(s: int) -> float: return SUP[s][1] * (1 - .5 * float(d.get("terra", 0.0)) * float(s in [0, 3, 4, 5]))
-func pintar(c: Color) -> void:
+## origem: com a pintura especial do modelo (as faixas do Civic); noutra cor o carro fica todo dessa cor
+var _faixas := {}
+func pintar(c: Color, origem := false) -> void:
+	for k in mats:
+		if not String(k).begins_with("pintura_"): continue
+		if not _faixas.has(k): _faixas[k] = mats[k].albedo_color
+		mats[k].albedo_color = _faixas[k] if origem else c
 	if mats.has("pintura"): mats.pintura.albedo_color = c      # a mota traz as cores do modelo
 	if mats.has("peca_cor"): mats.peca_cor.albedo_color = c
 func por_jantes(m: int, c: int) -> void: if mota == null and jantes != Vector2i(m, c): jantes = Vector2i(m, c); Jantes.montar(self, m, c)
