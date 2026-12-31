@@ -34,6 +34,7 @@ def passeios(m):
     if not feito(m): return Polygon()
     z = ZONA.buffer(6); r = m.RALL.intersection(z).difference(shapely.union_all([PARQ_N, PARQ_C]).buffer(.1)); fx = lambda d: r.buffer(d).difference(r)
     return shapely.union_all([LARGO, ESPL, fx(2.3).intersection(ANEL), fx(1.9).intersection(NORTE), fx(1.7).intersection(LineString(MURO_S).buffer(3.5))]).difference(shapely.union_all([*CANT, VERDE_S, PARQ_N, PARQ_C, Polygon(LOTES[4])]))
+def lisos(m): return [PARQ_N, PARQ_C] if feito(m) else []       # parques: superficie lisa, sem seguir os altos do relevo (assenta.py)
 def limpo(): return shapely.union_all([ZONA.difference(Polygon(B((0, 520), (600, 520), (640, 1400), (0, 1400)))), ESPL, VERDE_S])
 def edificios(m, bld): pass
 def relevo(m): pass

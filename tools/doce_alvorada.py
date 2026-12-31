@@ -51,6 +51,7 @@ def rebaixos(m):
     if not feito(m): return []
     return [Polygon(D_((545, 640), (590, 660), (556, 728), (510, 712))).difference(TERR)]       # entrada do parque das lojas, entre a esplanada e a esquina
 def sem_berma(m): return [PRACA.buffer(2)] if feito(m) else []
+def lisos(m): return [PRACA] if feito(m) else []
 def limpo(): return shapely.union_all([PRACA.buffer(2), PRED.buffer(1.5), TERR.buffer(2.6), QUINTAL, FRENTE.buffer(1), JARD_P, INF_A.buffer(2), INF_B.buffer(2)])
 def edificios(m, bld):
     if not feito(m): return

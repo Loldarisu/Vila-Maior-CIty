@@ -13,7 +13,7 @@ from scipy.spatial import cKDTree
 from pyproj import Transformer
 from PIL import Image, ImageDraw
 import mapbox_earcut as earcut
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import faixas, ruas, fidelidade, ordem, passeios, locais, natureza, equipamentos, agua, ilhas, jardins, vistas, autoestradas, cortes, guardas, entradas; M_ = sys.modules[__name__]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import faixas, ruas, fidelidade, ordem, passeios, locais, natureza, equipamentos, agua, ilhas, jardins, vistas, autoestradas, cortes, guardas, entradas, assenta; M_ = sys.modules[__name__]
 
 T0 = time.time()
 def log(*a): print(f'[{time.time()-T0:6.1f}s]', *a, flush=True)
@@ -399,7 +399,7 @@ main = unary_union([l.buffer(r.w / 2 + 1.55, quad_segs=5) for r in roads if r.cl
 SW = (unary_union([main.intersection(urban), locais.passeios(M_), jardins.passeios(M_), vistas.passeios(M_)]) if locais.ativo(M_) else main.intersection(urban)).difference(RALL.buffer(.02)).difference(BU).difference(DECKS)
 if locais.ativo(M_): SW = SW.difference(unary_union([q.sem_passeio() for q in locais.centro.bairros.OUTROS if hasattr(q, 'sem_passeio')])).union(REB.difference(unary_union([BU, DECKS])))
 SW = unary_union([q for q in polys(SW.buffer(-.35, join_style=2, mitre_limit=2).buffer(.34, join_style=2, mitre_limit=2)) if q.area > 14])       # cantos vivos: com o arredondado os passeios acabavam em pontas redondas
-passeios.nivela(M_, SW, _obra)
+passeios.nivela(M_, SW, _obra); OBRA = _obra; assenta.liga(M_, SW, roads)
 STATS['passeios_m2_reconstruidos'] = round(SW.area)
 
 # ---------------------------------------------------------------- saida por blocos
