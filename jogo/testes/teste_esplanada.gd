@@ -6,10 +6,9 @@ func correr(teste, op) -> void:
 	t.ok("o mapa tem a placa do Jardim Bar", e.existe)
 	if not e.existe: return
 	await estacionar()
-	if op.size() and op[0] == "fotos": await fotos(op[1]); return
-	if op.size() and op[0] == "fotos_cafes": await fotos_cafes(op[1]); return
 	if op.size() and op[0] == "cafes": await outros_cafes(); return
-	for k in ["carro_parado", "sair", "paredes", "sentar", "cafe", "cigarro", "levantar", "menus", "teclas", "trabalho", "outros_cafes"]: print("-- ", k); await call(k)
+	if op.size() and op[0].begins_with("fotos"): await call(op[0], op[1]); return
+	for k in ["carro_parado", "sair", "paredes", "sentar", "caminhos", "cafe", "cigarro", "fino", "levantar", "menus", "teclas", "anular", "trabalho", "outros_cafes"]: print("-- ", k); await call(k)
 func estacionar() -> void:
 	var r: Dictionary = p.mundo.estrada_proxima(e.g(18.7, 12, 0), 40); await t._carregado(r.p); c.repor(r.p + Vector3(0, .35, 0), atan2(-r.dir.x, -r.dir.z)); c.alvo_trav = 1; await t.passos(150)
 func anda(alvo: Vector3, seg := 12.0) -> bool:      # em linha reta, como quem segura o W
@@ -43,17 +42,44 @@ func sentar() -> void:
 	await anda(e.g(20.1, 3.2, 0)); var viu := {}
 	for q in [[20.54, 2.0], [19.66, 2.0], [20.54, 4.4], [19.66, 4.4]]: e.olha(e.g(q[0], q[1], .5)); viu[e.perto_cadeira()] = true
 	t.ok("do corredor escolhe-se a cadeira para onde se olha", viu.size() == 4 and not viu.has(-1), viu.keys()); await anda(e.g(19.66, 3.2, 0)); t.ok("ha uma cadeira ao alcance", e.perto_cadeira() >= 0 and "sentar" in e.linha().tecla, e.linha()); e.tecla_f(); await espera(1.2); t.ok("sentado", e.estado == "sentado" and p.cam.global_position.y - e.chao < 1.3, p.cam.global_position.y - e.chao)
+func servir(k := "cafe") -> bool:      # espera pela senhora
+	var x := 0.0
+	while x < 60 and (e.a_vir != "" or e.fila.size()): await espera(.1); x += .1
+	print("        servido ao fim de %.1f s" % x); return e.a_vir == "" and e.fila.is_empty() and e.tem[k] > 0
+func caminhos() -> void:      # a senhora nao atravessa mesas nem cadeiras, em nenhuma das mesas
+	var mau := []
+	for u in [21.3, 18.9, 16.4]: for o in [2.0, 4.4]:
+		var r := Senhora.caminho(u, o); var de := Vector2(Senhora.PORTA, .4)
+		for a in r:
+			for k in 41: var q := de.lerp(a, k / 40.0); for z in e.tapos: if q.distance_to(q.clamp(z.position, z.end)) < .24: mau.append([u, o, q])
+			de = a
+	t.ok("caminho livre para as seis mesas", mau.is_empty(), mau.slice(0, 3))
 func cafe() -> void:
-	e.gole(); await espera(.2); t.ok("sem cafe nao ha gole", e.acao == ""); p.trab.dinheiro = 0; e.tecla_f(); t.ok("sem dinheiro nao ha cafe", e.goles == 0 and p.trab.dinheiro == 0)
-	p.trab.dinheiro = 50; e.tecla_f(); t.ok("o expresso custa 1 euro", p.trab.dinheiro == 49 and e.goles == Esplanada.GOLES, p.trab.dinheiro); await espera(1)
-	for i in Esplanada.GOLES: e.gole(); e.gole(); await espera(Esplanada.T_GOLE + .2)
-	t.ok("seis goles esvaziam a chavena", e.goles == 0); e.gole(); t.ok("chavena vazia nao da mais", e.acao == "")
+	e.gole(); await espera(.2); t.ok("sem cafe nao ha gole", e.acao == ""); p.trab.dinheiro = 0; e.tecla_f(); t.ok("sem dinheiro nao ha cafe", e.a_vir == "" and e.fila.is_empty() and p.trab.dinheiro == 0)
+	p.trab.dinheiro = 50; e.tecla_f(); t.ok("o expresso custa 1 euro", p.trab.dinheiro == 49, p.trab.dinheiro); await espera(.5); t.ok("a senhora vem a sair do bar", e.senhora.visible and e.senhora.estado == "vem"); e.gole(); t.ok("antes de ela chegar nao ha cafe", e.acao == "")
+	t.ok("a senhora traz o cafe", await servir()); t.ok("a chavena fica na mesa", e.servico.position.is_equal_approx(Esplanada.C_POUSO)); await espera(1)
+	for i in Esplanada.BEBIDAS.cafe.goles: e.gole(); e.gole(); await espera(Esplanada.T_GOLE + .2)
+	t.ok("seis goles esvaziam a chavena", e.tem.cafe == 0); e.gole(); t.ok("chavena vazia nao da mais", e.acao == "")
 func cigarro() -> void:
 	e.passa(); t.ok("a primeira passa acende", e.acao == "acende"); await espera(Esplanada.T_ACENDE + .2); t.ok("cigarro aceso", e.passas == Esplanada.PASSAS - 1, e.passas)
 	for i in Esplanada.PASSAS - 1: e.passa(); await espera(Esplanada.T_PASSA + .2)
 	t.ok("doze passas acabam o cigarro", e.passas == 0); e.passa(); t.ok("acende outro", e.acao == "acende"); await espera(Esplanada.T_ACENDE + .2)
+## o fino: pousado na mesa depois de cada gole, cerveja a descer, segunda rodada com o vazio recolhido
+func fino() -> void:
+	var f: Fino = e.fino; e.pede("fino"); t.ok("o fino custa 2 euros", p.trab.dinheiro == 47, p.trab.dinheiro); e.pede("fino"); t.ok("nao se cobra duas vezes o mesmo", p.trab.dinheiro == 47); t.ok("a senhora traz o fino", await servir("fino")); t.ok("cheio, com espuma", f.nivel > Fino.CHEIO - .001 and f.espuma > .02, [f.nivel, f.espuma])
+	var na_mesa := f.copo.global_position; t.ok("esta em cima da mesa", absf(na_mesa.y - e.chao - .74 - Fino.NA_BASE) < .002, na_mesa.y - e.chao); var niveis := [f.nivel]; var pousado := true; var subiu := true; var beira := true
+	for i in Fino.GOLES:
+		e.gole(); await espera(1.62); var lab: Vector3 = p.cam.global_transform.affine_inverse() * (f.copo.global_transform * Vector3(0, Fino.ALTO, Fino.BOCA)); beira = beira and lab.distance_to(Vector3(0, -.080, -.098)) < .004; subiu = subiu and f.copo.global_position.y > na_mesa.y + .1
+		await espera(Esplanada.T_FINO - 1.62 + .15); pousado = pousado and f.copo.global_position.distance_to(na_mesa) < .0005 and f.copo.global_basis.y.y > .9999 and not e.mao_g.visible; niveis.append(f.nivel)
+	t.ok("volta a mesa, direito, depois de cada gole", pousado); t.ok("a beira do copo chega a boca", beira and subiu); var desce := true
+	for i in Fino.GOLES: desce = desce and niveis[i + 1] < niveis[i] - .01
+	t.ok("a cerveja desce em cada gole", desce, niveis); t.ok("oito goles acabam o fino", e.tem.fino == 0 and f.nivel < Fino.VAZIO + .001); e.gole(); t.ok("copo vazio nao da mais", e.acao == "")
+	e.pede("fino"); e.pede("cafe"); t.ok("pede-se fino e cafe de seguida", p.trab.dinheiro == 44); var levou := false; var x := 0.0
+	while x < 60 and (e.a_vir != "" or e.fila.size()): await espera(.1); x += .1; levou = levou or e.senhora.leva(e.vazios.fino)
+	t.ok("leva o copo vazio na bandeja", levou); t.ok("os dois na mesa", e.tem.fino == Fino.GOLES and e.tem.cafe == 6 and f.nivel > .14, e.tem); await espera(14); t.ok("os vazios foram para dentro", not e.vazios.fino.visible and not e.vazios.cafe.visible)
+	e.olha(e.servico.global_position + Vector3.UP * .05); await espera(.1); t.ok("a olhar para a chavena bebe cafe", e.bebida() == "cafe"); e.olha(f.global_position + Vector3.UP * .05); await espera(.1); t.ok("a olhar para o fino bebe fino", e.bebida() == "fino")
 func levantar() -> void:
-	e.tecla_f(); await espera(.3); t.ok("levanta-se com o cafe ja pedido", e.estado == "pe" and e.livre(e.pos), e.estado); t.ok("sem pagar outra vez", p.trab.dinheiro == 49)
+	e.levanta(); await espera(.3); t.ok("levanta-se com o cafe ja pedido", e.estado == "pe" and e.livre(e.pos), e.estado); t.ok("sem pagar outra vez", p.trab.dinheiro == 44, p.trab.dinheiro)
 	t.ok("sai da esplanada", await anda(e.g(19.66, 3.2, 0)) and await volta()); t.ok("junto ao carro pode entrar", "entrar" in e.linha().get("tecla", ""), e.linha()); e.tecla_f(); await espera(.3); t.ok("ao volante outra vez", e.estado == "" and c.motor_ligado)
 func menus() -> void:
 	e.tecla_f(); await ida(); await anda(e.g(19.66, 3.2, 0)); e.tecla_f(); await espera(1); t.ok("sentado de novo", e.estado == "sentado", [e.estado, e.local(e.pos), e.linha()]); p.pausa(); await t.get_tree().create_timer(.8, true, false, true).timeout; p.jogar(); await t.get_tree().create_timer(.8, true, false, true).timeout; t.ok("a pausa nao o levanta", e.estado == "sentado")
@@ -65,8 +91,11 @@ func teclas() -> void:
 	await _tecla(KEY_F); t.ok("F sai do carro", e.estado == "pe"); await _tecla(KEY_M); t.ok("M a pe nao abre o mapa", p.jogando and e.estado == "pe")
 	await ida(); await anda(e.g(20.4, 3.2, 0)); e.olha(e.g(16, 3.2, 1.6)); var q := e.pos; t.manda = false; Input.action_press("acel"); await espera(1); Input.action_release("acel"); t.manda = true; var d := e.local(e.pos) - e.local(q); t.ok("W anda para onde se olha", d.x < -1.4 and absf(d.y) < .2, d); t.ok("W nao mexe o carro", c.linear_velocity.length() < .1)
 	await anda(e.g(19.66, 3.2, 0)); e.olha(e.g(19.66, 2, .5)); await _tecla(KEY_F); t.ok("F senta", e.estado == "sentado"); var ru := e.rumo; var mv := InputEventMouseMotion.new(); mv.relative = Vector2(100, 0); p._unhandled_input(mv); t.ok("o rato vira a cabeca para a direita", e.rumo < ru)
-	await _tecla(KEY_F); t.ok("F pede o cafe", e.pediu); await _botao(MOUSE_BUTTON_LEFT); t.ok("botao esquerdo bebe", e.acao == "gole"); await espera(3); await _botao(MOUSE_BUTTON_RIGHT); t.ok("botao direito fuma", e.acao == "acende"); await espera(4)
-	await _tecla(KEY_F); t.ok("F levanta", e.estado == "pe"); await _tecla(KEY_R); t.ok("R volta ao carro", e.estado == "" and p.hud.get_node("mini").visible)
+	await _tecla(KEY_F); t.ok("F pede o cafe", e.pediu); await servir(); await _botao(MOUSE_BUTTON_LEFT); t.ok("botao esquerdo bebe", e.acao == "gole"); await espera(3); await _botao(MOUSE_BUTTON_RIGHT); t.ok("botao direito fuma", e.acao == "acende"); await espera(4)
+	await _tecla(KEY_F); t.ok("com cafe na mesa, F nao cobra outro", e.estado == "sentado" and e.fila.is_empty() and e.a_vir == ""); await _tecla(KEY_SHIFT); t.ok("Shift nao pede nada", e.fila.is_empty() and e.a_vir == ""); await _tecla(KEY_E); t.ok("E pede um fino", "fino" in e.fila + [e.a_vir]); await _tecla(KEY_R); t.ok("R levanta", e.estado == "pe"); await _tecla(KEY_R); t.ok("R volta ao carro", e.estado == "" and p.hud.get_node("mini").visible)
+func anular() -> void:      # levantar antes de ela chegar devolve o dinheiro; pedir outra vez logo a seguir tambem funciona
+	p.trab.dinheiro = 10; e.sai(); await ida(); await anda(e.g(19.66, 3.2, 0)); e.olha(e.g(19.66, 4.4, .5)); e.tecla_f(); await espera(.5); e.tecla_f(); await espera(3); e.levanta(); t.ok("levantar anula e devolve o dinheiro", e.estado == "pe" and p.trab.dinheiro == 10 and e.a_vir == "" and e.senhora.estado == "volta", [p.trab.dinheiro, e.senhora.estado]); await espera(.3); e.olha(e.g(19.66, 4.4, .5)); e.tecla_f(); await espera(.3); e.tecla_f(); t.ok("pede outra vez", p.trab.dinheiro == 9 and e.fila == ["cafe"]); t.ok("e servido na mesa de fora", await servir()); await espera(14); t.ok("a senhora voltou para dentro", not e.senhora.visible); e.voltar()
+	t.ok("depois de sair nao fica ninguem", not e.senhora.visible and p.trab.dinheiro == 9)
 func trabalho() -> void:
 	p.trab.ativo = {t = "taxi", titulo = "x", paragens = [{p = Vector3.ZERO}, {p = Vector3.ZERO}]}; t.ok("a meio de um trabalho nao se sai", not e.pode_sair()); p.trab.ativo = {}
 ## Ritual e Docinho: do carro parado na rua chega-se a pe a cada mesa, senta-se, pede-se, levanta-se e volta-se
@@ -82,7 +111,7 @@ func outros_cafes() -> void:
 			e.pos = chega[k]; e.olha(e.g(e.cadeiras[k].u, e.cadeiras[k].o, .5)); if e.perto_cadeira() < 0: t.ok("%s: cadeira %d ao alcance" % [n, k], false); continue
 			e.senta(k); await espera(.1); var frente: Vector3 = e.mesa.global_position - e.pos; frente.y = 0; if frente.normalized().dot(-Basis(Vector3.UP, e.rumo).z) < .95 or absf(e.mesa.global_position.y - e.pos.y - e.tampo) > .05: t.ok("%s: cadeira %d virada para a mesa" % [n, k], false, [frente, e.mesa.global_position.y - e.pos.y])
 			e.levanta(); await espera(.05); if not caminho(e.pos, true).has(-1): t.ok("%s: da cadeira %d volta-se ao carro" % [n, k], false, e.pos)
-		e.senta(0); e.tecla_f(); t.ok("%s: pede o cafe" % n, e.pediu and p.trab.dinheiro == 49); e.gole(); await espera(Esplanada.T_GOLE + .2); t.ok("%s: bebe" % n, e.goles == Esplanada.GOLES - 1); e.tecla_f(); await espera(.2); e.voltar(); t.ok("%s: volta ao carro, que nao se mexeu" % n, e.estado == "" and c.global_position.distance_to(q) < .1)
+		e.senta(0); e.tecla_f(); t.ok("%s: pede o cafe" % n, e.pediu and p.trab.dinheiro == 49); e.gole(); await espera(Esplanada.T_GOLE + .2); t.ok("%s: bebe" % n, e.tem.cafe == Esplanada.BEBIDAS.cafe.goles - 1); e.levanta(); await espera(.2); e.voltar(); t.ok("%s: volta ao carro, que nao se mexeu" % n, e.estado == "" and c.global_position.distance_to(q) < .1)
 func parar_em(i: int) -> void:
 	var s: Dictionary = e.sitios[i]; var o: Vector3 = s.o0 + s.eu * s.meio.x + s.en * s.meio.y; var r: Dictionary = p.mundo.estrada_proxima(o, 40); await t._carregado(r.p); c.repor(r.p + Vector3(0, .35, 0), atan2(-r.dir.x, -r.dir.z)); c.alvo_trav = 1; await t.passos(150)
 ## espalha-se em quadrados de 25 cm com as regras de quem anda (_tenta): devolve de onde se alcanca cada cadeira, ou {-1: ...} ao chegar ao carro
@@ -103,7 +132,7 @@ func fotos_cafes(pasta: String) -> void:
 	RenderingServer.render_loop_enabled = true; p.hud.visible = true; p.painel.visible = true; p.hora = 11.0; p.set_process_unhandled_input(false)
 	for i in [1, 2]:
 		await parar_em(i); await espera(.2); await _foto(pasta, "%s_carro" % e.nome); e.tecla_f(); await espera(.2); var ch := caminho(e.pos); if ch.is_empty(): print("sem caminho"); continue
-		var k: int = ch.keys()[0]; e.pos = ch[k]; e._y = e.pos.y; e._desv = Vector3.ZERO; e.olha(e._centro() + Vector3.UP * .8); await espera(.3); await _foto(pasta, "%s_a_pe" % e.nome); e.senta(k); await espera(1.0); e.pede(); await espera(.5); await _foto(pasta, "%s_mesa" % e.nome); e.voltar()
+		var k: int = ch.keys()[0]; e.pos = ch[k]; e._y = e.pos.y; e._desv = Vector3.ZERO; e.olha(e._centro() + Vector3.UP * .8); await espera(.3); await _foto(pasta, "%s_a_pe" % e.nome); e.senta(k); await espera(1.0); e.pede("cafe"); await espera(.5); await _foto(pasta, "%s_mesa" % e.nome); e.voltar()
 func _foto(pasta: String, nome: String) -> void:      # so desenha em 3D para a imagem: sem placa grafica cada uma demora segundos (corre com SEM_3D=1)
 	p.get_viewport().disable_3d = false; for k in 16: await RenderingServer.frame_post_draw
 	p.get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [pasta, nome], .9); p.get_viewport().disable_3d = OS.has_environment("SEM_3D")
@@ -112,6 +141,17 @@ func fotos(pasta: String) -> void:
 	var foto := func(nome: String): await RenderingServer.frame_post_draw; p.get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [pasta, nome], .9)
 	p.set_process_unhandled_input(false)      # senao apanha as teclas de quem esta ao computador
 	await espera(.5); await foto.call("0_carro"); e.tecla_f(); await espera(.2); await ida(); await anda(e.g(26.5, 6.0, 0)); e.olha(e.g(19, 2.5, 1.2)); await espera(.2); await foto.call("1_a_pe"); await anda(e.g(24.2, 5.0, 0)); await anda(e.g(19.66, 3.2, 0)); e.olha(e.g(19.66, 1.8, .4)); await espera(.2); await foto.call("2_cadeira")
-	e.tecla_f(); await espera(1.2); e.tecla_f(); await espera(1.5); await foto.call("3_cafe"); e.gole(); await espera(.45); await foto.call("4_pega"); await espera(.5); await foto.call("5_leva"); await espera(.45); await foto.call("6_bebe"); await espera(1.6)
+	e.tecla_f(); await espera(1.2); e.tecla_f(); e.olha(e.g(19.2, .5, 1.1)); await espera(1.6); await foto.call("c_porta"); await espera(1.2); await foto.call("d_vem"); while e.senhora.estado != "serve": await espera(.05)
+	e.olha(e.senhora.global_position + Vector3(0, 1.12, 0)); await espera(.9); await foto.call("e_serve"); await espera(.7); await foto.call("f_pousa"); await espera(1.0); await foto.call("g_volta"); await espera(1); e.olha(e.g(17, 2, .62)); await foto.call("3_cafe"); e.gole(); await espera(.45); await foto.call("4_pega"); await espera(.5); await foto.call("5_leva"); await espera(.45); await foto.call("6_bebe"); await espera(1.6)
 	e.passa(); await espera(1.0); await foto.call("7_acende"); await espera(3.4); await foto.call("8_na_mao"); e.passa(); await espera(1.1); await foto.call("9_passa"); await espera(1.6); await foto.call("a_fumo")
 	print("FPS sentado: ", Engine.get_frames_per_second()); p.hora = 21.5; await espera(1); await foto.call("b_noite")
+func fotos_fino(pasta: String) -> void:      # senta-se logo, sem o caminho a pe
+	RenderingServer.render_loop_enabled = true; p.hud.visible = true; p.painel.visible = true; p.hora = 18.4; p.d.fov = 62.0; p.set_process_unhandled_input(false)
+	var foto := func(nome: String): await RenderingServer.frame_post_draw; p.get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [pasta, nome], .9)
+	e.sai(); e.senta(2); e.passa(); await espera(Esplanada.T_ACENDE + .2); e.servico.visible = true; e._chicara(.5); e.servida.cafe = true; e.tem.cafe = 3
+	e.olha(e.g(17, 2, .62)); e.pede("fino"); while e.senhora.estado != "serve": await espera(.05)
+	e.olha(e.senhora.global_position + Vector3(0, 1.05, 0)); await espera(1.0); await foto.call("h_serve_fino"); await espera(3); e.olha(e.fino.global_position + Vector3(0, .10, 0)); await espera(.2); await foto.call("i_fino"); e.p.cam.fov = 62; e.gole(); await espera(.55); await foto.call("j_pega"); await espera(.6); await foto.call("k_leva"); await espera(.75); await foto.call("l_bebe"); await espera(2.2); await foto.call("m_pousado")
+	for i in 4: e.gole(); await espera(3.85)
+	await foto.call("n_meio"); e.gole(); await espera(1.95); await foto.call("o_fim"); await espera(1.9); e.gole(); await espera(3.9); e.gole(); await espera(3.9); await foto.call("q_vazio"); e.olha(e.g(18.9, 1.6, .85)); e.pede("fino"); while e.senhora.estado != "serve": await espera(.05)
+	await espera(1.25); await foto.call("r_recolhe"); await espera(1.3); await foto.call("s_segundo")
+	p.d.fov = 20.0; await espera(5); e.olha(e.fino.global_position + Vector3(0, .075, 0)); await espera(.3); await foto.call("t_perto"); p.hora = 21.5; await espera(.6); await foto.call("u_perto_noite"); p.d.fov = 62.0

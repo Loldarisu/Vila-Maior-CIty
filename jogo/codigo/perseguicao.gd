@@ -44,6 +44,16 @@ func comecar(n: int, atras: float) -> void:
 		carros.append(q)
 	if carros.is_empty(): p.transito.ligar(true); return
 	som.play()
+## um sitio na rua, atras do jogador, de onde se chega ca depressa
+func achar(atras: float) -> Dictionary:
+	var c: Carro = p.carro; var f := -c.global_transform.basis.z; f.y = 0; f = f.normalized(); var o := {}; var melhor := 2.0
+	for k in [0, .5, -.5, 1.1, -1.1, 1.7, -1.7, 2.3, -2.3, 2.8, -2.8]:
+		var w: Dictionary = p.trab.rede.perto(c.global_position - f.rotated(Vector3.UP, k) * atras, 2); if w.is_empty(): continue
+		var reta: float = w.p.distance_to(c.global_position); if reta < atras * .6: continue
+		var r: PackedVector3Array = p.trab.rede.tracar(w.p, c.global_position); var volta := Rede.comprimento(r) / reta if r.size() > 1 else 99.0
+		if volta < melhor: melhor = volta; o = w
+		if volta < 1.5: break
+	return o
 func parar() -> void:
 	if carros.is_empty(): return
 	for c in carros: c.queue_free()

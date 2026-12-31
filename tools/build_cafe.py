@@ -1,4 +1,4 @@
-"""Sons da pausa no Jardim Bar: passos, chavena, gole, isqueiro e fumo. Tudo sintetizado, so com a biblioteca normal do Python.
+"""Sons da pausa no Jardim Bar: passos, chavena, fino, goles, isqueiro e fumo. Tudo sintetizado, so com a biblioteca normal do Python.
   python tools/build_cafe.py        escreve jogo/sons/cafe_*.wav"""
 import math, random, struct, wave
 from pathlib import Path
@@ -41,3 +41,7 @@ gravar('cafe_isqueiro', soma(1., (0, 1, raspa), (.13, .8, raspa), (.17, .3, cham
 gravar('cafe_puxa', envolve(banda(ruido(.9, 50), 1800, 6500), .35, .25), .16)
 gravar('cafe_sopra', envolve(banda(ruido(1.3, 51), 350, 2600), .12, .9), .26)
 gravar('cafe_senta', soma(.5, (0, 1, [v * math.exp(-i / SR / .05) for i, v in enumerate(banda(ruido(.3, 60), 80, 500))]), (.02, .35, envolve(banda(ruido(.25, 61), 700, 2600), .04, .15))), .45)
+# fino: copo pousado no cartao (baque abafado e um resto de vidro) e tres goladas seguidas
+baque = banda(ruido(.12, 70), 90, 620); gravar('cafe_copo', soma(.4, (0, 1, [v * math.exp(-i / SR / .016) for i, v in enumerate(baque)]), (.004, .30, louca(1780, .035, 6)), (.050, .10, louca(1830, .03, 7))), .42)
+def golada(s, f): g = banda(ruido(.17, s), 180, 1500); return [v * math.sin(math.pi * i / len(g)) ** 2 * .35 + math.sin(math.pi * i / len(g)) ** 3 * math.sin(2 * math.pi * (f + 90 * i / len(g)) * i / SR) * .6 for i, v in enumerate(g)]
+gravar('cafe_golada', soma(1.0, (0, .7, golada(80, 150)), (.27, 1, golada(81, 135)), (.55, .8, golada(82, 160))), .30)

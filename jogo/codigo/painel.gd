@@ -34,7 +34,7 @@ func _draw() -> void:
 			var s := int(absf(tr.resta)); _tx(o + Vector2(150, 68), ("%d:%02d" if tr.resta >= 0 else "Atrasado %d:%02d") % [s / 60, s % 60], 24, Color.WHITE if tr.resta > 30 else Color(1, .5, .35)); _extra(o, m)
 	elif tr.destino != Vector3.INF: draw_style_box(Tema.caixa(CAIXA, 14, 0), Rect2(20, 28, 390, 76)); Icones.desenhar(self, "destino", Vector2(56, 66), 17, false); _tx(Vector2(88, 60), tr.destino_nome, 21); _tx(Vector2(88, 88), Guia.metros(tr.dist_rota()), 18, Tema.SUAVE, false)
 	_copiloto(W); _semaforo(W); _gnr(W); _policia(W); _fala(W); _nitro(); _gps()
-	var pausa: Dictionary = p.esplanada.linha()
+	var pausa: Dictionary = p.operacao.linha() if p.operacao.ativa() else p.esplanada.linha()
 	if tr.resultado.size(): _res()
 	elif pausa.size(): var B := Rect2(W / 2 - 330, size.y - 200, 660, 92); draw_style_box(Tema.caixa(Color(.04, .05, .065, .86), 12, 0), B); _tx(B.position + Vector2(30, 40), pausa.titulo, 24); _tx(B.position + Vector2(30, 70), pausa.txt, 18, Tema.SUAVE, false); _tx(B.end - Vector2(30, 36), p.dica(pausa.tecla), 20, Tema.REALCE, true, 2)
 	elif tr.ativo.is_empty() or not tr.ativo.t in Provas.TIPOS:
@@ -75,7 +75,7 @@ func _policia(W: float) -> void:
 func _fala(W: float) -> void:
 	var f: Dictionary = tr.missoes.fala
 	if f.is_empty() or tr.resultado.size(): return
-	var ft := Tema.letra(1); var w := maxf(ft.get_string_size(f.t, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x, 200) + 48; var a := clampf(f.resta * 2, 0, 1); var B := Rect2(W / 2 - w / 2, size.y - 290, w, 74); draw_style_box(Tema.caixa(Color(.055, .038, .095, .84 * a), 12, 0), B); _tx(B.position + Vector2(24, 28), f.n, 17, Color(Tema.REALCE, a)); _tx(B.position + Vector2(24, 56), f.t, 20, Color(1, 1, 1, a), false)
+	var ft := Tema.letra(1); var w := maxf(ft.get_string_size(f.t, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x, 200) + 48; var a := clampf(f.resta * 2, 0, 1); var B := Rect2(W / 2 - w / 2, size.y - 290, w, 74); draw_style_box(Tema.caixa(Color(.055, .038, .095, .84 * a), 12, 0), B); _tx(B.position + Vector2(24, 28), f.n, 17, Color(Tema.REALCE, a)); _tx(B.position + Vector2(24, 56), f.t, 20, Color(1, 1, 1, a), false)
 func _linha_perto(m: Dictionary) -> String: return "Reparar os danos · " + Trabalhos.eur(m.preco) if m.t == "oficina" and not m.f.has("faz") else m.txt if m.has("local") and m.t != "posto" else "Reboque até: %s · %s" % [m.bomba.titulo, Trabalhos.eur(m.preco)] if m.has("reboque") else "Encher o depósito · " + Trabalhos.eur(m.preco) if m.t == "posto" else tr.missoes.texto(m) if m.t in Missoes.TIPOS else Trabalhos.eur(m.preco) if m.has("preco") else "%sPrémio até %s · melhor marca: %s" % ["Taça · " if tr.eventos.e_da_taca(m) else "", Trabalhos.eur(m.pag * (2 if tr.eventos.dobra(m) else 1)), Trabalhos.marca_txt(m.t, tr.recordes.get(m.id, -1.0))] if m.t in Provas.TIPOS else "%.1f km · %s" % [m.dist / 1000, Trabalhos.eur(m.pag)]
 func _prova(o: Vector2, m: Dictionary) -> void:
 	var v: Provas = tr.prova; var cor: Color = Icones.COR[m.t].lightened(.3); _tx(o + Vector2(10, 0), m.titulo, 22); var baixo := ""

@@ -68,6 +68,9 @@ func _preto(c: Carro, dt: float, q: int) -> void:
 	if forte: preto.lifetime = lerpf(1.7, 3.4, _rasto); var pm: ParticleProcessMaterial = preto.process_material; pm.scale_min = lerpf(.3, 1.2, anda); pm.scale_max = lerpf(.65, 2.1, anda)
 	if preto.emitting: preto.amount_ratio = clampf(preto_k, .1, 1) * (lerpf(72 / 110.0, 1, anda) if forte else 1.0); preto.global_transform = Transform3D(c.global_transform.basis.orthonormalized(), c.global_transform * c.v3("escape", Vector3(-.45, .2, 2.05)))
 
+## borracha no chao entre dois pontos, para carros que nao sao o do jogador
+func riscar(a: Vector3, b: Vector3, n: Vector3) -> void: var z := b - a; var x := z.cross(n).normalized(); mm.set_instance_transform(ix, Transform3D(Basis(x * .22, n, z * 1.04), (a + b) * .5)); mm.set_instance_color(ix, Color(.012, .012, .014, .85)); ix = (ix + 1) % MAX
+
 # ------------------------------------------------------------------ amolgadelas: calculadas noutra thread, so quando ha embate
 func _embate(ponto: Vector3, normal: Vector3, forca: float) -> void:
 	if forca < 0: _consertar(); return

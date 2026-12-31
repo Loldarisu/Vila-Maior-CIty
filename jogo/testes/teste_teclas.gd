@@ -57,7 +57,9 @@ func bar_no_comando() -> void:
 	for b in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_Y, JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_B]: await botao(b)
 	t.ok("a pe, os botoes do carro nao fazem nada e o B nao abre a pausa", mudou(a).is_empty(), mudou(a)); await espera(.6)
 	if not a_jogar(): p.jogar(); await espera(.6)
-	e.senta(0); await espera(.2); await botao(JOY_BUTTON_X); t.ok("X pede o cafe", e.pediu and e.estado == "sentado"); await botao(JOY_BUTTON_A); t.ok("A bebe", e.acao == "gole"); await espera(Esplanada.T_GOLE + .2); await botao(JOY_BUTTON_Y); t.ok("Y fuma, sem mudar a camara", e.acao == "acende" and p.cam.modo == 0); await espera(Esplanada.T_ACENDE + .2)
+	e.senta(0); await espera(.2); await botao(JOY_BUTTON_X); t.ok("X pede o cafe", e.pediu and e.estado == "sentado"); var x := 0
+	while e.tem.cafe == 0 and x < 400: x += 1; await espera(.1)
+	await botao(JOY_BUTTON_A); t.ok("A bebe", e.acao == "gole"); await espera(Esplanada.T_GOLE + .2); await botao(JOY_BUTTON_Y); t.ok("Y fuma, sem mudar a camara", e.acao == "acende" and p.cam.modo == 0); await espera(Esplanada.T_ACENDE + .2)
 	t.ok("o ecra mostra os botoes do comando", e.linha().is_empty() or not "Botão" in e.linha().titulo + e.linha().txt); await botao(JOY_BUTTON_BACK); t.ok("Back levanta da cadeira", e.estado == "pe" and a_jogar()); await botao(JOY_BUTTON_BACK); t.ok("Back volta ao carro", e.estado == "")
 func bar_na_mota() -> void:
 	t.ok("ao volante ve-se o condutor", p.carro.condutor == null or p.carro.condutor.visible); await tecla(KEY_F); t.ok("a pe, o carro fica vazio", e.estado == "pe" and (p.carro.condutor == null or not p.carro.condutor.visible))

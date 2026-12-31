@@ -25,7 +25,7 @@ BR, CZ, ESC, VERM, VD, AMAR = (.88, .88, .86), (.45, .46, .47), (.055, .06, .065
 # ---- frentes de loja: ponto perto da montra, para onde olha, largura, letreiro, cor da placa, cor das letras e o resto
 FRENTES = [
     dict(p=(396, -196), n=(-.35, -.94), w=9.5, tx='OMA PEÇAS AUTO', cor=(.02, .34, .30), painel=(.02, .34, .30), sub='PEÇAS E ACESSÓRIOS'),
-    dict(p=(-852.5, -73.5), n=(.95, .3), w=11, tx='centrauto', cor=(.86, .87, .87), ct=(.10, .11, .12), alto=5.4, faixa=1.5, letra=1.05, janelas=4.0),
+    dict(p=(-852.5, -73.5), n=(.95, .3), w=11, tx='centrauto', cor=(.86, .87, .87), ct=(.10, .11, .12), alto=5.4, faixa=1.5, letra=1.05, janelas=4.0, sai=.45),
     dict(p=(-1185, 2186.5), n=(.74, .67), w=11, tx='QUEBRA SEGMENT', cor=(.04, .10, .30), painel=(.04, .10, .30), toldo=(.72, .72, .70), sub='PEÇAS AUTO'),
     dict(p=(243, -261), n=(.5, -.87), w=12, tx='MOSTEIRO DA VILLA', cor=(.20, .06, .05), toldo=(.30, .05, .05), sub='RESTAURANTE', mesas=3),
     dict(p=(-1211, 1108), n=(.85, -.5), w=9, tx='RESTAURANTE CASAL', cor=(.36, .08, .05), toldo=(.80, .76, .66), mesas=2),
@@ -58,10 +58,12 @@ VALE = Polygon([V(-4, -4), V(VL + 4, -4), V(VL + 4, VW + 8), V(-4, VW + 8)]); V_
 NOMES = ('ng_cepsa', 'ng_bp', 'ng_marco', 'ng_ctt'); CASAS = ((CEP_S, 'ng_cepsa', (205, 205, 203), Polygon([*CEP_C]).union(CEP_S).buffer(.5)), (BP_S, 'ng_bp', (175, 176, 176), Polygon([*BP_C]).union(BP_S).buffer(.5)), (MARCO, 'ng_marco', (178, 92, 62), MARCO.buffer(1.5)), (CTT, 'ng_ctt', (176, 92, 70), CTT.buffer(.5)))
 def _lugares():
     a = lambda d: tuple(d); c = CEP_C; t = u_(*(c[1] - c[0])); n = u_(*(c[3] - c[0])); b = BP_C; tb = u_(*(b[3] - b[0])); nb = u_(*(b[1] - b[0])); p = lambda x, z: X((x, z))[0]
-    return [('po_vicente', (c[0] + c[1]) / 2 + n * 2.05, a(t)), ('po_fornos', (b[0] + b[3]) / 2 + nb * 2.35, a(tb)), ('of_giao', p(-1189.4, 1291.2), (.70, -.71)), ('pj_jaimito', p(-842, -129.6), (-.97, -.24)), ('rep_industrial', p(-804, -113), (.27, -.96)),
-        ('lo_centrauto', p(-846.6, -66), (.29, -.96)), ('lo_oma', p(398, -201), (.61, .79)), ('lo_quebra', p(-1181, 2177), (-.755, -.655)), ('re_rampinha', p(-213, 350), (-.88, .47)), ('re_mosteiro', p(240, -272.6), (-.87, -.5)), ('re_casal', p(-1199, 1102), (.5, .86)), ('re_casavelha', p(-1650, 1976.4), (-.84, -.54)), ('re_terraco', p(-1605.6, 1970.6), (.5, -.86)), ('re_refugio', p(603.6, 3208), (.2, .98)),
-        ('ch_mourinho', p(-852.6, 558.4), (.98, .2)), ('ch_estrela', p(-905.6, 514.6), (.28, -.96)), ('ch_churrasco', p(204.5, 80.5), (.95, -.31)), ('co_lili', p(-1677.5, 55.5), (.902, -.431)), ('co_super', p(-80, 350), (-.28, -.96)), ('co_asia', p(-922, 678), (.98, .1)), ('tx_jorge', p(-2069.6, -1424.4), (.80, -.60)), ('tx_carro', p(-2060.6, -1424.4), (-.80, .60)), ('ct_canedo', p(75, 130.4), (.22, -.97))]
+    return [('po_vicente', (c[0] + c[1]) / 2 + n * 2.05, a(t)), ('po_fornos', (b[0] + b[3]) / 2 + nb * 2.35, a(tb)), ('of_giao', p(-1192, 1291), (0.696, -0.718)), ('pj_jaimito', p(-842, -129.6), (-.97, -.24)), ('rep_industrial', p(-804, -113), (.27, -.96)),
+        ('lo_centrauto', p(-846.6, -66), (.29, -.96)), ('lo_oma', p(398, -201), (.61, .79)), ('lo_quebra', p(-1181, 2177), (-.755, -.655)), ('re_rampinha', p(-213, 350), (-.88, .47)), ('re_mosteiro', p(240, -272.6), (-.87, -.5)), ('re_casal', p(-1199, 1102), (.5, .86)), ('re_casavelha', p(-1650, 1976.4), (-.84, -.54)), ('re_terraco', p(-1612, 1971.5), (0.555, -0.832)), ('re_refugio', p(606, 3204.5), (0.600, 0.800)),
+        ('ch_mourinho', p(-859.5, 555), (-0.998, -0.067)), ('ch_estrela', p(-905.6, 514.6), (.28, -.96)), ('ch_churrasco', p(204.5, 80.5), (.95, -.31)), ('co_lili', p(-1677.5, 55.5), (.902, -.431)), ('co_super', p(-80, 350), (-.28, -.96)), ('co_asia', p(-922, 678), (.98, .1)), ('tx_jorge', p(-2069.6, -1424.4), (.80, -.60)), ('tx_carro', p(-2060.6, -1424.4), (-.80, .60)), ('ct_canedo', p(75, 130.4), (.22, -.97))]
 LUGARES = _lugares()
+# oficinas antigas onde os muros sorteados podiam cair em cima do lugar ou da entrada: (lugar, ponto da rua)
+ENTRADAS = [((-1005.2, 290.6), (-1011.0, 303.8)), ((-2520, 2922.5), (-2526.2, 2926.1)), ((1629, -3536), (1622.9, -3534.8))]
 
 def feito(m, g): return dentro(m, g)
 def _tem(m): return [g for g, _ in PATIOS if dentro(m, g)]
@@ -72,7 +74,7 @@ def pavimento(m):
     if dentro(m, M_PATIO): m.RU[2] = shapely.union_all([m.RU[2], M_PATIO.difference(MARCO)]).buffer(0)
     if dentro(m, V_LARGO): m.RU[3] = shapely.union_all([m.RU[3], V_LARGO]).difference(shapely.union_all([m.RU[1], m.RU[2]])).buffer(0)
 def passeios(m): return Polygon()
-def limpo(): return shapely.union_all([*[g.buffer(1.4) for g, _ in PATIOS], M_LOTE.buffer(1.), CTT.buffer(5), VALE.buffer(1.5), V_LARGO.buffer(1)])
+def limpo(): return shapely.union_all([*[g.buffer(1.4) for g, _ in PATIOS], M_LOTE.buffer(1.), CTT.buffer(5), VALE.buffer(1.5), V_LARGO.buffer(1), *[g for a, b in ENTRADAS for g in (Point(X(a)[0]).buffer(4.6), LineString(X(a, b)).buffer(2.4, cap_style=2))]])
 def edificios(m, bld):
     for g, k, c, z in CASAS:
         if dentro(m, z): m.centro.troca(m, bld, z, ((g, k, c),))
@@ -130,7 +132,7 @@ def _frente(m, q):
         if alto > 3.2: caixa(D, r, u0, u0 + w, h1 + .12, alto, .02, .06, (.80, .81, .81), .2, 'fed')
     if q.get('janelas'): caixa(D, r, u0 - .1, u0 + w + .1, h1, alto + fx, -.4, .02, (.80, .81, .81), .2, 'ftced')      # platibanda: a parede da fonte e mais baixa do que a real
     if q.get('janelas'): v = q['janelas']; caixa(D, r, u0 + .3, u0 + w - .3, v, v + 1.0, .06, .08, VIDRO, .9, 'f'); [caixa(D, r, a - .03, a + .03, v, v + 1.0, .08, .10, (.75, .76, .76), .3, 'fed') for a in np.linspace(u0 + .3, u0 + w - .3, 9)]
-    caixa(D, r, u0, u0 + w, alto, alto + fx, .02, .20, cor, .15, 'fcbed'); ct = q.get('ct', (.95, .95, .93)); lt = q.get('letra', .56); _placa(m, *r.p(u0 + w / 2, alto + fx * (.5 if not q.get('sub') else .62), .23), r.n, min(w - .5, lt * .95 * len(q['tx']) + .3), lt, q['tx'], lin(cor), lin(ct))
+    sai = q.get('sai', .20); caixa(D, r, u0, u0 + w, alto, alto + fx, .02, sai, cor, .15, 'fcbed'); ct = q.get('ct', (.95, .95, .93)); lt = q.get('letra', .56); _placa(m, *r.p(u0 + w / 2, alto + fx * (.5 if not q.get('sub') else .62), sai + .03), r.n, min(w - .5, lt * .95 * len(q['tx']) + .3), lt, q['tx'], lin(cor), lin(ct))
     if q.get('sub'): _placa(m, *r.p(u0 + w / 2, alto + .12, .23), r.n, min(w - .5, .24 * len(q['sub']) + .2), .2, q['sub'], lin(cor), lin(ct))
     if q.get('toldo'): m.bairros._toldo(D, r, u0 + .1, u0 + w - .1, alto - .02, 1.7, q['toldo'], .5)
     if q.get('chamine'): c = r.p(u0 + w * .8, 0, -2.2); K = m.chunks[m.cid(c[0], c[2])]['detalhe']; tubo(K, c[0], c[2], r.y + 5.2, r.y + 9.4, .22, (.62, .64, .66), .6, 10); tubo(K, c[0], c[2], r.y + 9.4, r.y + 9.65, .36, (.50, .52, .54), .5, 10)
