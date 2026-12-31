@@ -1,5 +1,5 @@
 # Versão 0.42 (31/12/2026): missões das oficinas, quatro trabalhos, sítios reais, BMW F20 e Jardim Bar
-**O mapa muda**: o da 0.41 não serve. Falta fazer a versão e publicar o mapa.
+**O mapa muda**: o da 0.41 não serve.
 
 **Mudou**
 - Oficinas: começam só a reparar e abrem com 21 missões escritas uma a uma (Simão 4, Socipais 4, Carlos 3, Tino 5, Zé 5). No Simão e no Socipais a 3.ª abre as pinturas e a 4.ª as peças: vale o segundo documento do dono do projeto, que substitui o "3 + 4" do primeiro.
@@ -12,10 +12,12 @@
 
 **Testado em Windows, RTX 3060 Ti, com o mapa da 0.41:** `turnos` (todas as partes), `jogo fluxo garagem ficha ecras guia volta teclas canidio saltar eventos esplanada parque gravacao_antiga gravacao_036`, `rota 60 1`, `policia lista`, `locais bombas pinturas`, e a condução e peças do A 180. No Jardim Bar: `esplanada operacao teclas fluxo`. No BMW F20: `fisica visual arranque montagem`.
 
-**Mapa completo novo, aberto no jogo a 31/12/2026:** vistos com imagem o Cardoso, a BP de Guisande, a Cepsa, a Rampinha, a Centrauto, o Jaimito, a oficina da Zona Industrial, a casa do Jorge, a Ásia Shopping, o campo do Vale e ruas de Gião e de Lobão. Passam `policia lista`, `turnos trabalhos telemovel oficinas`, `obstaculos`, `faixas 0 4`, `sitios 0` e `semaforos`. Em `locais lista` corrigiram-se quatro lugares e, no gerador, os muros sorteados que tapavam três oficinas antigas (Larvão, `rep_tiago` e `rep_fontanheira`): esta última correção só foi vista em mapas pequenos, e só nas duas primeiras. **Por testar:** gerar o mapa com ela e repetir `locais lista`; o resto da bateria completa; os FPS.
+**Bateria completa no mapa final, em Linux e sem placa gráfica:** 129 de 130 testes passam (`montagem` falhou com três testes ao mesmo tempo, 9,06 ms para um limite de 8, e passou sozinho). Só falha `estadio` (sai 74 de 77 m), igual desde a 0.40.1. À parte: `tools/confere_cortes.py` sem guardas no alcatrão, o meio de todas as faixas livre em 360 mil pontos, `operacao` também nas duas motas, e o BMW F20 em 14 testes de condução e peças.
+**Corrigido depois dos pedidos 22 e 23:** radar de Sousanil no ponto marcado; oficina da Zona Industrial no pavilhão cinzento da imagem do dono do projeto, a seguir ao terreno vazio; loja, letreiros e carro da BP de Guisande e da Cepsa fora da estrada; degraus por baixo de passeios e entradas (`tools/assenta.py`).
+**Por ver:** FPS numa placa gráfica com este mapa, comando verdadeiro, e a operação stop a jogar.
 
 **Limitações**
-- As 11 imagens de referência não chegaram a quem fez isto. Os sítios foram vistos no Google Maps e no Street View. Por confirmar com o dono do projeto: o pavilhão da oficina da Zona Industrial, o do Jaimito e a casa da Rua do Marco 324, feita pela descrição escrita (o Street View só tem uma vista de 2009).
+- Os sítios novos foram comparados com as imagens do dono do projeto. A casa da Rua do Marco 324 é aproximada: tem as cores, a escada, a varanda e o muro, mas a planta é a da fonte.
 - Letreiros só em texto: os logótipos são marcas registadas e o repositório é público.
 - Zonas de Gião, Lobão e Vale: refeitas as casas e os muros que se viam nas vistas consultadas, não todas as casas das zonas.
 - Nem todas as lojas do mapa foram melhoradas, só as nomeadas.
