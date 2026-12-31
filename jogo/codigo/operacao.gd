@@ -112,7 +112,7 @@ func _e_pede(dt: float, c: Carro, _v: float, _d: float) -> void: agente.vira(c.g
 func _e_entrega(dt: float, c: Carro, _v: float, _d: float) -> void:
 	agente.vira(c.global_position, dt); agente.mao = _janela(); agente.papel.visible = t > .55
 	if t > 1.3: agente.faz("le"); _muda("le"); diz("Ora deixa cá ver isto…")
-func _e_le(_dt: float, _c: Carro, _v: float, _d: float) -> void: if t > 3.6: agente.faz("devolve"); _muda("agradece"); diz("Obrigado! Estás à vontade, és filho do presidente da junta de Vila Maior!")
+func _e_le(_dt: float, _c: Carro, _v: float, _d: float) -> void: if t > 3.6: agente.faz("devolve"); _muda("agradece"); diz("Obrigado! Estás à vontade, és filho do presidente da junta!")
 func _e_agradece(_dt: float, _c: Carro, _v: float, _d: float) -> void:
 	agente.mao = _janela(); agente.papel.visible = t < 1.2
 	if t > 1.6 and t - _dt <= 1.6: agente.faz("pala")

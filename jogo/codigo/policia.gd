@@ -3,7 +3,7 @@ class_name Policia extends Node3D
 ## Nao multa durante provas nem na fuga a GNR; desliga-se em Definicoes (d.multas), e ai os radares desaparecem da rua e do mapa.
 signal multado(titulo: String, texto: String)
 ## sitio aproximado de cada radar: x, z e nome da rua. A posicao certa, o sentido e o limite vem da estrada do mapa
-const SITIOS := [[-1589, 281, "Rua do Padrão"], [-146, -302, "Ligação a Canedo"], [-1418, 2520, "Rua do Comércio"], [1516, -960, "Rua Principal, Sousanil"], [1153, -2052, "Rua do Rio Douro"]]
+const SITIOS := [[-1589, 281, "Rua do Padrão"], [-146, -302, "Ligação a Canedo"], [-1418, 2520, "Rua do Comércio"], [1747, -867, "Rua Principal, Sousanil"], [1153, -2052, "Rua do Rio Douro"]]
 const TOLERA := 5.0; const AVISO := 110.0      # km/h acima do limite sem multa; metros entre a placa e o radar
 const ESCALOES := [[20.0, 30], [40.0, 60], [60.0, 120], [INF, 200]]; const VERMELHO := 60      # euros
 const FOLGA := 6.0      # segundos sem multas depois de uma prova, para dar tempo de abrandar
@@ -22,10 +22,11 @@ func preparar(principal) -> void:
 		r.poste = _por(malha_radar, r.p, r.dir, r.w, 1.7); radares.append(r)
 		var rua := _seguida(e.i)
 		for q in [1.0, -1.0]:
-			var a := []
+			var a := []; var w := r.w
 			for d in [AVISO, AVISO - 10, AVISO + 10, AVISO - 20, AVISO + 20]:      # quem anda no sentido q encontra a placa antes do radar, fora da boca de outra rua
-				a = _ao_longo(rua, e.p, -q * d, r.dir); if _fora(a[0] + (a[1] * q).cross(Vector3.UP).normalized() * (r.w * .5 + .9)): break
-			r.placas.append(_por(malha_placa, a[0], a[1] * q, r.w, 1.9))
+				a = _ao_longo(rua, e.p, -q * d, r.dir); var ea := m.estrada_proxima(a[0], 5.0); w = r.w if ea.is_empty() else maxf(r.w, float(m.estradas[ea.i].w))      # a rua pode ser mais larga onde fica a placa
+				if _fora(a[0] + (a[1] * q).cross(Vector3.UP).normalized() * (w * .5 + .9)): break
+			r.placas.append(_por(malha_placa, a[0], a[1] * q, w, 1.9))
 	aplicar()
 ## os dados partem as ruas em trocos curtos: junta os que seguem a direito, para haver sitio para a placa antes do radar
 func _seguida(i: int) -> Array:
