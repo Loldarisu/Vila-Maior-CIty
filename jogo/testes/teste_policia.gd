@@ -36,7 +36,7 @@ func radar() -> void:
 			var g: int = tr.dinheiro; var k: int = await _passa(r.p, r.dir * s, r.w * .25, 80); t.ok("%s a 80: uma multa" % r.nome, k == 1 and tr.dinheiro == g - 60, "%d multas, %d euros" % [k, g - tr.dinheiro]); po.radares.map(func(x): x.espera = 0)
 	var r: Policia.Radar = po.radares[0]
 	for q in [[48, 0], [53, 0], [66, 30], [105, 120], [130, 200]]: var g: int = tr.dinheiro; r.espera = 0; await _passa(r.p, r.dir, r.w * .25, q[0], 14); t.ok("a %d km/h" % q[0], g - tr.dinheiro == q[1], "%d euros" % (g - tr.dinheiro))
-	r.espera = 0; var e: Dictionary = p.mundo.estradas[p.mundo.estrada_proxima(r.p).i]; var pt := Policia._ao_longo(e.p, r.p, -55, r.dir); await _passa(pt[0], pt[1], r.w * .25, 60, 0, .3);      # pela estrada, que ali faz curva
+	r.espera = 0; var e: Dictionary = p.mundo.estradas[p.mundo.estrada_proxima(r.p).i]; var pt := Policia._ao_longo(po._seguida(p.mundo.estrada_proxima(r.p).i), r.p, -55, r.dir); await _passa(pt[0], pt[1], r.w * .25, 60, 0, .3);      # pela estrada, que ali faz curva
 	t.ok("aviso de radar em frente", po.perto.size() and po.perto.d > 20 and po.perto.d < 60, str(po.perto)); r.espera = 0; await t.passos(300)
 	tr.dinheiro = 25; r.espera = 0; var k: int = await _passa(r.p, r.dir, r.w * .25, 80); t.ok("com pouco dinheiro nao fica negativo", k == 1 and tr.dinheiro == 0, tr.dinheiro); tr.dinheiro = 5000
 	r.espera = 0; var n := po.n; p.carro.repor(r.p - r.dir * 60, 0); await t.passos(5); p.carro.repor(r.p + r.dir * 60, 0); p.carro.linear_velocity = r.dir * 25; await t.passos(30); t.ok("ser reposto do outro lado nao multa", po.n == n)
