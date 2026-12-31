@@ -5,7 +5,7 @@
 - Oficinas: começam só a reparar e abrem com 21 missões escritas uma a uma (Simão 4, Socipais 4, Carlos 3, Tino 5, Zé 5). No Simão e no Socipais a 3.ª abre as pinturas e a 4.ª as peças: vale o segundo documento do dono do projeto, que substitui o "3 + 4" do primeiro.
 - Trabalhos: taxista, refeições, Amazon Prime e CTT, com horário, aviso no telemóvel e gravação a meio. Substituem os simples.
 - Nomes de bombas, stands e oficinas; Simão com as funções do Socipais; o Zé sem peças exteriores; Cardoso atrás da Helar; Jaimito novo; oficina da Zona Industrial noutro pavilhão.
-- Radares: Rua do Padrão, em frente à escola, e N222 logo a seguir a Sousanil. A placa de aviso segue agora a rua pelos troços seguintes.
+- Radares: Rua do Padrão, em frente à escola, e Rua Principal de Sousanil (N222), no ponto que o dono do projeto marcou (1747, -867). A placa de aviso segue agora a rua pelos troços seguintes e fica fora do alcatrão mesmo onde a rua alarga.
 - O Civic muda de cor e volta à pintura de origem de graça. BMW 118d F20 novo (ver em baixo).
 - Jardim Bar (pedido 20): senhora do café, finos e operação stop. O fino pede-se também no Ritual e no Docinho, onde aparece logo na mesa.
 - Mapa: `tools/negocios.py` (lojas de peças, restaurantes, churrasqueiras, Cepsa, BP de Guisande, casa do Jorge, CTT, campo do Vale), O Quim da Rampinha refeito, casas e muros das ruas de Gião e de Lobão à volta das escolas.
@@ -15,7 +15,7 @@
 **Mapa completo novo, aberto no jogo a 31/12/2026:** vistos com imagem o Cardoso, a BP de Guisande, a Cepsa, a Rampinha, a Centrauto, o Jaimito, a oficina da Zona Industrial, a casa do Jorge, a Ásia Shopping, o campo do Vale e ruas de Gião e de Lobão. Passam `policia lista`, `turnos trabalhos telemovel oficinas`, `obstaculos`, `faixas 0 4`, `sitios 0` e `semaforos`. Em `locais lista` corrigiram-se quatro lugares e, no gerador, os muros sorteados que tapavam três oficinas antigas (Larvão, `rep_tiago` e `rep_fontanheira`): esta última correção só foi vista em mapas pequenos, e só nas duas primeiras. **Por testar:** gerar o mapa com ela e repetir `locais lista`; o resto da bateria completa; os FPS.
 
 **Limitações**
-- As 11 imagens de referência não chegaram a quem fez isto. Os sítios foram vistos no Google Maps e no Street View. Por confirmar com o dono do projeto: o sítio do radar de Sousanil, o pavilhão da oficina da Zona Industrial, o do Jaimito e a casa da Rua do Marco 324, feita pela descrição escrita (o Street View só tem uma vista de 2009).
+- As 11 imagens de referência não chegaram a quem fez isto. Os sítios foram vistos no Google Maps e no Street View. Por confirmar com o dono do projeto: o pavilhão da oficina da Zona Industrial, o do Jaimito e a casa da Rua do Marco 324, feita pela descrição escrita (o Street View só tem uma vista de 2009).
 - Letreiros só em texto: os logótipos são marcas registadas e o repositório é público.
 - Zonas de Gião, Lobão e Vale: refeitas as casas e os muros que se viam nas vistas consultadas, não todas as casas das zonas.
 - Nem todas as lojas do mapa foram melhoradas, só as nomeadas.

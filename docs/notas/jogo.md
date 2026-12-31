@@ -53,7 +53,7 @@ Uma bomba nova é uma linha em `BOMBAS` (`locais.gd`); sem `desenho` conta com a
 Pedida pelo dono do projeto. Só depois de beber finos: 6 a 35 s de condução, ao acaso. Quem para é abordado por um agente em cuecas (`tools/build_agente.py`), com um palhaço no distintivo; quem não para em 13 s com a GNR perto leva com o dedo do meio. No fim o carro da GNR faz marcha atrás a queimar pneu. Sem multa. O agente é inventado.
 
 ## Multas (`policia.gd`)
-Cinco radares, 30 a 200 €. Em 31/12/2026 dois mudaram de sítio: Rua do Padrão, em frente à escola, e N222 logo a seguir a Sousanil. `_seguida` junta os troços curtos da rua para a placa ficar 110 m antes; vermelho, 60 €. Sem multas em provas nem na fuga. Desliga-se em Definições.
+Cinco radares, 30 a 200 €. Em 31/12/2026 dois mudaram de sítio: Rua do Padrão, em frente à escola, e Rua Principal de Sousanil (N222), no ponto marcado pelo dono do projeto. `_seguida` junta os troços curtos da rua para a placa ficar 110 m antes; vermelho, 60 €. Sem multas em provas nem na fuga. Desliga-se em Definições.
 
 ## Telemóvel e entregas do dealer (`telemovel.gd`, `entregas.gd`)
 Pedidos pelo dono do projeto. Personagens, alcunhas e falas inventadas; desenho original, sem imagens de fora.
