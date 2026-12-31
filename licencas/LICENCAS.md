@@ -2,7 +2,7 @@
 | Recurso | Origem | Licença |
 |---|---|---|
 | Motor Godot 4.8 | godotengine.org | MIT (texto completo em `LICENCA_GODOT.txt`) |
-| Placas e radares de velocidade (`texturas/radar.png`) | Desenhados de raiz para este projeto | Do projeto |
+| Placas e radares de velocidade (`texturas/radar.png`) | Desenhados de raiz | Do projeto |
 | Estradas, uso do solo, sinais, água | © colaboradores do OpenStreetMap, via Overture Maps; 102 registos de estradas da TomTom | ODbL 1.0 |
 | Edifícios | OpenStreetMap e Microsoft ML Buildings, via Overture | ODbL 1.0 |
 | Moradas (sem nomes de pessoas) | OpenAddresses / INE, via Overture | CC BY 4.0 |
@@ -17,44 +17,67 @@
 | Carro Seat Leon FR (modelo 3D) | "2012-2016 Seat Leon (5F)" de BloxBloger, sketchfab.com/3d-models/2012-2016-seat-leon-5f-db2739136a3040e8b888ef2568daf16f . Alterado: malha reduzida de 1 milhão para cerca de 315 mil triângulos, escala, materiais, matrículas, peças FR e pormenores do interior | **CC BY-NC 4.0: só uso não comercial** |
 | Carro Nissan Skyline GT-R R34 (modelo 3D) | "Nissan Skyline R34 GTR" de Blue3D (Blueberry12), sketchfab.com/3d-models/nissan-skyline-r34-gtr-6835b16977154068a5adb5445cd74ce6 . Alterado: materiais, matrículas, grelhas; interior feito para o jogo | CC BY 4.0 (crédito obrigatório) |
 | Carro Lancia Delta HF Integrale de rali (modelo 3D) | "Free Lancia Delta HF Integrale Evo 2" de TARANTULA, sketchfab.com/3d-models/free-lancia-delta-hf-integrale-evo-2-85614131e0dc4613a948472aaa935fc7 . Alterado: malha reduzida, escala, materiais, decoração de patrocinadores trocada por uma do jogo, matrículas, suspensão e interior | CC BY 4.0 (crédito obrigatório) |
-| Carro Renault Clio II 1.2 16V (modelo 3D) | Feito de raiz para este projeto, a partir das medidas públicas. Fotografias da Wikimedia só foram vistas como referência, não estão incluídas | Do projeto |
-| Carro Opel Corsa A 1.2i (modelo 3D) | Feito de raiz para este projeto, a partir das medidas públicas. Fotografias da Wikimedia só foram vistas como referência, não estão incluídas | Do projeto |
-| Carro Honda Civic Canidio (modelo 3D e pintura) | Feito de raiz para este projeto, a partir das medidas públicas. Fotografias da Wikimedia e as imagens da pintura só foram vistas como referência, não estão incluídas. | Do projeto |
-| Carro BMW 118d E87 (modelo 3D) | Feito de raiz para este projeto, a partir das medidas públicas. Fotografias da Wikimedia só foram vistas como referência, não estão incluídas | Do projeto |
-| Autocolante na mala do Clio | Desenhado de raiz para este projeto (traseira de um Clio 2) | Do projeto |
-| Carro Fiat Grande Punto 1.3 Multijet (modelo 3D) | Feito de raiz para este projeto, a partir das medidas públicas. Fotografias só foram vistas como referência, não estão incluídas | Do projeto |
+| Carro Renault Clio II 1.2 16V (modelo 3D) | Feito de raiz, a partir das medidas públicas. Fotografias da Wikimedia só foram vistas como referência, não estão incluídas | Do projeto |
+| Carro Opel Corsa A 1.2i (modelo 3D) | Feito de raiz, a partir das medidas públicas. Fotografias da Wikimedia só foram vistas como referência, não estão incluídas | Do projeto |
+| Carro Honda Civic Canidio, um EG6 1.6 VTi (modelo 3D e pintura) | Feito de raiz, a partir das medidas públicas. Fotografias da Wikimedia e as imagens da pintura enviadas pelo dono do projeto só foram vistas como referência, não estão incluídas. | Do projeto |
+| Carro BMW 118d E87 (modelo 3D) | Feito de raiz, a partir das medidas públicas. Fotografias da Wikimedia só foram vistas como referência, não estão incluídas | Do projeto |
+| Carro BMW 118d F20 com jantes BBS LM (modelo 3D) | Feito de raiz. Fotografias do dono do projeto e da Wikimedia só foram vistas e medidas como referência, não estão incluídas | Do projeto |
+| Autocolante na mala do Clio | Desenhado de raiz (traseira de um Clio 2) | Do projeto |
+| Carro Fiat Grande Punto 1.3 Multijet (modelo 3D) | Feito de raiz, a partir das medidas públicas. Fotografias só foram vistas como referência, não estão incluídas | Do projeto |
 | Carro BMW M2 (modelo 3D) | "BMW M2" de Manuel Contento, sketchfab.com/3d-models/bmw-m2-394feedd0a0742c595917c7b0f6edcad . Alterado: malha reduzida, escala, decoração original trocada por cor lisa, materiais, luzes, travões, matrículas; interior feito para o jogo | CC BY 4.0 (crédito obrigatório) |
-| Carro Volkswagen Golf IV PD150 (modelo 3D) | Feito de raiz para este projeto, a partir das medidas públicas. Fotografias só foram vistas como referência, não estão incluídas | Do projeto |
-| Carro Volkswagen Golf 3 GT TDI (modelo 3D) | Feito de raiz para este projeto, a partir das medidas públicas. Fotografias só foram vistas como referência, não estão incluídas | Do projeto |
+| Carro Volkswagen Golf IV PD150 (modelo 3D) | Feito de raiz, a partir das medidas públicas. Fotografias só foram vistas como referência, não estão incluídas | Do projeto |
+| Carro Volkswagen Golf 3 GT TDI (modelo 3D) | Feito de raiz, a partir das medidas públicas. Fotografias só foram vistas como referência, não estão incluídas | Do projeto |
 | Carro Honda S2000 (modelo 3D) | "1999 Honda S2000 AP1" de mc010699, sketchfab.com/3d-models/1999-honda-s2000-ap1-737fd0a261fd4f32b431c838dcc57c0f . Alterado: malha reduzida, escala, volante passado para a esquerda, materiais, luzes, travões, vidros laterais, matrículas e parte do interior; caixa de modelismo retirada | CC BY 4.0 (crédito obrigatório) |
 | Carro Mini Cooper D (modelo 3D) | "Mini Cooper S" de cenobyte, sketchfab.com/3d-models/mini-cooper-s-b262744901a04cda823f17289d1a4847 . Alterado: ferrugem trocada por pintura lisa branca com riscas pretas, entrada de ar e ponteiras do Cooper S retiradas, grelha, escala, materiais, luzes, travões, matrículas; interior feito para o jogo | CC BY 4.0 (crédito obrigatório) |
-| Carro Volkswagen Polo 1.4 TDI (modelo 3D) | Carroçaria refeita para este projeto sobre as medidas de "VW Polo 9N3 Facelift" de Starchy, sketchfab.com/3d-models/vw-polo-9n3-facelift-ec5c198cb59445329783559d8bdb3ba1 ; interior feito para o jogo. Conta como obra derivada | **CC BY-NC 4.0 (crédito obrigatório, só uso não comercial)** |
+| Carro Volkswagen Polo 1.4 TDI (modelo 3D) | Carroçaria refeita sobre as medidas de "VW Polo 9N3 Facelift" de Starchy, sketchfab.com/3d-models/vw-polo-9n3-facelift-ec5c198cb59445329783559d8bdb3ba1 ; interior feito para o jogo. Conta como obra derivada | **CC BY-NC 4.0 (crédito obrigatório, só uso não comercial)** |
+| Moto KTM 450 EXC (modelo 3D) | "KTM 450 EXC" de Motocross 3D, sketchfab.com/3d-models/ktm-450-exc-d4a99a39c0ff48378ba47af8f8b74dea . Alterado: endireitado (vinha encostado ao descanso, com o guiador torto), escala, rodas, forquilha e braço separados, malha com níveis de detalhe. A licença cobre o modelo, não a marca KTM; os logótipos ficaram por decisão do dono do projeto | CC BY 4.0 (crédito obrigatório) |
+| Condutor dos carros | Corpo de MakeHuman, só os dados base; roupa, capacete e pose feitos, sem marcas nem a cara de ninguém | CC0 1.0 (corpo); do projeto (resto) |
+| Piloto da moto | Corpo de MakeHuman, só os dados base; fato, botas e poses feitos, capacete igual ao do condutor dos carros, sem marcas nem a cara de ninguém | CC0 1.0 (corpo); do projeto (resto) |
+| Senhora do café e agente da operação stop (modelos 3D) e sons do fino | Feitos de raiz. Personagens inventadas | Do projeto |
+| Famel XF-17 Super (modelo 3D) | Desenhada de raiz para o jogo, a olhar para fotografias do dono do projeto, que não estão incluídas. Os letreiros foram desenhados de novo; Famel e Zündapp são marcas dos seus donos e aparecem só para identificar o modelo | Do projeto |
+| Motor da moto | Gerado para o jogo, como os outros motores | Do projeto |
 | Texturas `pavement_06` e `granite_tile_04` | Poly Haven | CC0 |
 | Azulejo e desenho dos sinais | Criados para este projeto | Do projeto |
 | Letras das placas | Liberation Sans | SIL OFL 1.1 |
+| Motor: Mercedes A180 | "Renault Master F3500 dCi135 engine start up idle gas pressing and shut down mono" de Soundholder, freesound.org/people/Soundholder/sounds/425845/ . Alterado: cortado em laços por rotação, tom e equilíbrio de frequências ajustados, misturado com o motor gerado onde a gravação não chega. A gravação original não está incluída | CC BY 3.0 (crédito obrigatório) |
+| Motor: Fiat Grande Punto | "20060329.diesel.engine.flac" de dobroide, freesound.org/people/dobroide/sounds/17592/ . Alterado: cortado em laços por rotação, tom e equilíbrio de frequências ajustados, misturado com o motor gerado onde a gravação não chega. A gravação original não está incluída | CC BY 4.0 (crédito obrigatório) |
+| Motor: BMW 118d | "Audi A4 B8 2.0 TDI update engine set2 start idle gas pressing off mono" de Soundholder, freesound.org/people/Soundholder/sounds/425394/ . Alterado: cortado em laços por rotação, tom e equilíbrio de frequências ajustados, misturado com o motor gerado onde a gravação não chega. A gravação original não está incluída | CC BY 3.0 (crédito obrigatório) |
+| Motor: Volkswagen Golf 3 | "Volkswagen Golf II 1.6 Diesel engine start idle stop mono" de Soundholder, freesound.org/people/Soundholder/sounds/425862/ . Alterado: cortado em laços por rotação, tom e equilíbrio de frequências ajustados, misturado com o motor gerado onde a gravação não chega. A gravação original não está incluída | CC BY 3.0 (crédito obrigatório) |
+| Motor: Seat Leon | "Audi A4 B8 2.0 TDI update engine set1 idle acceleration early gear shifting mono" de Soundholder, freesound.org/people/Soundholder/sounds/425397/ . Alterado: cortado em laços por rotação, tom e equilíbrio de frequências ajustados, misturado com o motor gerado onde a gravação não chega. A gravação original não está incluída | CC BY 3.0 (crédito obrigatório) |
+| Motor: Opel Corsa | "Car Starting and Accelerating" de jackthemurray, freesound.org/people/jackthemurray/sounds/433584/ . Alterado: cortado em laços por rotação, tom e equilíbrio de frequências ajustados, misturado com o motor gerado onde a gravação não chega. A gravação original não está incluída | CC0 1.0 |
+| Motor: Honda Civic Canidio | "Honda engine start and rev" de thepodcastdoctor, freesound.org/people/thepodcastdoctor/sounds/487553/ . Alterado: cortado em laços por rotação, tom e equilíbrio de frequências ajustados, misturado com o motor gerado onde a gravação não chega. A gravação original não está incluída | CC0 1.0 |
+| Motor: Honda S2000 | "Honda Civic Engine Sounds (SE542)" de MPooman, freesound.org/people/MPooman/sounds/692112/ . Alterado: cortado em laços por rotação, tom e equilíbrio de frequências ajustados, misturado com o motor gerado onde a gravação não chega. A gravação original não está incluída | CC0 1.0 |
+| Motor: Mercedes A45 AMG | "Audi A4 allroad 2.0 TFSI engine rpm ramp fast mono" de Soundholder, freesound.org/people/Soundholder/sounds/425384/ . Alterado: cortado em laços por rotação, tom e equilíbrio de frequências ajustados, misturado com o motor gerado onde a gravação não chega. A gravação original não está incluída | CC BY 3.0 (crédito obrigatório) |
+| Motor: BMW M2 | "BMWM3_02.wav" de ikbenraar, freesound.org/people/ikbenraar/sounds/415275/ . Alterado: cortado em laços por rotação, tom e equilíbrio de frequências ajustados, misturado com o motor gerado onde a gravação não chega. A gravação original não está incluída | CC BY 4.0 (crédito obrigatório) |
+| Motor: Lancia Delta Rali | "WRX - Exhaust sounds" de ulose2piranha, freesound.org/people/ulose2piranha/sounds/273334/ . Alterado: cortado em laços por rotação, tom e equilíbrio de frequências ajustados, misturado com o motor gerado onde a gravação não chega. A gravação original não está incluída | CC0 1.0 |
+| Motor: Famel XF-17 Super | "Moped Motor.wav" de JustinBW, freesound.org/people/JustinBW/sounds/78651/ . Alterado: cortado em laços por rotação, tom e equilíbrio de frequências ajustados, misturado com o motor gerado onde a gravação não chega. A gravação original não está incluída | CC BY 4.0 (crédito obrigatório) |
 | Motor do Golf IV PD150 | Gravação do dono do projeto, que autorizou o som do motor no jogo e no repositório. Só ficou o motor, cortado em laços e ajustado a cada rotação; o resto da gravação não está incluído | Do projeto |
 | Motor de arranque | OpenGameArt, opengameart.org/content/car-engine-start-01 | CC0 1.0 |
 | Travão de mão | OpenGameArt, opengameart.org/content/car-sound-effects-pack-low-quality | CC0 1.0 |
-| Motores de 4, 5 e 6 cilindros, turbo, escape, rolamento, travões, vento do carro, sino, rumor distante | Gerados para este projeto | Do projeto |
+| Motores de 4, 5 e 6 cilindros, turbo, escape, rolamento, travões, vento do carro, sino, rumor distante | Gerados | Do projeto |
 | Pneus a chiar e a arrastar, no alcatrão e na terra | SSE Library: VEHICLES (USC / Sunset Editorial), archive.org/details/SSE_Library_VEHICLES, pasta SKID. Alterado: cortado em laços, filtrado, nivelado | CC0 1.0 |
 | Suspensão e embates | Kenney Impact Sounds; 25-CC0-bang-sfx; 75-cc0-breaking-falling-hit-sfx; 100-CC0-wood-metal-SFX, pela mesma via | CC0 1.0 |
 | Pássaros, grilos, vento | felix.blume, freesound.org/s/414098, /476672 e /711106, via github.com/funcoder/omarchy-ambient | CC0 1.0 |
-| Peças da garagem (ailerons, para-choques, saias, difusores e trama de carbono) | Desenhadas de raiz para este projeto, à medida de cada carroçaria; nomes genéricos, sem marcas | Do projeto |
-| Jantes da garagem (9 modelos) | Desenhadas de raiz para este projeto; nomes genéricos, sem marcas | Do projeto |
+| Peças da garagem (ailerons, para-choques, saias, difusores e trama de carbono) | Desenhadas de raiz, à medida de cada carroçaria; nomes genéricos, sem marcas | Do projeto |
+| Jantes da garagem (9 modelos) | Desenhadas de raiz; nomes genéricos, sem marcas | Do projeto |
 | Fotografia da placa "Mário das Casas" | Usada com autorização da pessoa fotografada, só para este jogo | Todos os direitos reservados |
 | Restantes texturas, sons, Vale 180, carros do trânsito e código | Criados para este projeto | Do projeto |
 
-O mapa do jogo é uma base de dados derivada do OpenStreetMap e está disponível sob a licença ODbL 1.0, com esta atribuição (também visível no menu). Os dados desta versão, sem restrições técnicas, estão na pasta [0.26](https://github.com/Loldarisu/Vila-Maior-CIty/tree/dados-do-mapa/0.26), no ramo `dados-do-mapa` de github.com/Loldarisu/Vila-Maior-CIty. Edições feitas: recorte, alisamento, estimativa de dados em falta. openstreetmap.org/copyright · opendatacommons.org/licenses/odbl/1-0
+O mapa do jogo é uma base de dados derivada do OpenStreetMap e está disponível sob a licença ODbL 1.0, com esta atribuição (também visível no menu). Os dados desta versão, sem restrições técnicas, estão na pasta [0.42](https://github.com/Loldarisu/Vila-Maior-CIty/tree/dados-do-mapa/0.42), no ramo `dados-do-mapa` de github.com/Loldarisu/Vila-Maior-CIty. Edições feitas: recorte, alisamento, estimativa de dados em falta. openstreetmap.org/copyright · opendatacommons.org/licenses/odbl/1-0
 
 **Enquanto incluir os Mercedes, o Supra, o Leon ou o Polo, o jogo não pode ser vendido nem usado para ganhar dinheiro.** Mercedes-Benz, AMG e os seus símbolos são marcas do respetivo dono; ficaram a estrela da mala e dos cubos das rodas do modelo original. O projeto não tem ligação à marca.
 
 Não há conteúdos de outros jogos. Os nomes comerciais do mapa são dados reais; muitos letreiros mostram só o tipo de loja e alguns mostram o nome real. O projeto não tem ligação a estes estabelecimentos.
+
+## Emissoras do rádio do carro
+O jogo não traz nenhuma emissora e não grava som. Quem joga pode juntar as suas no ficheiro `radios.txt`, no seu PC.
 
 ## Letra dos ecrãs
 - Barlow Semi Condensed (Medium, SemiBold e Bold), The Barlow Project Authors, SIL Open Font License 1.1. Origem: https://github.com/google/fonts/tree/main/ofl/barlowsemicondensed. O texto da licença está em `OFL-Barlow.txt` e pode ser distribuído com o jogo.
 
 ## Textos das licenças
 - CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+- CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
 - CC BY-NC 4.0: https://creativecommons.org/licenses/by-nc/4.0/
 - CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
 - ODbL 1.0: https://opendatacommons.org/licenses/odbl/1-0/

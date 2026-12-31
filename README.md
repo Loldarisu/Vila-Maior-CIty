@@ -22,12 +22,13 @@ Não há instalação. Para remover o jogo, apaga a pasta.
 
 ## O que há para fazer
 
-- Mapa de 7 × 7 km (Vila Maior, Sandim, Gião e Inha) com ruas, casas e relevo feitos a partir de dados reais
+- Mapa de 7 × 7 km (Vila Maior, Sandim, Gião, Lobão, Canedo e Guisande), com faixas até Gaêta e Porto Carvoeiro, com ruas, casas e relevo feitos a partir de dados reais
 - Semáforos, rotundas, radares e multas (as multas podem desligar-se)
-- Dezassete carros e uma moto, cada um com o seu som, para comprar nos stands
+- Dezoito carros, cada um com o seu som, uma moto de enduro e uma Famel para encontrares no mapa
 - Oficinas com pinturas, peças, jantes, melhorias e nitro
-- Sete missões, incluindo uma fuga à GNR
-- Trabalhos das 07:00 às 20:00 e corridas noturnas das 21:00 às 05:00
+- Missões, incluindo uma fuga à GNR e 21 encomendas que abrem as funções das oficinas
+- Quatro trabalhos, de dia e à noite: táxi, refeições, encomendas e cartas
+- Corridas noturnas das 21:00 às 05:00
 - Corridas, circuitos, ralis, eliminações, arranques, taças, contrarrelógios, drift e estacionamento, com medalhas
 - Quatro espaços para gravar o jogo
 
@@ -100,5 +101,14 @@ O código está à vista para quem ajuda no projeto, mas ainda não tem uma lice
 | [Mini Cooper S](https://sketchfab.com/3d-models/mini-cooper-s-b262744901a04cda823f17289d1a4847) | cenobyte | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [VW Polo 9N3 Facelift](https://sketchfab.com/3d-models/vw-polo-9n3-facelift-ec5c198cb59445329783559d8bdb3ba1) | Starchy | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) |
 | [Toyota Supra (A80) 1993](https://sketchfab.com/3d-models/toyota-supra-a80-1993-dd897d7823784bc5893c183c1328e8cb) | Lexyc16 | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) |
+| [KTM 450 EXC](https://sketchfab.com/3d-models/ktm-450-exc-d4a99a39c0ff48378ba47af8f8b74dea) | Motocross 3D | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Som do A180](https://freesound.org/people/Soundholder/sounds/425845/) | Soundholder | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [Som do BMW 118d E87](https://freesound.org/people/Soundholder/sounds/425394/) | Soundholder | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [Som do Golf 3](https://freesound.org/people/Soundholder/sounds/425862/) | Soundholder | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [Som do Leon](https://freesound.org/people/Soundholder/sounds/425397/) | Soundholder | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [Som do A45 AMG](https://freesound.org/people/Soundholder/sounds/425384/) | Soundholder | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [Som do Grande Punto](https://freesound.org/people/dobroide/sounds/17592/) | dobroide | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Som do M2](https://freesound.org/people/ikbenraar/sounds/415275/) | ikbenraar | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Som da Famel](https://freesound.org/people/JustinBW/sounds/78651/) | JustinBW | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 Letra dos ecrãs: Barlow, The Barlow Project Authors ([SIL OFL 1.1](https://openfontlicense.org/)). Feito com o motor [Godot](https://godotengine.org) (MIT). O inventário completo está em [licencas/LICENCAS.md](licencas/LICENCAS.md).
