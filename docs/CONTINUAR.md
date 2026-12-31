@@ -41,11 +41,11 @@ Não são precisos conectores, chaves nem contas pagas.
 2. **Sacar o mapa.** São mais de 300 MB que mudam inteiros em cada versão, por isso estão noutro ramo:
 
        git clone --depth 1 --filter=blob:none --sparse -b dados-do-mapa https://github.com/Loldarisu/Vila-Maior-CIty.git dados-do-mapa
-       git -C dados-do-mapa sparse-checkout set 0.41
+       git -C dados-do-mapa sparse-checkout set 0.42
 
    Corre-os fora da pasta do projeto, para o mapa não ir parar a um commit. Assim só saca a versão precisa (cerca de 700 MB em disco, em vez de 2 GB com todas). Também podes sacar os quatro ZIP à mão, na página do ramo no GitHub.
 
-   Extrai todos os ZIP da pasta `0.41` para `jogo/mapas/`. Tem de ficar `jogo/mapas/vila_maior/mapa.json`. Os `.png.import` que já lá estão ficam como estão. O mapa tem de ser o da mesma versão do código. Em vez de o sacar podes gerá-lo (ponto 6).
+   Extrai todos os ZIP da pasta `0.42` para `jogo/mapas/`. Tem de ficar `jogo/mapas/vila_maior/mapa.json`. Os `.png.import` que já lá estão ficam como estão. O mapa tem de ser o da mesma versão do código. Em vez de o sacar podes gerá-lo (ponto 6).
 3. `godot --headless --path jogo --import`. A primeira vez demora até alguns minutos.
 4. `python tools/testar.py`. Têm de passar todos.
 5. Para jogar: abre `jogo/project.godot` no Godot e carrega em F5, ou `godot --path jogo`.
@@ -62,7 +62,7 @@ Não são precisos conectores, chaves nem contas pagas.
 O código tem linhas compridas e poucos comentários, em português. Segue o estilo do ficheiro.
 
 ## 4. Ponto de situação
-**Alterações para a 0.42 (31/12/2026):** missões das oficinas, quatro trabalhos novos, nomes das bombas, stands e oficinas, dois radares noutro sítio, o Civic com pintura à escolha e muitos sítios refeitos. **O mapa muda**: tem de ser gerado de novo. Pormenores no topo de `docs/TESTES_E_LIMITACOES.md`.
+**A 0.42 (31/12/2026)** traz as missões das oficinas, quatro trabalhos novos, nomes das bombas, stands e oficinas, dois radares noutro sítio, o Civic com pintura à escolha, o BMW 118d F20, muitos sítios refeitos, o Jardim Bar com finos e operação stop, e passeios e entradas ligados à rua (`tools/assenta.py`). **O mapa é novo** e está na pasta `0.42` do ramo `dados-do-mapa`; o da `0.41` não serve. Pormenores no topo de `docs/TESTES_E_LIMITACOES.md`.
 A 0.41 traz o Canidio como Honda Civic EG6, gravações reais no motor de doze veículos, o travão de estacionamento, o fumo dos Golf, o café no Ritual e no Docinho, as bombas da Avenida do Eleito Local, as autoestradas com as faixas certas e divisória de betão, as grades azuis nas pontes, a zona da rotunda do barco com a Doce Alvorada, a ligação entre estrada, passeio e entradas, e a terra fora das pontes. O mapa é novo e está na pasta `0.41` do ramo `dados-do-mapa`; o da `0.40` não serve.
 A 0.40.1 junta à 0.40 a pausa no Jardim Bar (pedido 7) e arruma as teclas; o mapa é o da 0.40.
 A 0.40 traz o condutor refeito, o volante do S2000 direito e a correção das paragens na primeira abertura. O mapa é o mesmo desde a 0.38 e está na pasta `0.40` do ramo `dados-do-mapa`. As versões 0.35 a 0.39 foram só de ensaio e não têm pasta.
