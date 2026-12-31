@@ -1,0 +1,34 @@
+DADOS DO MAPA - REAL WORLD DRIVE: VILA MAIOR 0.41
+
+Base de dados derivada do OpenStreetMap, disponível sob a Open Database License (ODbL) 1.0:
+https://opendatacommons.org/licenses/odbl/1-0/
+Podes usar, alterar e partilhar, desde que mantenhas a atribuição e a mesma licença.
+
+ATRIBUIÇÃO
+(c) colaboradores do OpenStreetMap (ODbL), openstreetmap.org/copyright, via Overture Maps Foundation.
+Edifícios: OpenStreetMap e Microsoft ML Buildings (ODbL). 102 registos de estradas da TomTom (ODbL).
+Moradas: INE, via OpenAddresses e Overture (CC BY 4.0). Coberto do solo: ESA WorldCover (CC BY 4.0).
+Larguras, telhados e cores: medidos nas Ortofotos 2021 da Direção-Geral do Território.
+Relevo: Copernicus DEM GLO-30 (c) DLR e.V. 2010-2014 e (c) Airbus Defence and Space GmbH 2014-2018,
+fornecido ao abrigo do programa COPERNICUS pela União Europeia e ESA; todos os direitos reservados.
+Alterações: recorte, alisamento, medição de larguras, casas e muros refeitos à mão e estimativa dos
+dados em falta.
+
+PARTES
+Os dados estão divididos em quatro ZIP, por causa do limite de tamanho do GitHub. Extrai os
+quatro para a mesma pasta.
+
+FICHEIROS (coordenadas em metros a partir da origem indicada em mapa.json, EPSG:3763)
+mapa.json          origem, localidades, pontos, moradas e mobiliário urbano
+estradas.json      ruas: classe, nome, largura, velocidade e linha central
+estatisticas.json  totais do mapa
+alturas.f32        relevo, 3841 x 4353, float32 little-endian, passo de 2 m
+superficie.u8      tipo de solo, 7680 x 8704, 1 byte, passo de 1 m
+rebaixo.u8         proximidade de estradas, 3841 x 4353, 2 bytes
+horizonte.f32      relevo distante, 193 x 193, float32
+quintais.u8, quintais_indice.u8, quintais.json  jardins e pátios de Vila Maior
+sitios.json        lista de sítios para visitar
+blocos/X_Z.bin     geometria de cada quadrado de 256 m: int32 com o tamanho original, seguido de
+                   gzip; dentro, int32 com o tamanho do cabeçalho JSON, cabeçalho e vetores
+volta.json         medidas do desenho do relevo à volta do mapa (mapa_volta.png)
+*.png              mapas desenhados, placas e coberto do solo
