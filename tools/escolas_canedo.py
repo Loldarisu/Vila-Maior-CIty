@@ -114,9 +114,14 @@ def _gradil(m, pts, base, alto, cor, corm, ondas=False):
                 else: caixa(D, r, u - .018, u + .018, Yy(u), Yy(u) + alto, -.018, .018, cor, .4, 'fed')
             for v in (.18, alto - .22):
                 for s in (1, -1): face(D, [r.p(0, ya + v, s * .03), r.p(r.L, yb + v, s * .03), r.p(r.L, yb + v + .05, s * .03), r.p(0, ya + v + .05, s * .03)], r.d3(0, 0, s), (*cor, .2))
+def encostas(m): return [REC1.buffer(13), REC2.buffer(13), REC3.buffer(13)] if feito(m) else []       # terra a volta dos patios: encosta corrida, sem bicos (assenta.py)
+def _encosta(m):
+    """Dentro dos recintos, onde o patio cai para a rua e um talude: fica com erva e nao com cimento."""
+    R = shapely.union_all([REC1, REC2, REC3]); x0, z0, x1, z1 = R.bounds; s = np.s_[int((z0 - m.Z0) // m.G):int((z1 - m.Z0) // m.G) + 2, int((x0 - m.X0) // m.G):int((x1 - m.X0) // m.G) + 2]; g = np.gradient(m.H[s], m.G); k = np.hypot(*g) > .3
+    g = shapely.union_all(shapely.box(m.X[s][k] - 1.1, m.Z[s][k] - 1.1, m.X[s][k] + 1.1, m.Z[s][k] + 1.1)).buffer(1.5).buffer(-1.5).intersection(R).difference(shapely.union_all([CAMPO, *[LineString(q).buffer(4) for q in PORTOES], m.RALL.intersection(R.buffer(30)), m.SW.intersection(R.buffer(30))])); return shapely.union_all([q for q in m.polys(g) if q.area > 15])
 def exteriores(m, CHAO):
     if not feito(m): return
-    m.OCUPADO += [REC1, REC2, REC3, PISC, PIS_P, ADRO_E]; tira = shapely.union_all([m.RALL.intersection(REC1.buffer(180)).buffer(.1), m.BU.intersection(REC1.buffer(180)), m.SW.intersection(REC1.buffer(180))]); hortas = shapely.union_all([Polygon(O(*q)) for q in (((820, 435), (895, 460), (790, 600), (752, 608)), ((1370, 790), (1400, 760), (1380, 740)))])
+    m.OCUPADO += [REC1, REC2, REC3, PISC, PIS_P, ADRO_E]; tira = shapely.union_all([_encosta(m), m.RALL.intersection(REC1.buffer(180)).buffer(.1), m.BU.intersection(REC1.buffer(180)), m.SW.intersection(REC1.buffer(180))]); hortas = shapely.union_all([Polygon(O(*q)) for q in (((820, 435), (895, 460), (790, 600), (752, 608)), ((1370, 790), (1400, 760), (1380, 740)))])
     CHAO += [(q, k, c) for g, k, c in ((REC1.difference(CAMPO).difference(AREIA), 0, 75), (CAMPO, 0, 100), (AREIA, 0, 205), (REC2, 0, 85), (REC3, 0, 80), (ADRO_E, 85, 170), (PIS_P, 255, 190)) for q in m.polys(g.difference(tira)) if q.area > .8]
     VD, BGE, RSA = (.02, .11, .06), (.68, .65, .56), (.60, .46, .40); [_gradil(m, v, .7, 1.55, VD, (.50, .48, .44)) for v in VED_V]; [_gradil(m, v, 1.0, 1.5, BGE, RSA, True) for v in VED_B]
     _frente_rua(m, CHAO); _recreio(m)
@@ -201,7 +206,7 @@ def _recreio(m):
     rng = np.random.default_rng(8); K = ((.60, .12, .08), (.78, .52, .08), (.12, .36, .16), (.10, .26, .50), (.80, .78, .70), (.52, .26, .44))
     for l in m.lines(LineString(VED_B[2]).difference(ruas.alarga(m, .3))):
         for p, q in zip(*(lambda c: (c[:-1], c[1:]))(np.array(l.segmentize(.55).coords))): r = lado(p, q, _y(m, (p + q) / 2), np.array([1., .1])); D = m.chunks[m.cid(*p)]['detalhe']; [caixa(D, r, 0, r.L, v, v + .27, .14, .155, K[int(rng.integers(6))], .3, 'f') for v in (.15, .43, .71)]
-def relvados(m): return [Polygon(O((1398, 780), (1450, 800), (1490, 900), (1375, 890), (1335, 900)))] if feito(m) else []
+def relvados(m): return [Polygon(O((1398, 780), (1450, 800), (1490, 900), (1375, 890), (1335, 900))), *m.polys(_encosta(m))] if feito(m) else []
 def arvores(m):
     if not feito(m): return []
     v = [(*p, 2, s) for p, s in zip(O((1090, 590), (1062, 578), (1130, 612), (1160, 628), (1420, 830), (1450, 860), (1410, 870), (905, 520), (930, 620), (890, 690), (1150, 1130), (1190, 1210), (1270, 1290)), (.5, .5, .55, .5, .6, .6, .6, .5, .5, .5, .5, .45, .45))] + [(*p, 4, .85) for p in O((905, 474), (925, 484), (945, 495), (1040, 545), (1058, 553), (1076, 563), (1108, 581), (1124, 590), (1185, 624), (1204, 634), (1224, 645), (1246, 657))] + [(*p, 2, .4) for p in X((-74, -353), (-80, -357), (-104, -375))]; 
