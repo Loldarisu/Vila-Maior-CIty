@@ -1,4 +1,4 @@
-# Alterações para a 0.42 (31/12/2026): missões das oficinas, quatro trabalhos, sítios reais e BMW F20
+# Versão 0.42 (31/12/2026): missões das oficinas, quatro trabalhos, sítios reais, BMW F20 e Jardim Bar
 **O mapa muda**: o da 0.41 não serve. Falta fazer a versão e publicar o mapa.
 
 **Mudou**
@@ -7,9 +7,12 @@
 - Nomes de bombas, stands e oficinas; Simão com as funções do Socipais; o Zé sem peças exteriores; Cardoso atrás da Helar; Jaimito novo; oficina da Zona Industrial noutro pavilhão.
 - Radares: Rua do Padrão, em frente à escola, e N222 logo a seguir a Sousanil. A placa de aviso segue agora a rua pelos troços seguintes.
 - O Civic muda de cor e volta à pintura de origem de graça. BMW 118d F20 novo (ver em baixo).
+- Jardim Bar (pedido 20): senhora do café, finos e operação stop. O fino pede-se também no Ritual e no Docinho, onde aparece logo na mesa.
 - Mapa: `tools/negocios.py` (lojas de peças, restaurantes, churrasqueiras, Cepsa, BP de Guisande, casa do Jorge, CTT, campo do Vale), O Quim da Rampinha refeito, casas e muros das ruas de Gião e de Lobão à volta das escolas.
 
-**Testado em Windows, RTX 3060 Ti, com o mapa da 0.41:** `turnos` (todas as partes), `jogo fluxo garagem ficha ecras guia volta teclas canidio saltar eventos esplanada parque gravacao_antiga gravacao_036`, `rota 60 1`, `policia lista`, `locais bombas pinturas`, e a condução e peças do A 180. Resultado do mapa novo: ver a secção seguinte.
+**Testado em Windows, RTX 3060 Ti, com o mapa da 0.41:** `turnos` (todas as partes), `jogo fluxo garagem ficha ecras guia volta teclas canidio saltar eventos esplanada parque gravacao_antiga gravacao_036`, `rota 60 1`, `policia lista`, `locais bombas pinturas`, e a condução e peças do A 180. No Jardim Bar: `esplanada operacao teclas fluxo`. No BMW F20: `fisica visual arranque montagem`.
+
+**Mapa completo novo, aberto no jogo a 31/12/2026:** vistos com imagem o Cardoso, a BP de Guisande, a Cepsa, a Rampinha, a Centrauto, o Jaimito, a oficina da Zona Industrial, a casa do Jorge, a Ásia Shopping, o campo do Vale e ruas de Gião e de Lobão. Passam `policia lista`, `turnos trabalhos telemovel oficinas`, `obstaculos`, `faixas 0 4`, `sitios 0` e `semaforos`. Em `locais lista` corrigiram-se quatro lugares e, no gerador, os muros sorteados que tapavam três oficinas antigas (Larvão, `rep_tiago` e `rep_fontanheira`): esta última correção só foi vista em mapas pequenos, e só nas duas primeiras. **Por testar:** gerar o mapa com ela e repetir `locais lista`; o resto da bateria completa; os FPS.
 
 **Limitações**
 - As 11 imagens de referência não chegaram a quem fez isto. Os sítios foram vistos no Google Maps e no Street View. Por confirmar com o dono do projeto: o sítio do radar de Sousanil, o pavilhão da oficina da Zona Industrial, o do Jaimito e a casa da Rua do Marco 324, feita pela descrição escrita (o Street View só tem uma vista de 2009).
@@ -203,6 +206,21 @@ Por ver: Windows, FPS numa placa gráfica, comando verdadeiro, os sons ao ouvido
 - Carregamento, menu inicial, pausa, definições, garagem e lojas com cores novas. A pausa mostra hora, rua, dinheiro, nível e estado do carro. O mostrador, o telemóvel e o mapa só mudam da cor laranja para o cor-de-rosa.
 - Testado em Linux, sem placa gráfica, com o mapa da 0.34: `ecras fluxo garagem ficha gravacao_antiga jogo guia pausa radio`, `mota modelo jogo`, `missoes telemovel` e `missoes telemovel_peso`. Passaram.
 - Peso, medido nos menus sem o mundo 3D, antes e depois: +1 a 2 MB de memória da placa e, na pausa, 171 chamadas de desenho em vez de 90. A conduzir os menus estão escondidos. FPS no PC dele por medir.
+
+## Depois da 0.26: operação stop
+- Teste `operacao`: a abordagem do princípio ao fim e a fuga. Vista com imagem em Windows, numa RTX 3060 Ti. Falta experimentá-la a jogar, de mota e com o comando.
+
+## Depois da 0.26: finos no Jardim Bar
+- Além do expresso, pede-se um fino (2 €, oito goles) com E. O copo volta à mesa depois de cada gole. Podem estar os dois na mesa, e a senhora recolhe os vazios quando se pede outro.
+- Mudou uma tecla: sentado, F só pede café; levantar é com R.
+- Visto com imagem em Windows, numa RTX 3060 Ti, de dia e de noite. Teste `esplanada`.
+- Beber não muda a condução.
+
+## Depois da 0.26: a senhora do café
+- No Jardim Bar, o expresso é trazido por uma senhora que sai do bar com a bandeja, o pousa na mesa e volta para dentro. O bar passa a ter porta, com cortina de fitas. Não precisa de gerar o mapa.
+- O café demora de 5 a 15 segundos, conforme a mesa. Levantar antes anula o pedido e devolve o dinheiro.
+- Visto com imagem em Windows, numa RTX 3060 Ti. O teste `esplanada` confirma que o caminho dela não toca em mesas nem cadeiras, nas seis mesas.
+- Limitação: não tem voz, só a frase escrita.
 
 ## Depois da 0.26: pausa no Jardim Bar
 - Sair do carro, andar a pé até à esplanada, sentar em qualquer das 12 cadeiras, pedir um expresso e fumar um cigarro. Não precisa de gerar o mapa.

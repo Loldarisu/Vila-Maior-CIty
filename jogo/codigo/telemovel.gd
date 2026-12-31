@@ -69,6 +69,7 @@ func ler(j: Dictionary) -> void:
 ## a pe (pausa no Jardim Bar), nos saltos de sitio e nos menus nao ha telemovel
 func pode_abrir() -> bool:
 	if p == null or not p.jogando or p.carrega.visible or p.a_saltar or p.no_inicio or _foto or tr.resultado.size(): return false
+	if p.operacao and p.operacao.filma(): return false
 	var a_pe = p.get("esplanada"); return not (a_pe and a_pe.ativa())
 func abrir(v: bool) -> void:
 	if aberto == v or v and not pode_abrir(): return

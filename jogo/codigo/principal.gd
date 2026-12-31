@@ -7,7 +7,7 @@ const DEF := "user://definicoes.cfg"
 const JOGO := "user://jogo_%d.json"; const JOGO_ANTIGO := "user://jogo.json"
 var mundo: Mundo; var carro: Carro; var som: Som; var cam: Camara; var amb: WorldEnvironment; var sol: DirectionalLight3D; var ceu_mat: ShaderMaterial; var espelho: SubViewport; var vidro_esp: MeshInstance3D; var cam_esp: Camera3D
 var gar := Garagem.new(); var transito := Transito.new(); var locais := Locais.new(); var achados := Achados.new(); var semaforos := Semaforos.new(); var policia := Policia.new(); var portagens := Portagens.new(); var efeitos := Efeitos.new(); var virado := 0.0; var hora := 16.4; var ritmo := 30.0; var jogando := false; var t_grava := 0.0; var fps_v := false
-var ui: CanvasLayer; var hud: Control; var carrega: Control; var barra: ProgressBar; var rua: Label; var aviso: Label; var fps_l: Label; var teste: Node; var trab: Trabalhos; var menus: Menus; var mapa: MapaGrande; var painel: Painel; var esplanada: Esplanada; var espaco := 1; var no_inicio := true; var cabine: Array[Node] = []; var carro_atual := ""; var cortina: ColorRect; var corta_t := 0.0
+var ui: CanvasLayer; var hud: Control; var carrega: Control; var barra: ProgressBar; var rua: Label; var aviso: Label; var fps_l: Label; var teste: Node; var trab: Trabalhos; var menus: Menus; var mapa: MapaGrande; var painel: Painel; var esplanada: Esplanada; var operacao: Operacao; var espaco := 1; var no_inicio := true; var cabine: Array[Node] = []; var carro_atual := ""; var cortina: ColorRect; var corta_t := 0.0
 var d := {qualidade = 2, abs = true, tc = true, ajuda = 1, transito = 2, abano = 1.0, rato = 1.0, auto = true, fov = 62.0, vol = .8, vol_carro = 1.0, vol_rua = 1.0, vsync = true, ritmo = true, escala = 0, ajuste = true, multas = true, saltar = true, fantasma = true}; var t_med := 0.0; var n_med := 0; var alivio := 0; var pendente := false; var q_ativa := 2; var esc_ativa := 0
 
 func _ready() -> void:
@@ -19,7 +19,7 @@ func _ready() -> void:
 	mundo = Mundo.new(); add_child(mundo); await get_tree().process_frame; await get_tree().process_frame
 	mundo.abrir(MAPA); add_child(efeitos); efeitos.preparar(self); _trocar_carro(); aplicar()
 	var p: Array = mundo.info.partida; carro.repor(Vector3(p[0], p[1], p[2]), p[3])
-	trab = Trabalhos.new(); add_child(trab); add_child(semaforos); semaforos.preparar(mundo); add_child(transito); portagens.medir(self); trab.preparar(self); add_child(locais); locais.preparar(self); add_child(achados); achados.preparar(self); add_child(policia); policia.preparar(self); add_child(portagens); portagens.preparar(); transito.preparar(self); trab.turnos.vestir_taxi(); aplicar(); trab.aviso.connect(dizer); esplanada = Esplanada.new(); add_child(esplanada); esplanada.preparar(self)
+	trab = Trabalhos.new(); add_child(trab); add_child(semaforos); semaforos.preparar(mundo); add_child(transito); portagens.medir(self); trab.preparar(self); add_child(locais); locais.preparar(self); add_child(achados); achados.preparar(self); add_child(policia); policia.preparar(self); add_child(portagens); portagens.preparar(); transito.preparar(self); trab.turnos.vestir_taxi(); aplicar(); trab.aviso.connect(dizer); esplanada = Esplanada.new(); add_child(esplanada); esplanada.preparar(self); operacao = Operacao.new(); add_child(operacao); operacao.preparar(self)
 	var mini: Minimapa = hud.get_node("mini"); mini.tex = load(MAPA + "/mapa_grande.png"); mini.volta = Volta.ler(MAPA); mini.guia.preparar(trab.rede, mundo.info.ilhas); mini.tam = float(mundo.tam); mini.trab = trab
 	painel = Painel.new(); hud.add_child(painel); painel.preparar(self); mapa = MapaGrande.new(); mapa.visible = false; mapa.theme = Tema.criar(); ui.add_child(mapa); mapa.preparar(self); menus = Menus.new(); menus.visible = false; ui.add_child(menus); menus.preparar(self); ui.move_child(carrega, -1)
 	mini.org = mundo.org; mini.med = mundo.med
@@ -66,7 +66,7 @@ func _carregar_zona() -> void:
 
 func _estado(joga: bool) -> void:
 	_acordar()
-	if not joga and esplanada: esplanada.voltar()
+	if not joga and esplanada: esplanada.voltar(); if operacao: operacao.acabar()
 	if not joga and pendente: aplicar()
 	tr_v = 0.0 if joga else 1.0; jogando = joga; _efeito_pausa(); carro.freeze = not joga or trab.fase == "contagem"; hud.visible = joga; Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if joga else Input.MOUSE_MODE_VISIBLE
 func jogar() -> void:
@@ -181,7 +181,8 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("fps"): fps_v = not fps_v; fps_l.visible = fps_v
 	if e.is_action_pressed("gravar"): gravar(); dizer("Progresso gravado")
 	if e.is_action_pressed("aceitar"):      # F: ao pe do Jardim Bar sai do carro; depois o que houver para aceitar; sem nada, faz fumo nos carros com fumo_preto enquanto estiver carregada
-		if esplanada.pode_sair(): esplanada.sai()
+		if operacao.tecla_f(): pass
+		elif esplanada.pode_sair(): esplanada.sai()
 		elif trab.ha_que_aceitar() or carro.d.get("fumo_preto", 0.0) <= 0: trab.aceitar()
 		elif d.qualidade == 0: dizer("Na qualidade Baixa não há fumo")
 		else: carro.pede_fumo = true
@@ -192,7 +193,7 @@ func _unhandled_input(e: InputEvent) -> void:
 
 ## leva o carro para a estrada mais proxima de um ponto do mapa, parado e virado para o sentido da rua. E uma ajuda para experimentar o jogo; desliga-se em Definicoes
 var a_saltar := false
-func pode_saltar() -> bool: return d.saltar and not a_saltar and not no_inicio and trab.ativo.is_empty() and trab.fase == "" and not trab.missoes.perseguicao.ativa()
+func pode_saltar() -> bool: return d.saltar and not operacao.ativa() and not a_saltar and not no_inicio and trab.ativo.is_empty() and trab.fase == "" and not trab.missoes.perseguicao.ativa()
 func saltar(q: Vector2) -> bool:
 	if not pode_saltar(): return false
 	var e: Dictionary = mundo.estrada_para(q)
@@ -402,6 +403,7 @@ func _process(dt: float) -> void:
 		if cam.tapada(vis): vis[0] = -vis[0]; cam.h_offset = 0
 	if no_inicio or menus.montra(): cam.orb = Vector2(vis[0] + sin(Time.get_ticks_msec() / 9000.0) * vis[1], vis[2]); cam.orb_t = 1
 	if esplanada.ativa(): esplanada.passo(dt)
+	elif operacao.filma(): operacao.camara(dt)
 	else: cam.passo(dt)
 	if cam.modo == 2: cam_esp.global_transform = carro.get_global_transform_interpolated() * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 1.22, 1.2))
 	corta_t = maxf(0, corta_t - dt * 2.2); cortina.color.a = minf(corta_t, 1); _ceu_se_mudou(); mundo.relogio += dt_real
@@ -416,7 +418,7 @@ func _process(dt: float) -> void:
 func _physics_process(dt: float) -> void:
 	if dt > 0 and (jogando or suspenso) and carro:      # ao abrandar para a pausa o mundo ainda anda, mas os pedais ficam como estavam
 		CaixaNegra.fase = "conducao"; if jogando: _conduzir(dt)
-		CaixaNegra.fase = "trabalhos e provas"; trab.passo(dt); CaixaNegra.fase = "transito"; semaforos.passo(dt); policia.passo(dt); portagens.passo(dt); transito.passo(dt); CaixaNegra.fase = "marcas e amolgadelas"; efeitos.passo(dt); CaixaNegra.fase = "fisica (motor)"
+		CaixaNegra.fase = "trabalhos e provas"; trab.passo(dt); operacao.passo(dt); CaixaNegra.fase = "transito"; semaforos.passo(dt); policia.passo(dt); portagens.passo(dt); transito.passo(dt); CaixaNegra.fase = "marcas e amolgadelas"; efeitos.passo(dt); CaixaNegra.fase = "fisica (motor)"
 		virado = virado + dt if carro.global_transform.basis.y.y < .45 and carro.linear_velocity.length() < 2 else 0.0
 		if virado > 2.5 and not trab.fase in ["contagem", "luzes"]: virado = 0; corte(); _repor_estrada()
 		if mundo.no_rio(carro.global_position):

@@ -1,4 +1,4 @@
-REAL WORLD DRIVE - VILA MAIOR (protótipo 0.41)
+REAL WORLD DRIVE - VILA MAIOR (protótipo 0.42)
 =============================================
 
 COMO JOGAR
@@ -102,10 +102,16 @@ comando). A garrafa enche-se sozinha.
 
 PAUSA NO JARDIM BAR (Canedo)
 Para o carro ao pé da esplanada e carrega em F para sair. Andas com W A S D (Shift anda mais
-depressa) e olhas com o rato. Junto a uma cadeira, F senta-te; F outra vez pede um expresso (1 €).
-Botão esquerdo ou Espaço: beber. Botão direito ou C: fumar. F ou R: levantar.
-No comando: X faz de F, A bebe, Y fuma, Back levanta e volta ao carro, RB anda mais depressa.
+depressa) e olhas com o rato. Junto a uma cadeira, F senta-te; F pede um expresso (1 €) e E pede um
+fino (2 €), que a senhora do bar te traz à mesa. Podes pedir os dois, e outro quando acabares.
+Se te levantares antes de ela chegar, o dinheiro volta.
+Botão esquerdo ou Espaço: beber. Botão direito ou C: fumar. R: levantar.
+Com café e fino na mesa, bebes aquele para onde olhas.
+No comando: X pede café, RB pede fino, A bebe, Y fuma, Back levanta e volta ao carro. A pé, RB anda mais depressa.
 Junto ao carro, F entra. R leva-te logo de volta ao carro. No mapa: "Sítios para visitar".
+
+Se beberes finos e pegares no carro, a GNR pode mandar-te parar pelo caminho. Encosta, espera pelo
+agente e entrega os documentos com F. Não há multa.
 
 MULTAS E RADARES
 Há cinco radares fixos, com placa antes e marcados no mapa. Acima de 55 km/h pagas de 30 a 200 €.
