@@ -1,3 +1,16 @@
+# Depois da 0.42 (01/01/2027): casa do taxista, táxi a qualquer hora, Graça e Fernando
+**O mapa muda**: a casa do taxista mudou de sítio.
+
+**Mudou**
+- Casa do taxista na esquina da Rua do Marco com a Rua do Lobel, no sítio que o dono do projeto confirmou: dois pisos, varanda e escada por fora, muro em curva com grade e portão. O sítio antigo volta a ter a casa da fonte.
+- Táxi preto de tejadilho verde estacionado no pátio, dentro do portão, com a lanterna acesa à noite. Não se conduz.
+- O trabalho de taxista faz-se a qualquer hora, todos os dias. De noite há outros 12 clientes.
+- No Ritual serve a Graça e no Docinho o Fernando Chivinha, com porta, bandeja, falas próprias e recolha dos vazios. Antes a bebida aparecia na mesa. Preços, teclas e o Jardim Bar ficam iguais.
+
+**Testado em Linux, sem placa gráfica:** RESULTADO
+
+**Por ver no PC:** FPS junto à casa e nas duas esplanadas, e a cor da casa com a luz do jogo.
+
 # Versão 0.42 (31/12/2026): missões das oficinas, quatro trabalhos, sítios reais, BMW F20 e Jardim Bar
 **O mapa muda**: o da 0.41 não serve.
 

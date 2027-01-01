@@ -201,7 +201,7 @@ func jogo(_op) -> void:
 	for m in t.provas: cont[m.t] = cont.get(m.t, 0) + 1
 	ok("ha provas de todos os tipos", Provas.TIPOS.all(func(k): return k == "desafio" or cont.get(k, 0) >= (2 if k == "arranque" else 3)), cont); ok("ha postos e oficinas na rua", t.servicos.size() >= 5, t.servicos.size()); var maus := 0
 	for dd in range(1, 15): t.dia = dd; t.novo_dia(); maus += int(t.lista.size() != 4)
-	ok("14 dias com trabalhos", maus == 0); t.dia = 1; t.novo_dia(); p.hora = 10.0; ok("de dia nao ha corridas noturnas", t.marcas().all(func(m): return m.t != "corrida")); p.hora = 23.0; ok("de noite nao ha trabalhos nem corridas de dia", t.marcas().all(func(m): return m.t in Provas.TIPOS and m.t != "corrida_dia" or m.t in Missoes.DE_NOITE or m.t == "refeicao")); p.hora = 10.0; c.auto = true; c.alvo_acel = 0; c.alvo_trav = 1
+	ok("14 dias com trabalhos", maus == 0); t.dia = 1; t.novo_dia(); p.hora = 10.0; ok("de dia nao ha corridas noturnas", t.marcas().all(func(m): return m.t != "corrida")); p.hora = 23.0; ok("de noite nao ha trabalhos nem corridas de dia", t.marcas().all(func(m): return m.t in Provas.TIPOS and m.t != "corrida_dia" or m.t in Missoes.DE_NOITE or m.t in ["refeicao", "taxi"])); p.hora = 10.0; c.auto = true; c.alvo_acel = 0; c.alvo_trav = 1
 	for tipo in ["encomenda", "refeicao", "taxi", "ctt"]:
 		var m: Dictionary = t.lista.filter(func(x): return x.t == tipo)[0]; var d0 := t.dinheiro; var x0: int = p.gar.xp; if tipo == "refeicao": p.hora = 20.0
 		c.repor(m.paragens[0].p + Vector3(0, .3, 0), 0); await passos(60); t.aceitar(); var com := t.ativo.size() > 0; p.hora = 10.0
@@ -1147,6 +1147,7 @@ func sitios(op) -> void:
 	var L: Array = JSON.parse_string(FileAccess.get_file_as_string(pasta + "/mapa.json")).get("locais_jogo", [])
 	for i in L.size():
 		if op.size() and int(op[0]) != i + 20: continue
+		if L[i].id == "tx_carro": continue       # e onde esta o taxi estacionado
 		var l: Dictionary = L[i]; var q: Vector3 = V.call(l.x, l.z); var f := Vector3(-sin(l.r), 0, -cos(l.r)); await _carregado(q); c.repor(q + Vector3(0, .3, 0), l.r); await passos(240)
 		ok(l.id + ": lugar direito e livre", c.global_basis.y.y > .9975 and Vector2(c.global_position.x - q.x, c.global_position.z - q.z).length() < 1.2 and absf(q.y - l.y) < .15, "inclinado %.1f graus, em %s" % [rad_to_deg(acos(minf(c.global_basis.y.y, 1))), c.global_position])
 		var e: Dictionary = m.estrada_proxima(q, 60); if e.is_empty(): ok(l.id + ": rua perto", false); continue
@@ -1156,6 +1157,8 @@ func sitios(op) -> void:
 			var r: PackedVector3Array = p.trab.rede.tracar(x.p, e.p); var n := Rede.comprimento(r); var k2 := _volta(r); if r.size() > 2 and n > 80 and n < 700 and k2 < volta: volta = k2; melhor = n; longe = r       # o caminho com a curva menos apertada: o condutor de teste nao faz manobras
 		ok(l.id + ": ha rua ate la", longe.size() > 2, "%.0f m; a rua passa a %.1f m do lugar" % [melhor, e.p.distance_to(q)]); if longe.size() < 3: continue
 		var ent := longe.duplicate(); while ent.size() > 2 and ent[-1].distance_to(e.p) < (2 if l.id == "of_lobao" else 7): ent.remove_at(ent.size() - 1)
+		if l.id == "tx_jorge":       # rua estreita e portao de 4,2 m: como qualquer condutor, abre para o meio da rua, passa um pouco a frente e so entao vira
+			var fora: Vector3 = (e.p - q).normalized(); var anda: Vector3 = (e.p - ent[-1]).slide(fora).normalized(); ent.append(e.p + fora * 1.8 - anda * 3.0); ent.append(e.p + fora * 1.1 + anda * 3.5)
 		if l.id == "of_lobao": ent.append(e.p)       # portao entre dois muros: vai ate a frente dele e so depois vira, sem cortar a esquina
 		ent.append(e.p.lerp(q, .5)); ent.append(q); await _leva(l.id + ": entra", CarroIA.medir(ent, 4.0, PackedFloat32Array([6.0]), 2.0), .7, 2.5)
 		c.repor(q + Vector3(0, .3, 0), l.r); var sai := longe.duplicate(); sai.reverse(); while sai.size() > 2 and sai[0].distance_to(q) < 14: sai.remove_at(0)

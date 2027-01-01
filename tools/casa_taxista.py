@@ -1,6 +1,6 @@
 """Casa do Jorge Taxista, na esquina da Rua do Marco com a Rua do Lobel (324). Chamado por negocios.py.
 O sitio foi confirmado pelo dono do projeto a 01/01/2027 com uma imagem do Street View, que serviu so para ver: dois pisos em salmao, empena virada ao cruzamento, varanda com grade branca, escada por fora, muro baixo em curva com gradeamento, portao branco para a Rua do Marco e jardim com arbustos.
-Medido na Ortofoto 2021 da DGT: planta da casa, curva do muro e patio. A casa recuou 80 cm e o muro segue a berma da rua do jogo, que passa 3 m mais perto do que a verdadeira. Estimado: alturas e o que nao se ve da rua.
+Medido na Ortofoto 2021 da DGT: planta da casa, curva do muro e patio. A frente da casa recuou 2,2 m, para um carro caber entre o portao e a parede, e o muro segue a berma da rua do jogo, que passa 3 m mais perto do que a verdadeira. Estimado: alturas e o que nao se ve da rua.
 E1 corre ao longo da fachada, NO aponta dela para o cruzamento."""
 import math
 import numpy as np, shapely
@@ -8,8 +8,8 @@ from shapely.geometry import Polygon, LineString, Point
 from shapely.geometry.polygon import orient
 from ruas import Ref
 from referencias import X, _placa
-E1 = np.array((.66, .75)) / math.hypot(.66, .75); NO = np.array((E1[1], -E1[0])); LARG, FUNDO = 9., 14.
-C_N = X((-1823.85, -1223.6))[0]; q = lambda a, b: C_N + E1 * a + NO * b      # canto norte da casa; a ao longo da fachada, b para fora
+E1 = np.array((.66, .75)) / math.hypot(.66, .75); NO = np.array((E1[1], -E1[0])); LARG, FUNDO = 9., 12.6
+C_N = X((-1823.85, -1223.6))[0] - NO * 1.4; q = lambda a, b: C_N + E1 * a + NO * b      # canto norte da casa; a ao longo da fachada, b para fora
 CASA = Polygon([q(0, 0), q(LARG, 0), q(LARG, -FUNDO), q(0, -FUNDO)])
 # muro, do poste nascente do portao a dar a volta pela esquina e pelas traseiras ate ao poste poente
 MURO = X((-1814.9, -1222.85), (-1812.9, -1222.0), (-1811.75, -1221.2), (-1811.2, -1220.1), (-1811.35, -1219.0), (-1812.0, -1218.0), (-1816.1, -1213.0), (-1819.0, -1209.6), (-1821.9, -1206.3), (-1825.2, -1202.9), (-1829.8, -1203.4), (-1838.8, -1213.0), (-1843.4, -1224.2), (-1839.7, -1233.9), (-1829.2, -1229.2), (-1818.75, -1224.45))
@@ -17,9 +17,14 @@ LOTE = Polygon(MURO); MUDA = 9      # dai para tras o muro nao tem grade
 PATIO = Polygon([*X((-1818.75, -1224.45), (-1814.9, -1222.85), (-1814.3, -1220.7)), q(7.2, 2.2), q(LARG, 1.3), q(LARG, 0), q(0, 0), q(0, -9.2), q(-3.5, -9.2), q(-3.6, -4.)]).intersection(LOTE.buffer(-.1))
 ENTRA = Polygon(X((-1819.9, -1227.7), (-1815.9, -1226.1), (-1814.9, -1222.7), (-1818.8, -1224.3)))      # do portao a estrada
 SAL, SAL2, BR, TIJOLO = (.96, .78, .64), (.92, .81, .69), (.90, .90, .88), (.72, .47, .37); TELHA = (118, 102, 94)
-P_JOGADOR, P_TAXI = X((-1817.9, -1221.3))[0], q(-1.75, -4.6)
-LUGARES = [('tx_jorge', P_JOGADOR, (-.38, .925)), ('tx_carro', P_TAXI, tuple(NO))]
+DENTRO = np.array((-.384, .923)); P_JOGADOR, P_TAXI = (MURO[-1] + MURO[0]) / 2 + DENTRO * 2.85, q(-1.75, -3.2)      # o carro do jogador para logo a seguir ao portao
+LUGARES = [('tx_jorge', P_JOGADOR, tuple(DENTRO)), ('tx_carro', P_TAXI, tuple(NO))]
 
+def relevo(m):
+    """O patio fica direito, a altura da rua em frente ao portao; a grelha do terreno e de 2 m, por isso so a berma faz a passagem."""
+    from negocios import _y
+    f = (MURO[-1] + MURO[0]) / 2; y = _y(m, f - DENTRO * 2.) + .04; vias = shapely.union_all([r.g.buffer(r.w / 2) for r in m.roads if r.g.distance(LOTE) < 25]); x0, z0, x1, z1 = PATIO.buffer(7).bounds
+    s = np.s_[int((z0 - m.Z0) // m.G):int((z1 - m.Z0) // m.G) + 2, int((x0 - m.X0) // m.G):int((x1 - m.X0) // m.G) + 2]; h = m.H[s]; p = shapely.points(m.X[s], m.Z[s]); w = np.clip(1 - (shapely.distance(PATIO, p) - 1.5) / 4, 0, 1) * np.clip(shapely.distance(vias, p) / .9, 0, 1); w = w * w * (3 - 2 * w); h += (y - h) * w
 def casa(m, B, g):
     from negocios import caixa, face, tubo, _jan, _y, _anel, VIDRO
     D = B['detalhe']; y = max(_y(m, q(a, 1)) for a in (0, 4, LARG)) + .12; e = y + 5.75; c = _anel(g); m.wall_ring(B, 'muro_reboco', c, min(_y(m, p) for p in c) - 1, e, SAL, .1, y); mr = orient(CASA, -1); m.gable(B, mr, mr, e, .36, .75, np.array(TELHA) / 255, .35, SAL, y, 'muro_reboco', .1)

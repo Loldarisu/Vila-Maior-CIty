@@ -400,6 +400,7 @@ SW = (unary_union([main.intersection(urban), locais.passeios(M_), jardins.passei
 if locais.ativo(M_): SW = SW.difference(unary_union([q.sem_passeio() for q in locais.centro.bairros.OUTROS if hasattr(q, 'sem_passeio')])).union(REB.difference(unary_union([BU, DECKS])))
 SW = unary_union([q for q in polys(SW.buffer(-.35, join_style=2, mitre_limit=2).buffer(.34, join_style=2, mitre_limit=2)) if q.area > 14])       # cantos vivos: com o arredondado os passeios acabavam em pontas redondas
 passeios.nivela(M_, SW, _obra); OBRA = _obra; assenta.liga(M_, SW, roads)
+if locais.ativo(M_) and locais.centro.bairros.negocios.dentro(M_, locais.centro.bairros.negocios.taxista.LOTE): locais.centro.bairros.negocios.taxista.relevo(M_)       # o patio da casa do taxista volta a ficar direito: os passeios puxavam-no para a inclinacao da rua
 STATS['passeios_m2_reconstruidos'] = round(SW.area)
 
 # ---------------------------------------------------------------- saida por blocos
