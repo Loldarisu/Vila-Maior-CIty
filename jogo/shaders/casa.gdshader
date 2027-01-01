@@ -1,8 +1,8 @@
 shader_type spatial;
 render_mode cull_back, diffuse_burley;
+#include "res://shaders/luz_rua.gdshaderinc"
 // Paredes das casas. O plano dos vaos e calculado aqui e, com as mesmas contas, em tools/ruas.py (tipo_vao): mudar um obriga a mudar o outro.
 // COLOR em bytes: r = paleta + 16 * material, g = porta + 16 * garagem, b = inicio + 16 * numero de vaos com varanda, a = numero da casa.  UV2 = largura, altura + 100 * (lateral + 2 * montra)
-global uniform float noite;
 uniform vec3 sol = vec3(0.3, 0.8, 0.5);     // direccao do sol no mundo
 uniform sampler2D ruido : filter_linear_mipmap, repeat_enable;
 uniform sampler2D granito_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -74,8 +74,8 @@ void fragment() {
 						float fx = min(f.x, 2.0 * m.x - f.x); if (t == 0 || t == 3) fx = min(fx, abs(f.x - m.x)); if (t == 5) { float nf = max(1.0, floor(m.x / 0.7)); fx = min(fx, abs(fract(f.x / (2.0 * m.x) * nf + 0.5) - 0.5) * 2.0 * m.x / nf); } float fy = min(f.y, 2.0 * m.y - f.y); float larg = t == 5 ? 0.035 : 0.055; float ca = max(smoothstep(larg + px, larg, fx), smoothstep(larg + px, larg, fy));
 						vec2 z = g + vec2(dot(w, T), w.y) / dn * 0.10; float cort = (t == 0 || t == 3) && k3 > 0.35 ? smoothstep(0.30, 0.52, abs(sin(z.x * 26.0 + k4 * 9.0)) * 0.16 + abs(z.x) / m.x * 0.75) : 0.0;      // cortinas atras do vidro
 						col = mix(vec3(0.010, 0.013, 0.016), vec3(0.30, 0.29, 0.26), cort * 0.55); rr = 0.05; luzv = 1.0;
-						float ac = t == 5 ? 1.0 : step(sorte(s, cel, ifl, 14), 0.34); if (t == 5) { vec2 zz = g + vec2(dot(w, T), w.y) / dn * 1.2; col = mix(col, vec3(0.16, 0.14, 0.11) * (0.5 + texture(ruido, zz / 1.9 + fs).r), 0.8); }
-						e2 = ac * noite * mix(vec3(1.0, 0.62, 0.30), vec3(0.9, 0.85, 0.75), step(0.75, k2)) * (0.22 + 0.42 * cort) * (t == 5 ? 0.75 : 0.62); col = mix(col, pvc, ca); rr = mix(rr, 0.4, ca); e2 *= 1.0 - ca; luzv *= 1.0 - ca;
+						float ac = t == 5 ? step(sorte(s, 0, 0, 15), montras) : step(sorte(s, cel, ifl, 14), serao); if (t == 5) { vec2 zz = g + vec2(dot(w, T), w.y) / dn * 1.2; col = mix(col, vec3(0.16, 0.14, 0.11) * (0.5 + texture(ruido, zz / 1.9 + fs).r), 0.8); }
+						e2 = ac * noite * mix(vec3(1.0, 0.62, 0.30), vec3(0.9, 0.85, 0.75), step(0.75, k2)) * (0.22 + 0.42 * cort) * (t == 5 ? 1.5 : 1.25); col = mix(col, pvc, ca); rr = mix(rr, 0.4, ca); e2 *= 1.0 - ca; luzv *= 1.0 - ca;
 					}
 					// sombra do vao no caixilho, com o sol verdadeiro
 					float sn = dot(sol, N); float som = 0.0; if (sn > 0.02) { vec2 o = g + vec2(dot(sol, T), sol.y) / sn * fundo; som = smoothstep(-0.015, 0.015, cx(o, c, m)); }
@@ -88,6 +88,6 @@ void fragment() {
 	if (pedra) { nn = texture(granito_n, p / 2.0 + fs * 0.11).xyz * 2.0 - 1.0; nn.y = -nn.y; }
 	a = mix(a, vec3(0.085, 0.085, 0.06), clamp(suj + esc, 0.0, 0.7));
 	a *= (1.0 - beiral) * (1.0 - pe);      // luz que nao chega debaixo do beiral nem ao pe da parede
-	ALBEDO = a; ROUGHNESS = ro; METALLIC = 0.0; SPECULAR = sp; EMISSION = em;
+	ALBEDO = a; ROUGHNESS = ro; METALLIC = 0.0; SPECULAR = sp; EMISSION = em + a * luz_da_rua((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, N, p.y);
 	float kn = 0.8 * (1.0 - smoothstep(25.0, 70.0, d)); vec3 wn = normalize(N + (T * nn.x + vec3(0.0, nn.y, 0.0)) * kn); NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 }

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_back, diffuse_burley;
+#include "res://shaders/luz_rua.gdshaderinc"
 global uniform sampler2D alturas : filter_linear, repeat_disable;
 global uniform sampler2D rebaixo : filter_linear, repeat_disable;
 global uniform sampler2D coberto : filter_linear, repeat_disable;
@@ -65,7 +66,7 @@ void fragment() {
 		a = mix(a, pt * (0.80 + 0.40 * r3.g), kq);
 	}
 	float decl = smoothstep(0.80, 0.62, n.y) * (1.0 - kq); a = mix(a, texture(rocha_a, vec2(w.x + w.z, w.y * 1.3) / 5.0).rgb * vec3(0.85, 0.74, 0.60), decl * 0.85); a *= 0.78 + 0.44 * r1.r;
-	ALBEDO = a * 0.80; SPECULAR = mix(0.25, 0.04, longe);
+	ALBEDO = a * 0.80; EMISSION = ALBEDO * luz_da_rua(w, n, 0.0); SPECULAR = mix(0.25, 0.04, longe);
 	vec3 nr = mix(mix(mix(texture(relva_n, p1).xyz, texture(campo_n, p1).xyz, kc * (1.0 - cult)), texture(mata_n, p1 * 0.9).xyz, km), texture(berma_n, p1 * 0.95).xyz, max(kp, kb)); ROUGHNESS = mix(clamp(nr.b, 0.70, 1.0), 1.0, longe);
 	vec2 nt = nr.xy * 2.0 - 1.0; float k = (1.0 - smoothstep(25.0, 90.0, d)) * (1.0 - 0.8 * kq); n = normalize(n + vec3(nt.x, 0.0, -nt.y) * k); NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 }

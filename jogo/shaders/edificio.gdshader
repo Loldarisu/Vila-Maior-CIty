@@ -1,7 +1,9 @@
 shader_type spatial;
 render_mode cull_back, diffuse_burley;
 uniform int tipo = 1; // 1 anexo, 2 nave industrial, 3 igreja, 4 muro rebocado, 5 beirais
-global uniform float noite;
+#include "res://shaders/luz_rua.gdshaderinc"
+global uniform sampler2D alturas : filter_linear, repeat_disable;
+varying vec3 w; varying float acima;
 uniform sampler2D ruido : filter_linear_mipmap, repeat_enable;
 uniform sampler2D granito_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D granito_n : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -11,7 +13,7 @@ uniform sampler2D reboco2_a : source_color, filter_linear_mipmap_anisotropic, re
 varying flat vec4 cor; varying flat vec2 dim;
 float hs(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float cx(vec2 q, vec2 c, vec2 m) { vec2 g = abs(q - c) - m; return max(g.x, g.y); }
-void vertex() { cor = COLOR; dim = UV2; }
+void vertex() { cor = COLOR; dim = UV2; w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; acima = w.y - textureLod(alturas, ((w.xz - luz_rua_caixa.xy) * 0.5 + 0.5) / (0.5 / luz_rua_caixa.zw + 1.0), 0.0).r; }
 void fragment() {
 	vec2 p = UV; float d = length(VERTEX), s = floor(cor.a * 255.0); float px = max(fwidth(p.x) + fwidth(p.y), 0.004);
 	vec3 r = texture(ruido, p / vec2(9.0, 7.0) + s * 0.13).rgb, rf = texture(ruido, p / 1.4 + s * 0.31).rgb; vec3 gr = texture(granito_a, p / 2.0 + s * 0.11).rgb;
@@ -45,6 +47,6 @@ void fragment() {
 		a = mix(a, vec3(0.20, 0.165, 0.12) * (0.65 + 0.7 * hs(b)) * mix(1.0, 0.45, j), f * 0.85); a *= mix(vec3(1.0), vec3(0.50, 0.50, 0.42), smoothstep(0.40, 0.75, rf.r * 0.5 + r.r * 0.5)); suj = max(suj, smoothstep(0.9, 0.0, p.y) * 0.45); esc += 0.2 * r.b;
 	}
 	a = mix(a, vec3(0.085, 0.085, 0.06), clamp(suj + esc * (tipo == 5 ? 0.3 : 0.7), 0.0, 0.75) * (ro > 0.3 ? 1.0 : 0.0));
-	ALBEDO = a; ROUGHNESS = ro; METALLIC = me; SPECULAR = sp; EMISSION = em;
+	ALBEDO = a; ROUGHNESS = ro; METALLIC = me; SPECULAR = sp; EMISSION = em * mix(0.25, 1.0, montras) + a * luz_da_rua(w, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, acima);
 	if (abs(nn.x) + abs(nn.y) > 0.001) { vec3 dpx = dFdx(VERTEX), dpy = dFdy(VERTEX); vec2 ux = dFdx(UV), uy = dFdy(UV); vec3 T = normalize(dpx * uy.y - dpy * ux.y + 1e-6), B = normalize(dpy * ux.x - dpx * uy.x + 1e-6); float dt = sign(ux.x * uy.y - ux.y * uy.x); NORMAL = normalize(NORMAL + (T * nn.x + B * nn.y) * dt * 0.8 * (1.0 - smoothstep(25.0, 70.0, d))); }
 }

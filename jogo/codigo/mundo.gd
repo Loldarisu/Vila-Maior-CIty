@@ -47,7 +47,8 @@ var raio := 1300.0:
 		if mat_hor: mat_hor.set_shader_parameter("raio", v - 20)
 var candeeiros: Array[Vector3] = []
 var cand_bloco := {}       # candeeiros por quadrado de 256 m
-var luzes: Array[SpotLight3D] = []
+var luzes: Array[SpotLight3D] = []      # so para o que se mexe: o chao e as casas tem a luz calculada (noite.gd)
+var cand_branca := {}; var brilho: MultiMeshInstance3D
 var adereços_bloco := {}
 var malha_cand: ArrayMesh
 var malha_cand_b: ArrayMesh       # candeeiro em poste de betao, das ruas de casas
@@ -76,7 +77,7 @@ func abrir(p: String) -> void:
 	RenderingServer.global_shader_parameter_set("alturas", ImageTexture.create_from_image(Image.create_from_data(n, nz, false, Image.FORMAT_RF, b)))
 	RenderingServer.global_shader_parameter_set("rebaixo", ImageTexture.create_from_image(Image.create_from_data(n, nz, false, Image.FORMAT_RG8, reb)))
 	RenderingServer.global_shader_parameter_set("coberto", load(p + "/coberto.png"))
-	_ler_quintais(); _materiais(); _malhas_terreno(); Lombas.desenhar(self); _horizonte(); _arvores(); _adereços(); _indice_estradas()
+	Noite.abrir(self); _ler_quintais(); _materiais(); _malhas_terreno(); Lombas.desenhar(self); _horizonte(); _arvores(); _adereços(); _indice_estradas()
 
 ## o quadrado do mapa e as faixas coladas a ele. A mesma conta esta em tools/faixas.py (estica)
 func _zonas() -> void:
@@ -126,7 +127,7 @@ func _materiais() -> void:
 	mats.cobertura = sh("simples", {alb = tex("f_betao_a"), nrm = tex("f_betao_n"), ruido = r, escala = Vector2(3, 3), ganho = 1.6})
 	mats.metal = sh("simples", {alb = tex("telha_a"), nrm = tex("telha_n"), ruido = r, escala = Vector2(3, 90), rug = 0.45, metal = 0.5, ganho = 0.8, musgo = 0.15, relevo = 0.4})
 	var t := StandardMaterial3D.new(); t.albedo_color = Color(0.17, 0.165, 0.155); t.metallic = 0.25; t.roughness = 0.75; mats.tampas = t
-	mats.agua = sh("agua", {ruido = r}); mats.cabos = sh("cabos"); mats.grade = sh("grade"); mats.gradil = mats.grade
+	Recheio.materiais(self); mats.agua = sh("agua", {ruido = r}); mats.cabos = sh("cabos"); mats.grade = sh("grade"); mats.gradil = mats.grade
 	mat_arv = sh("arvore", {folha = tex("folhagem"), casca0 = tex("casca0"), casca1 = tex("casca1"), casca2 = tex("casca2"), ruido = r, alcance = ALCANCE_ARV})
 	mat_imp = sh("impostor", {tex = tex("impostores"), alcance = ALCANCE_ARV, fim = 1500.0})
 
@@ -281,11 +282,11 @@ func _cx(s: Vector3) -> BoxMesh: var b := BoxMesh.new(); b.size = s; return b
 
 func _adereços() -> void:
 	var mv := StandardMaterial3D.new(); mv.vertex_color_use_as_albedo = true; mv.roughness = 0.8
-	var lamp := ShaderMaterial.new(); lamp.shader = Shader.new(); lamp.shader.code = "shader_type spatial; global uniform float noite; void fragment(){ ALBEDO=vec3(0.75); ROUGHNESS=0.3; EMISSION=vec3(1.0,0.72,0.40)*noite*14.0; }"
+	var lamp := ShaderMaterial.new(); lamp.shader = Shader.new(); lamp.shader.code = "shader_type spatial; global uniform float noite; void fragment(){ ALBEDO=vec3(0.75); ROUGHNESS=0.3; EMISSION=COLOR.rgb*noite*14.0; }"
 	var betao := Color(.56, .55, .52); var aço := Color(.42, .43, .44)
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_prim(st, _cil(.085, .05, 7.6), Transform3D(Basis(), Vector3(0, 3.8, 0)), aço); _prim(st, _cil(.03, .03, 1.7, 6), Transform3D(Basis(Vector3.RIGHT, PI / 2 - .12), Vector3(0, 7.62, -.8)), aço); _prim(st, _cx(Vector3(.24, .09, .62)), Transform3D(Basis(Vector3.RIGHT, .1), Vector3(0, 7.74, -1.7)), Color(.3, .31, .32)); malha_cand = st.commit(); malha_cand.surface_set_material(0, mv)
-	st = SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); _prim(st, _cx(Vector3(.19, .07, .46)), Transform3D(Basis(Vector3.RIGHT, .1), Vector3(0, 7.67, -1.72)), Color.WHITE); st.commit(malha_cand); malha_cand.surface_set_material(1, lamp)
+	st = SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); _prim(st, _cx(Vector3(.19, .07, .46)), Transform3D(Basis(Vector3.RIGHT, .1), Vector3(0, 7.67, -1.72)), Noite.BRANCA); st.commit(malha_cand); malha_cand.surface_set_material(1, lamp)
 	st = SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); _prim(st, _cil(.17, .10, 9.2, 8), Transform3D(Basis(), Vector3(0, 4.6, 0)), betao); _prim(st, _cx(Vector3(1.15, .08, .08)), Transform3D(Basis(), Vector3(0, 8.5, 0)), aço)
 	for x in [-.45, 0, .45]: _prim(st, _cil(.035, .035, .16, 6), Transform3D(Basis(), Vector3(x, 8.6, 0)), Color(.35, .2, .15))
 	malha_poste = st.commit(); malha_poste.surface_set_material(0, mv)
@@ -293,7 +294,7 @@ func _adereços() -> void:
 	st = SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); _prim(st, _cil(.19, .115, 8.4, 4), Transform3D(Basis(Vector3.UP, PI / 4), Vector3(0, 4.2, 0)), Color(.33, .31, .27))
 	for j in 9: var hy := 1.3 + j * .74; var la := lerpf(.27, .165, hy / 8.4); _prim(st, _cx(Vector3(la + .006, .30, la * .34)), Transform3D(Basis(), Vector3(0, hy, 0)), Color(.12, .11, .10))
 	_prim(st, _cil(.028, .028, 1.62, 6), Transform3D(Basis(Vector3.RIGHT, PI / 2 - .12), Vector3(0, 7.62, -.84)), aço); _prim(st, _cx(Vector3(.22, .08, .55)), Transform3D(Basis(Vector3.RIGHT, .1), Vector3(0, 7.74, -1.7)), Color(.36, .37, .38)); _prim(st, _cx(Vector3(.36, .05, .05)), Transform3D(Basis(), Vector3(0, 8.02, 0)), aço); malha_cand_b = st.commit(); malha_cand_b.surface_set_material(0, mv)
-	st = SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); _prim(st, _cx(Vector3(.17, .07, .42)), Transform3D(Basis(Vector3.RIGHT, .1), Vector3(0, 7.67, -1.72)), Color.WHITE); st.commit(malha_cand_b); malha_cand_b.surface_set_material(1, lamp)
+	st = SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); _prim(st, _cx(Vector3(.17, .07, .42)), Transform3D(Basis(Vector3.RIGHT, .1), Vector3(0, 7.67, -1.72)), Noite.QUENTE); st.commit(malha_cand_b); malha_cand_b.surface_set_material(1, lamp)
 	st = SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); _prim(st, _cil(.125, .085, 7.9, 8), Transform3D(Basis(), Vector3(0, 3.95, 0)), Color(.23, .18, .125)); _prim(st, _cx(Vector3(.16, .22, .10)), Transform3D(Basis(), Vector3(0, 6.9, -.13)), Color(.10, .10, .10)); malha_madeira = st.commit(); malha_madeira.surface_set_material(0, mv)
 	st = SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for k in 4:
@@ -305,12 +306,15 @@ func _adereços() -> void:
 		var c := bloco_em(a.x, a.z); if not ha_bloco.has(c): var q := para_dentro(Vector2(a.x, a.z), .5); c = bloco_em(q.x, q.y)
 		if not adereços_bloco.has(c): adereços_bloco[c] = []
 		adereços_bloco[c].append(a)
-		if a.t == "candeeiro": var lz := Vector3(a.x, a.y + 7.6, a.z) - Vector3(sin(a.r), 0, cos(a.r)) * 1.7; var cb := Vector2i(floori(lz.x / 256), floori(lz.z / 256)); candeeiros.append(lz); cand_bloco.get_or_add(cb, []).append(lz)
-	for i in 22:
-		var l := SpotLight3D.new(); l.rotation.x = -PI / 2; l.spot_range = 15; l.spot_angle = 68; l.spot_attenuation = 0.7; l.light_color = Color(1, .74, .44); l.light_energy = 0; l.visible = false; l.light_volumetric_fog_energy = 1.5; l.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_child(l); luzes.append(l)
+		if a.t == "candeeiro": var lz := Vector3(a.x, a.y + 7.6, a.z) - Vector3(sin(a.r), 0, cos(a.r)) * 1.7; candeeiros.append(lz); if not a.has("b"): cand_branca[lz] = true
+		if a.t == "candeeiro": var lz := candeeiros[-1]; var cb := Vector2i(floori(lz.x / 256), floori(lz.z / 256)); cand_bloco.get_or_add(cb, []).append(lz)
+	Noite.pontos(self)
 
 var _mat_v: StandardMaterial3D
 var _mat_l: ShaderMaterial      # um so para todas as lojas: um por loja obrigava a compilar a meio da conducao
+func material_luz() -> ShaderMaterial:
+	if _mat_l == null: _mat_l = ShaderMaterial.new(); _mat_l.shader = Shader.new(); _mat_l.shader.code = "shader_type spatial; global uniform float noite; instance uniform float aceso = 1.0; void fragment(){ ALBEDO=COLOR.rgb; ROUGHNESS=0.4; EMISSION=COLOR.rgb*noite*aceso*2.5; }"
+	return _mat_l
 ## material da placa do 651: um so, partilhado; e uma das amostras a preparar no arranque
 static var _mat_placa: ShaderMaterial
 static func material_placa() -> ShaderMaterial:
@@ -342,7 +346,8 @@ func _painel(a: Dictionary, no: Node3D, st: SurfaceTool, mi: MeshInstance3D) -> 
 		var b := Basis(Vector3(0, 0, 1), s[1]); _prim(st, _cx(Vector3(.36, .10, .01)), Transform3D(b, s[0] + b * Vector3(-.06, 0, 0)), t); st.set_color(t); st.set_normal(Vector3(0, 0, 1))
 		for v in [Vector3(.26, 0, .005), Vector3(.02, -.19, .005), Vector3(.02, .19, .005)]: st.add_vertex(s[0] + b * v)
 func _no_adereço(a: Dictionary, orig: Vector3) -> Node3D:
-	if _mat_l == null: _mat_l = ShaderMaterial.new(); _mat_l.shader = Shader.new(); _mat_l.shader.code = "shader_type spatial; global uniform float noite; void fragment(){ ALBEDO=COLOR.rgb; ROUGHNESS=0.4; EMISSION=COLOR.rgb*noite*2.5; }"
+	if a.t == "recheio": return Recheio.no(self, a)
+	material_luz()
 	if _mat_p == null: _mat_p = ShaderMaterial.new(); _mat_p.shader = Shader.new(); _mat_p.shader.code = "shader_type spatial; global uniform float noite; void fragment(){ ALBEDO=COLOR.rgb; ROUGHNESS=0.5; EMISSION=COLOR.rgb*noite*.35; }"
 	if _mat_v == null: _mat_v = StandardMaterial3D.new(); _mat_v.vertex_color_use_as_albedo = true; _mat_v.roughness = .6
 	var no := Node3D.new(); no.position = Vector3(a.x, a.y, a.z) - orig; no.rotation.y = a.r
@@ -358,11 +363,12 @@ func _no_adereço(a: Dictionary, orig: Vector3) -> Node3D:
 			var tx: String = {farmacia = "FARMÁCIA", cafe = "CAFÉ", restaurante = "RESTAURANTE", padaria = "PADARIA", mercado = "MINIMERCADO", oficina = "OFICINA", cabeleireiro = "CABELEIREIRO", banco = "BANCO"}.get(a.k, "") if not a.has("tx") else a.tx
 			_prim(st, _cx(Vector3(a.w, a.get("h", .62), .16)), Transform3D(), cor); mi.material_override = _mat_l
 			var l := Label3D.new(); l.text = tx; l.font_size = 96; l.pixel_size = minf(.0045 * a.get("h", .62) / .62, a.w / (tx.length() * 78.0)); l.outline_size = 0; l.position.z = .09; l.modulate = Color(a.ct[0], a.ct[1], a.ct[2]) if a.has("ct") else Color(.95, .94, .9); l.visibility_range_end = 220; no.add_child(l)
-			var o := OmniLight3D.new(); o.position = Vector3(0, -.5, 1.2); o.omni_range = 7; o.light_color = Color(1, .85, .65); o.light_energy = 0; o.add_to_group("luz_loja"); o.distance_fade_enabled = true; o.distance_fade_begin = 90; no.add_child(o)
+			var o := OmniLight3D.new(); o.position = Vector3(0, -.5, 1.2); o.omni_range = 7; o.light_color = Color(1, .85, .65); o.light_energy = 0; o.add_to_group("luz_loja"); o.distance_fade_enabled = true; o.distance_fade_begin = 90; no.add_child(o); o.set_meta("loja", a.k if a.k != "loja" and Horarios.TIPOS.has(a.k) and not a.has("tx") else tx); o.set_meta("letreiro", mi); Noite.acende(o, float(get_parent().get("hora")) if get_parent() and "hora" in get_parent() else 12.0, noite)
 		"carro":      # carro parado num sitio fixo do mapa (tools/lobao.py), com a carrocaria dos carros do transito
 			var tr = get_parent().get("transito") if get_parent() else null
 			if tr:
 				var b := StaticBody3D.new(); b.collision_layer = 2; var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(1.76, 1.4, 4.25); cs.shape = bx; cs.position.y = .75; b.add_child(cs); no.add_child(b); tr.vestir(b, int(a.mod)); if a.has("gnr"): for l in Perseguicao.pintar_gnr(b): l.material_override = Perseguicao.material("escuro")
+				if a.get("h", "") != "" and "hora" in get_parent(): no.set_meta("quando", a.h); no.add_to_group("carro_hora"); no.visible = Noite.ca_esta(a.h, get_parent().hora); cs.disabled = not no.visible
 		"portico":      # portico por cima da autoestrada (tools/guardas.py): dois postes e duas travessas
 			var c := Color(.40, .42, .43); var h: float = a.alto; var b := StaticBody3D.new(); no.add_child(b); mi.visibility_range_end = 900
 			for x in [-a.w / 2, a.w / 2]:
@@ -404,7 +410,7 @@ func _construir(c: Vector2i) -> void:
 		var ar := _sup_arrays(d.b, o, s[1], s[2])
 		if s[0] in SOLIDOS or s[0] in COLISAO: var vt: PackedVector3Array = ar[Mesh.ARRAY_VERTEX]; for ii in ar[Mesh.ARRAY_INDEX]: faces.append(vt[ii])
 		_partir(sup, m, s[0], ar); o += int(s[1]) * 56 + int(s[2]) * 4
-	r.sup = sup; var a: PackedFloat32Array = d.b.slice(o, o + int(d.h.arv) * 24).to_float32_array(); a = Locais.sem_arvores(livres, a, Vector2(c.x * 256 - tam * .5 + 128, c.y * 256 - tam * .5 + 128)); r.arv = a
+	Recheio.ler(self, c, r, faces); r.sup = sup; var a: PackedFloat32Array = d.b.slice(o, o + int(d.h.arv) * 24).to_float32_array(); a = Locais.sem_arvores(livres, a, Vector2(c.x * 256 - tam * .5 + 128, c.y * 256 - tam * .5 + 128)); r.arv = a
 	var buf := PackedFloat32Array(); buf.resize(a.size() / 6 * 16)
 	for i in a.size() / 6:
 		var p := i * 6; var q := i * 16; var sc := a[p + 4]; var e := int(a[p + 5]) % 10; buf[q + 15] = 1.0 if a[p + 5] >= 10 else 0.0; buf[q] = sc; buf[q + 5] = sc; buf[q + 10] = sc; buf[q + 3] = a[p]; buf[q + 7] = a[p + 1]; buf[q + 11] = a[p + 2]; buf[q + 12] = e; buf[q + 13] = arv_ext[e][0]; buf[q + 14] = arv_ext[e][1]
@@ -451,24 +457,28 @@ func _montar(r: Dictionary, tudo := true) -> void:
 	_malhas(r); CaixaNegra.fase = "mapa: montar zona"
 	var c: Vector2i = r.c; if pedidos.has(c): WorkerThreadPool.wait_for_task_completion(pedidos[c])
 	pedidos.erase(c); var no := Node3D.new(); no.position = Vector3(c.x * 256 - tam * .5 + 128, 0, c.y * 256 - tam * .5 + 128); add_child(no); var b := {no = no, c = c, r = r, perto = false, passo = 0, parte = 0}; r.cel_k = r.cel.keys()
-	b.ter = MeshInstance3D.new(); b.ter.mesh = malhas_lod[3]; b.lod = 3; b.ter.custom_aabb = AABB(Vector3(-128, -10, -128), Vector3(256, 420, 256)); b.ter.set_instance_shader_parameter("lod", 3.0); b.ter.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; no.add_child(b.ter)
+	b.ter = MeshInstance3D.new(); b.ter.layers = Noite.FIXO; b.ter.mesh = malhas_lod[3]; b.lod = 3; b.ter.custom_aabb = AABB(Vector3(-128, -10, -128), Vector3(256, 420, 256)); b.ter.set_instance_shader_parameter("lod", 3.0); b.ter.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; no.add_child(b.ter)
 	b.som = MeshInstance3D.new(); b.som.mesh = malhas_lod[3]; b.som.custom_aabb = b.ter.custom_aabb; b.som.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; b.som.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY; b.som.set_instance_shader_parameter("lod", 3.0); b.som.set_instance_shader_parameter("desce", DESCE_SOMBRA); no.add_child(b.som)
 	for k in ["solidos", "outros", "chao"]:
 		if r[k].get_surface_count() == 0: continue
-		var mi := MeshInstance3D.new(); mi.mesh = r[k]; mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC; no.add_child(mi)
+		var mi := MeshInstance3D.new(); mi.layers = Noite.FIXO; mi.mesh = r[k]; mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC; no.add_child(mi)
 		if k == "chao": mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if r.detalhes.get_surface_count(): var mi := MeshInstance3D.new(); mi.mesh = r.detalhes; mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; mi.visibility_range_end = ALCANCE_DET; mi.visibility_range_end_margin = 20; no.add_child(mi)
-	if r.rente.get_surface_count(): var mi := MeshInstance3D.new(); mi.mesh = r.rente; mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.visibility_range_end = ALCANCE_RENTE; mi.visibility_range_end_margin = 20; no.add_child(mi)
+	if r.detalhes.get_surface_count(): var mi := MeshInstance3D.new(); mi.layers = Noite.FIXO; mi.mesh = r.detalhes; mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; mi.visibility_range_end = ALCANCE_DET; mi.visibility_range_end_margin = 20; no.add_child(mi)
+	if r.rente.get_surface_count(): var mi := MeshInstance3D.new(); mi.layers = Noite.FIXO; mi.mesh = r.rente; mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.visibility_range_end = ALCANCE_RENTE; mi.visibility_range_end_margin = 20; no.add_child(mi)
 	if r.imp.size():
 		CaixaNegra.fase = "mapa: arvores ao longe"
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true; mm.mesh = imp_malha; mm.instance_count = r.imp.size() / 16; mm.buffer = r.imp
-		var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.custom_aabb = AABB(Vector3(-134, -5, -134), Vector3(268, 440, 268)); mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; no.add_child(mi)
+		var mi := MultiMeshInstance3D.new(); mi.layers = Noite.FIXO; mi.multimesh = mm; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.custom_aabb = AABB(Vector3(-134, -5, -134), Vector3(268, 440, 268)); mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; no.add_child(mi)
 	CaixaNegra.fase = "mapa: postes"; var g := {candeeiro = [], betao = [], madeira = [], poste = [], torre = []}
 	for a in adereços_bloco.get(c, []):
 		if a.t in ["stop", "give_way", "paragem", "localidade", "semaforo"]: continue      # ja vem no bloco, desenhados por tools/ruas.py
 		if g.has(a.t): g["betao" if a.has("b") else a.t].append(Transform3D(Basis(Vector3.UP, a.r), Vector3(a.x, a.y, a.z) - no.position))
 		elif tudo: no.add_child(_no_adereço(a, no.position))
 		else: a_por.append([no, a])
+	for a in r.recheio:
+		if tudo: no.add_child(Recheio.no(self, a))
+		else: a_por.append([no, a])
+	r.erase("recheio")
 	for k in g:
 		if g[k].is_empty(): continue
 		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = {candeeiro = malha_cand, betao = malha_cand_b, madeira = malha_madeira, poste = malha_poste, torre = malha_torre}[k]; mm.instance_count = g[k].size()
@@ -499,7 +509,7 @@ func _perto(b: Dictionary, sim: bool, tudo := true) -> void:
 			if b.parte < b.r.cel_k.size():
 				var k: Vector3i = b.r.cel_k[b.parte]
 				var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = arv_malhas[k.z % 10]; mm.instance_count = b.r.cel[k].size() / 12; mm.buffer = b.r.cel[k]
-				var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.set_instance_shader_parameter("roxa", 1.0 if k.z >= 10 else 0.0); mi.visibility_range_end = ALCANCE_ARV + 50; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; b.det.add_child(mi)
+				var mi := MultiMeshInstance3D.new(); mi.layers = Noite.FIXO; mi.multimesh = mm; mi.set_instance_shader_parameter("roxa", 1.0 if k.z >= 10 else 0.0); mi.visibility_range_end = ALCANCE_ARV + 50; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; b.det.add_child(mi)
 				CaixaNegra.fase = "mapa: sombras das arvores"; var ms := MultiMesh.new(); ms.transform_format = MultiMesh.TRANSFORM_3D; ms.mesh = arv_sombra[k.z % 10]; ms.instance_count = mm.instance_count; ms.buffer = b.r.cel[k]
 				var so := MultiMeshInstance3D.new(); so.multimesh = ms; so.visibility_range_end = ALCANCE_ARV + 50; so.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; so.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY; b.det.add_child(so)
 			b.parte += 1; if b.parte >= b.r.cel_k.size(): b.passo = 3
@@ -545,21 +555,7 @@ func actualizar(pos: Vector3, tudo := false) -> void:
 func luzes_publicas(pos: Vector3, nt: float) -> void:
 	var s := get_parent().get("sol") as DirectionalLight3D if get_parent() else null
 	if s: mats.fachada.set_shader_parameter("sol", s.global_transform.basis.z)      # sombra dentro das janelas
-	noite = nt; RenderingServer.global_shader_parameter_set("noite", nt)
-	for o in get_tree().get_nodes_in_group("luz_loja"): o.light_energy = nt * 1.6; o.visible = nt > .02
-	if nt < .02:
-		for l in luzes: l.visible = false
-		return
-	var p := []
-	for dx in range(-1, 2):
-		for dz in range(-1, 2):
-			for c: Vector3 in cand_bloco.get(Vector2i(floori(pos.x / 256) + dx, floori(pos.z / 256) + dz), []):
-				var d := c.distance_squared_to(pos)
-				if d < 22500: p.append([d, c])
-	p.sort_custom(func(a, b): return a[0] < b[0])
-	for i in luzes.size():
-		luzes[i].visible = i < p.size()
-		if i < p.size(): luzes[i].global_position = p[i][1]; luzes[i].light_energy = nt * 7.0 * clampf(1.6 - sqrt(p[i][0]) / 95.0, 0, 1)
+	Noite.passo(self, pos, nt)
 
 ## ao sair ou mudar de zona espera pelas ruas que ainda estao a ser preparadas noutra thread: sem isto o jogo podia fechar com erro
 func _exit_tree() -> void:

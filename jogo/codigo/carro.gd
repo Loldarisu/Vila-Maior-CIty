@@ -59,7 +59,7 @@ func preparar(dados: Dictionary, m: Mundo) -> void:
 	elif interior and volante: condutor = Condutor.new(); interior.add_child(condutor); condutor.preparar(self)
 	# reflexos na pintura: a sonda capta o que rodeia o carro, uma face por fotograma, e so afeta a camada 2 (o proprio carro)
 	for g in find_children("*", "GeometryInstance3D", true, false): g.layers = 2
-	sonda = ReflectionProbe.new(); sonda.size = Vector3(6, 4, 7); sonda.position.y = 1.1; sonda.update_mode = ReflectionProbe.UPDATE_ONCE; sonda.max_distance = 90; sonda.cull_mask = 1; sonda.reflection_mask = 2; sonda.enable_shadows = false; sonda.box_projection = false; sonda.blend_distance = .2; add_child(sonda)
+	sonda = ReflectionProbe.new(); sonda.size = Vector3(6, 4, 7); sonda.position.y = 1.1; sonda.update_mode = ReflectionProbe.UPDATE_ONCE; sonda.max_distance = 90; sonda.cull_mask = 1 | Noite.FIXO; sonda.reflection_mask = 2; sonda.enable_shadows = false; sonda.box_projection = false; sonda.blend_distance = .2; add_child(sonda)
 	body_entered.connect(func(_b): ult_impacto = 1.0)
 
 func _materiais(cena: Node) -> void:
