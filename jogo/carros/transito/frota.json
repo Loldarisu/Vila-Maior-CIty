@@ -1,0 +1,362 @@
+[
+ {
+  "farol": [
+   0.55,
+   0.7
+  ],
+  "farolim": [
+   0.66,
+   0.87
+  ],
+  "id": "clio",
+  "nome": "Renault Clio",
+  "via": 1.4,
+  "frente": -1.236,
+  "tras": 1.236,
+  "raio": 0.2921,
+  "largo": 1.65,
+  "alto": 1.44,
+  "nariz": -1.95,
+  "cauda": 1.85,
+  "massa": 990,
+  "peso": 3,
+  "tipo": "ligeiro",
+  "cores": "ligeiro"
+ },
+ {
+  "farol": [
+   0.6,
+   0.68
+  ],
+  "farolim": [
+   0.58,
+   1.31
+  ],
+  "id": "punto",
+  "nome": "Fiat Punto",
+  "via": 1.47,
+  "frente": -1.255,
+  "tras": 1.255,
+  "raio": 0.3115,
+  "largo": 1.73,
+  "alto": 1.51,
+  "nariz": -2.11,
+  "cauda": 1.94,
+  "massa": 1100,
+  "peso": 2.4,
+  "tipo": "ligeiro",
+  "cores": "ligeiro"
+ },
+ {
+  "farol": [
+   0.6,
+   0.66
+  ],
+  "farolim": [
+   0.69,
+   0.77
+  ],
+  "id": "golf",
+  "nome": "Volkswagen Golf",
+  "via": 1.503,
+  "frente": -1.256,
+  "tras": 1.256,
+  "raio": 0.3178,
+  "largo": 1.78,
+  "alto": 1.45,
+  "nariz": -2.1,
+  "cauda": 2.08,
+  "massa": 1250,
+  "peso": 3,
+  "tipo": "ligeiro",
+  "cores": "ligeiro"
+ },
+ {
+  "farol": [
+   0.52,
+   0.61
+  ],
+  "farolim": [
+   0.65,
+   0.77
+  ],
+  "id": "corsaa",
+  "nome": "Opel Corsa",
+  "via": 1.314,
+  "frente": -1.171,
+  "tras": 1.171,
+  "raio": 0.28,
+  "largo": 1.55,
+  "alto": 1.39,
+  "nariz": -1.85,
+  "cauda": 1.84,
+  "massa": 830,
+  "peso": 1,
+  "tipo": "ligeiro",
+  "cores": "ligeiro"
+ },
+ {
+  "farol": [
+   0.58,
+   0.74
+  ],
+  "farolim": [
+   0.61,
+   0.91
+  ],
+  "id": "polo",
+  "nome": "Volkswagen Polo",
+  "via": 1.43,
+  "frente": -1.23,
+  "tras": 1.23,
+  "raio": 0.2981,
+  "largo": 1.68,
+  "alto": 1.49,
+  "nariz": -2.03,
+  "cauda": 1.88,
+  "massa": 1100,
+  "peso": 2.4,
+  "tipo": "ligeiro",
+  "cores": "ligeiro"
+ },
+ {
+  "farol": [
+   0.59,
+   0.65
+  ],
+  "farolim": [
+   0.62,
+   0.82
+  ],
+  "id": "golf3",
+  "nome": "Volkswagen Golf 3",
+  "via": 1.45,
+  "frente": -1.238,
+  "tras": 1.238,
+  "raio": 0.3011,
+  "largo": 1.74,
+  "alto": 1.43,
+  "nariz": -2.07,
+  "cauda": 1.97,
+  "massa": 1120,
+  "peso": 1.4,
+  "tipo": "ligeiro",
+  "cores": "ligeiro"
+ },
+ {
+  "farol": [
+   0.54,
+   0.7
+  ],
+  "farolim": [
+   0.64,
+   0.86
+  ],
+  "id": "serie1",
+  "nome": "BMW Série 1",
+  "via": 1.49,
+  "frente": -1.33,
+  "tras": 1.33,
+  "raio": 0.3166,
+  "largo": 1.77,
+  "alto": 1.45,
+  "nariz": -2.13,
+  "cauda": 2.13,
+  "massa": 1375,
+  "peso": 1.6,
+  "tipo": "ligeiro",
+  "cores": "ligeiro"
+ },
+ {
+  "farol": [
+   0.6,
+   0.68
+  ],
+  "farolim": [
+   0.65,
+   0.85
+  ],
+  "id": "f20",
+  "nome": "BMW Série 1 (F20)",
+  "via": 1.53,
+  "frente": -1.345,
+  "tras": 1.345,
+  "raio": 0.3192,
+  "largo": 1.79,
+  "alto": 1.44,
+  "nariz": -2.13,
+  "cauda": 2.2,
+  "massa": 1400,
+  "peso": 1.4,
+  "tipo": "ligeiro",
+  "cores": "ligeiro"
+ },
+ {
+  "farol": [
+   0.63,
+   0.66
+  ],
+  "farolim": [
+   0.52,
+   0.93
+  ],
+  "id": "leon",
+  "nome": "Seat Leon",
+  "via": 1.552,
+  "frente": -1.313,
+  "tras": 1.313,
+  "raio": 0.317,
+  "largo": 1.79,
+  "alto": 1.5,
+  "nariz": -2.2,
+  "cauda": 2.12,
+  "massa": 1280,
+  "peso": 2.2,
+  "tipo": "ligeiro",
+  "cores": "ligeiro"
+ },
+ {
+  "farol": [
+   0.6,
+   0.68
+  ],
+  "farolim": [
+   0.63,
+   0.86
+  ],
+  "id": "w176",
+  "nome": "Mercedes Classe A",
+  "via": 1.536,
+  "frente": -1.362,
+  "tras": 1.362,
+  "raio": 0.3222,
+  "largo": 1.77,
+  "alto": 1.44,
+  "nariz": -2.27,
+  "cauda": 2.09,
+  "massa": 1390,
+  "peso": 1.8,
+  "tipo": "ligeiro",
+  "cores": "ligeiro"
+ },
+ {
+  "farol": [
+   0.64,
+   0.78
+  ],
+  "farolim": [
+   0.68,
+   0.77
+  ],
+  "id": "mini",
+  "nome": "Mini Cooper",
+  "via": 1.463,
+  "frente": -1.234,
+  "tras": 1.234,
+  "raio": 0.3105,
+  "largo": 1.66,
+  "alto": 1.43,
+  "nariz": -1.92,
+  "cauda": 1.8,
+  "massa": 1150,
+  "peso": 1,
+  "tipo": "ligeiro",
+  "cores": "ligeiro"
+ },
+ {
+  "farol": [
+   0.61,
+   0.71
+  ],
+  "farolim": [
+   0.78,
+   1.09
+  ],
+  "id": "berlingo",
+  "nome": "Citroën Berlingo",
+  "via": 1.42,
+  "frente": -1.347,
+  "tras": 1.347,
+  "raio": 0.2926,
+  "largo": 1.74,
+  "alto": 1.83,
+  "nariz": -2.16,
+  "cauda": 1.99,
+  "massa": 1150,
+  "peso": 3,
+  "tipo": "carrinha",
+  "cores": "trabalho"
+ },
+ {
+  "farol": [
+   0.62,
+   0.76
+  ],
+  "farolim": [
+   0.7,
+   1.03
+  ],
+  "id": "qashqai",
+  "nome": "Nissan Qashqai",
+  "via": 1.54,
+  "frente": -1.315,
+  "tras": 1.315,
+  "raio": 0.3406,
+  "largo": 1.81,
+  "alto": 1.66,
+  "nariz": -2.23,
+  "cauda": 2.09,
+  "massa": 1400,
+  "peso": 2.6,
+  "tipo": "ligeiro",
+  "cores": "ligeiro"
+ },
+ {
+  "farol": [
+   0.6,
+   0.65
+  ],
+  "farolim": [
+   0.73,
+   1.01
+  ],
+  "id": "megane",
+  "nome": "Renault Mégane Break",
+  "via": 1.515,
+  "frente": -1.343,
+  "tras": 1.343,
+  "raio": 0.3166,
+  "largo": 1.79,
+  "alto": 1.52,
+  "nariz": -2.22,
+  "cauda": 2.29,
+  "massa": 1330,
+  "peso": 2.8,
+  "tipo": "ligeiro",
+  "cores": "ligeiro"
+ },
+ {
+  "farol": [
+   0.74,
+   0.81
+  ],
+  "farolim": [
+   0.86,
+   1.31
+  ],
+  "id": "transit",
+  "nome": "Ford Transit",
+  "via": 1.72,
+  "frente": -1.65,
+  "tras": 1.65,
+  "raio": 0.3456,
+  "largo": 1.98,
+  "alto": 2.27,
+  "nariz": -2.59,
+  "cauda": 2.66,
+  "massa": 1950,
+  "peso": 1.4,
+  "tipo": "carrinha",
+  "cores": "trabalho"
+ }
+]

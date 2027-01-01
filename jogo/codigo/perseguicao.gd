@@ -11,14 +11,13 @@ static func malha_caixa() -> BoxMesh:
 	return _caixa
 ## cores, barra de luzes e letras da GNR por cima de um carro ja vestido; serve as patrulhas e os carros parados do posto. Devolve as duas luzes
 static func pintar_gnr(no: Node3D) -> Array[MeshInstance3D]:
-	var corpo: MeshInstance3D; var luzes: Array[MeshInstance3D] = []
-	for f in no.get_children(): if f is MeshInstance3D: corpo = f; break
-	corpo.set_instance_shader_parameter("cor", Color(.80, .80, .79)); corpo.set_instance_shader_parameter("luz", Vector3(1, 0, 0))
+	var corpo := Frota.casca(no); var luzes: Array[MeshInstance3D] = []; var t := Frota.medidas(corpo.get_meta("frota")); var x0 := t.x * .5 + .004
+	Frota.pintar(no, Color(.80, .80, .79, 0)); Frota.luzes(corpo, Vector3(1, 0, 0))
 	var cx := func(s: Vector3, q: Vector3, k: String): var m := MeshInstance3D.new(); m.mesh = malha_caixa(); m.scale = s; m.position = q; m.material_override = material(k); no.add_child(m); return m
-	cx.call(Vector3(1.16, .05, .26), Vector3(0, 1.43, .1), "escuro")
-	for x in [-.36, .36]: luzes.append(cx.call(Vector3(.40, .10, .22), Vector3(x, 1.49, .1), "luz"))
+	cx.call(Vector3(1.16, .05, .26), Vector3(0, t.y - .005, .1), "escuro")
+	for x in [-.36, .36]: luzes.append(cx.call(Vector3(.40, .10, .22), Vector3(x, t.y + .055, .1), "luz"))
 	for x in [-1, 1]:
-		cx.call(Vector3(.02, .17, 2.1), Vector3(x * .885, .66, .1), "azul"); var l := Label3D.new(); l.text = "GNR"; l.font_size = 64; l.pixel_size = .0034; l.modulate = Color(.02, .10, .42); l.outline_size = 0; l.position = Vector3(x * .9, .86, -.25); l.rotation.y = x * PI / 2; no.add_child(l)
+		cx.call(Vector3(.02, .17, 2.1), Vector3(x * x0, .66, .1), "azul"); var l := Label3D.new(); l.text = "GNR"; l.font_size = 64; l.pixel_size = .0034; l.modulate = Color(.02, .10, .42); l.outline_size = 0; l.position = Vector3(x * (x0 + .012), .86, -.25); l.rotation.y = x * PI / 2; no.add_child(l)
 	return luzes
 ## materiais partilhados por todas as patrulhas; aquecer.gd mostra-os no carregamento
 static func material(k: String) -> StandardMaterial3D:
@@ -77,7 +76,7 @@ func _corrida() -> void:
 class Patrulha extends CarroIA:
 	var p; var forca := 1.0; var pericia := 1.0; var t_rota := 0.0; var luzes: Array[MeshInstance3D] = []; var azul: OmniLight3D; var fase := 0.0; var perdido := 0.0
 	func preparar(principal, rival: float) -> void:
-		p = principal; mundo = p.mundo; forca = rival ** 2; pericia = .93 * sqrt(rival); corpo(1500, Vector3(1.78, 1.45, 4.3)); livre_min = 1.0; vlat = 3.0; var n0 := get_child_count(); p.transito.vestir(self, 0); var pecas := get_children().slice(n0); pecas[0].reparent(casca, false); for r in pecas.slice(1): rodas.append(r)
+		p = principal; mundo = p.mundo; forca = rival ** 2; pericia = .93 * sqrt(rival); corpo(1500, Vector3(1.78, 1.45, 4.3)); livre_min = 1.0; vlat = 3.0; p.transito.vestir(self, 0, "leon")
 		luzes = Perseguicao.pintar_gnr(casca)
 		azul = OmniLight3D.new(); azul.position.y = 2.0; azul.omni_range = 16; azul.light_specular = 0; azul.light_color = Color(.15, .35, 1); azul.light_energy = 5; add_child(azul); var f := SpotLight3D.new(); f.position = Vector3(0, .7, -2.1); f.rotation.x = -.05; f.spot_range = 45; f.spot_angle = 36; f.light_energy = 8; add_child(f)
 	func _tracar(de: Vector3) -> bool:
