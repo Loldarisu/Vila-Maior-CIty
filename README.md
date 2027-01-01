@@ -2,7 +2,8 @@
 
 Base de dados derivada do OpenStreetMap, usada no jogo [Real World Drive: Vila Maior](https://github.com/Loldarisu/Vila-Maior-CIty). Não é precisa para jogar.
 
-- **Versão 0.42, a mais recente:** pasta [0.42](0.42), em quatro ZIP. Extrai os quatro para a mesma pasta. Atribuição e ficheiros em [0.42/LEIA-ME.txt](0.42/LEIA-ME.txt).
+- **Versão 0.43, a mais recente:** pasta [0.43](0.43), em quatro ZIP. Extrai os quatro para a mesma pasta. Atribuição e ficheiros em [0.43/LEIA-ME.txt](0.43/LEIA-ME.txt).
+- **Versão 0.42:** pasta [0.42](0.42), em quatro ZIP. Extrai os quatro para a mesma pasta. Atribuição e ficheiros em [0.42/LEIA-ME.txt](0.42/LEIA-ME.txt).
 - Versão 0.41: pasta [0.41](0.41), em quatro ZIP. Extrai os quatro para a mesma pasta.
 - Versão 0.40: pasta [0.40](0.40), em quatro ZIP. Extrai os quatro para a mesma pasta.
 - Versão 0.34: pasta [0.34](0.34), em três ZIP. Extrai os três para a mesma pasta.
