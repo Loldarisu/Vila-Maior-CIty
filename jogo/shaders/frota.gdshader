@@ -40,6 +40,6 @@ void fragment() {
 		float forte = smoothstep(.72, .92, f.b); float verde = c.g / max(c.r, .01);      // vermelho, laranja ou branco, pela cor da propria luz
 		if (verde > .6) EMISSION = vec3(1.0, .96, .88) * mix(.9 + luz.x * 2.0, .12 + luz.x * 11.0, forte);
 		else if (verde > .15) EMISSION = vec3(1.0, .36, .03) * step(0.0, po.x * luz.z) * abs(luz.z) * 7.0;
-		else EMISSION = vec3(1.0, .02, .01) * (luz.x * 1.5 + luz.y * forte * 7.0);
+		else EMISSION = vec3(1.0, .02, .01) * (luz.x * .45 + luz.y * forte * 4.0);
 		ROUGHNESS = .12; }
 }

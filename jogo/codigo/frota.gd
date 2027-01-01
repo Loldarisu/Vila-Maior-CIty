@@ -52,7 +52,7 @@ static func brilho(b: MeshInstance3D) -> MeshInstance3D:
 	if not _brilhos.has(i):
 		var v := PackedVector3Array(); var u := PackedVector2Array(); var n := PackedVector3Array(); var ix := PackedInt32Array()
 		for t in 2: for s in [-1.0, 1.0]:
-			var q: Array = f.farolim if t else f.farol; var p := Vector3(s * q[0], q[1], f.cauda - .02 if t else f.nariz + .06); var k := v.size()
+			var q: Array = f.farolim if t else f.farol; var p := Vector3(s * q[0], q[1], q[2]); var k := v.size()
 			for e in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]: v.append(p); u.append(e); n.append(Vector3(0, 0, 1 if t else -1))
 			ix.append_array([k, k + 1, k + 2, k, k + 2, k + 3])
 		var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_TEX_UV] = u; a[Mesh.ARRAY_NORMAL] = n; a[Mesh.ARRAY_INDEX] = ix; var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); _brilhos[i] = m

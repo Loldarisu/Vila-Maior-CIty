@@ -36,6 +36,10 @@ def chapa(p):
     s, x0, y0, z0, x1, y1, z1 = p; m = (z0 + z1) / 2; h = .055; w = .26; yb, yt = (y1, y0) if s > 0 else (y0, y1)      # inclinada como no carro
     if abs(z1 - z0) < .06: yb = yt = (y0 + y1) / 2
     e = .012 * s; v = np.array([(-w * s * -1, yb + e, m - h), (w * s * -1, yb + e, m - h), (w * s * -1, yt + e, m + h), (-w * s * -1, yt + e, m + h)]); n = np.array([(0, s, 0)] * 4, float); u = np.array([(4, 111), (508, 111), (508, 4), (4, 4)]) / LADO; u[:, 1] = 1 - u[:, 1]; return [v, n, u, np.array([(0, 1, 2), (0, 2, 3)])]
+def chapa_em(g, x, z, s):      # y da superficie em (x, z), visto de frente (s = 1) ou de tras (-1)
+    a, b, c = (g[0][g[3][:, k]] for k in range(3)); u, v = b - a, c - a; d = u[:, 0] * v[:, 2] - u[:, 2] * v[:, 0]; ok = np.abs(d) > 1e-9; a, u, v, d = a[ok], u[ok], v[ok], d[ok]
+    p, q = x - a[:, 0], z - a[:, 2]; l = (p * v[:, 2] - q * v[:, 0]) / d; m = (u[:, 0] * q - u[:, 2] * p) / d; dentro = (l >= -.01) & (m >= -.01) & (l + m <= 1.01); y = (a[:, 1] + l * u[:, 1] + m * v[:, 1])[dentro]
+    return round(float((y * s).max() * s), 2)
 def juntar(pasta, sai):
     cfg = json.load(open(os.path.join(AQUI, 'frota.json'))); ids = [k for k in cfg if os.path.exists(os.path.join(pasta, k + '.npz'))]; cor = np.zeros((LADO * N, LADO * N, 4), np.uint8); forma = np.zeros_like(cor); forma[..., :2] = 128; malhas = {}; info = []
     def quadro(k): return slice(LADO * (k // N), LADO * (k // N + 1)), slice(LADO * (k % N), LADO * (k % N + 1))
@@ -61,6 +65,7 @@ def juntar(pasta, sai):
         def centro(x0, x1, cond, fim_=1008):      # meio das luzes desta vista: (x, z) em metros
             m_ = np.zeros((LADO, LADO), bool); m_[554:fim_, x0:x1] = True; m_ &= (fb > 200) & cond; yy, xx = np.where(m_); return [float(round(float(np.median(xx) - x0) / ef, 2)), round(float(zt_ - (np.median(yy) - 554) / ef), 2)] if len(xx) > 30 else [.6, .68]
         fa = centro(4, 345, cb[..., 1] > 150, int(554 + (zt_ - .5) * ef)); ft = centro(350, 695, (cb[..., 0] > 100) & (cb[..., 1] < 60))
+        fa.append(-chapa_em(per, *fa, 1)); ft.append(-chapa_em(per, *ft, -1))
         info.append(dict(farol=fa, farolim=ft, id=ID, nome=cfg[ID]['nome'], via=round(via, 3), frente=round(-float(ex[0]), 3), tras=round(-float(ex[1]), 3), raio=round(R, 4), largo=round(float(m[0]) * 2, 2), alto=round(float(m[3]), 2), nariz=round(-float(m[1]), 2), cauda=round(-float(m[2]), 2), massa=cfg[ID]['massa'], peso=cfg[ID].get('peso', 1), tipo=cfg[ID].get('tipo', 'ligeiro'), cores=cfg[ID].get('cores', 'ligeiro')))
         print(ID, 'perto', len(malhas[ID][3]), '+ 4 rodas de', len(rd[3]), '| longe', len(lon[3]), fa, ft)
     bufs = []; vis = []; acc = []; me = []; nos = []; off = 0
