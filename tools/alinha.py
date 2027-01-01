@@ -56,6 +56,8 @@ def cortes(m, roads):
             if melhor is None or r.w < melhor[0] + .05: continue
             k = melhor[1]; c = np.array(k.coords); s = k.project(shapely.Point(p)); t = np.array(k.interpolate(min(s + 2, k.length)).coords[0]) - np.array(k.interpolate(max(s - 2, 0)).coords[0]); z = t[0] * ramo[1] - t[1] * ramo[0]
             if abs(z) < .35 * np.hypot(*t) * np.hypot(*ramo): continue       # quase na mesma direcao: e uma bifurcacao
+            i0, i1 = (np.array(k.interpolate(float(np.clip(s + d, 0, k.length))).coords[0]) - p for d in (-6, 6))
+            if i0 @ i1 > -.9 * np.hypot(*i0) * np.hypot(*i1): continue       # a rua que segue dobra ali mais de 25 graus: a largura a mais serve para virar
             g = k.buffer((-1 if z > 0 else 1) * (r.w / 2 + 4), single_sided=True)
             out[i] = g if i not in out else shapely.union_all([out[i], g])
     m.STATS['entroncamentos_acertados'] = len(out); m.log('entroncamentos acertados:', len(out)); return out
