@@ -1,5 +1,5 @@
 extends RefCounted
-## percorre [PARTE DE [X Z RAIO]]: o carro do jogador, com a fisica verdadeira, faz todas as ruas e caminhos do mapa, cada um uma vez, pela faixa da direita. Os sitios onde bate, fica preso, cai, salta ou sai da rua ficam no registo.
+## percorre [PARTE DE [X Z RAIO]] ou percorre PARTE DE perto X,Z X,Z...: o carro do jogador, com a fisica verdadeira, faz todas as ruas e caminhos do mapa, cada um uma vez, pela faixa da direita. Os sitios onde bate, fica preso, cai, salta ou sai da rua ficam no registo.
 ## As ruas ligam-se umas as outras enquanto houver uma vizinha por fazer; quando nao ha, o carro e posto no inicio da seguinte. Sem transito.
 const DT := 1 / 120.0
 var t; var p; var m: Mundo; var c: Carro; var casos := []; var km := 0.0; var de_novo := -1.0; var ritmo := .85      # ritmo: depois de um toque repete-se o sitio devagar; so conta como defeito da rua se voltar a tocar
@@ -19,7 +19,9 @@ func corre(teste, op) -> void:
 	var ids := []
 	for i in m.estradas.size():
 		var e: Dictionary = m.estradas[i]; var a: Array = e.p[e.p.size() / 2]; var q := Vector2(a[0], a[2]); if e.c == "pedestrian" or not m.no_mapa(q.x, q.y, 20): continue
-		if op.size() > 4: if q.distance_to(Vector2(float(op[2]), float(op[3]))) > float(op[4]): continue
+		if op.size() > 3 and op[2] == "perto":
+			if not Array(op.slice(3)).any(func(o): var w: PackedStringArray = o.split(","); return e.p.any(func(b): return Vector2(b[0], b[2]).distance_to(Vector2(float(w[0]), float(w[1]))) < 12)): continue
+		elif op.size() > 4: if q.distance_to(Vector2(float(op[2]), float(op[3]))) > float(op[4]): continue
 		ids.append([floori(q.x / 700.0) * 100 + floori(q.y / 700.0), i])
 	ids.sort(); var por := {}; var nos := {}; var n0 := ids.size()
 	for k in ids.size(): if k * de / maxi(n0, 1) == qual: por[ids[k][1]] = true

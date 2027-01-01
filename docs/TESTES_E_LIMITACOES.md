@@ -1,4 +1,24 @@
-# Depois da 0.42 (01/01/2027): casa do taxista, táxi a qualquer hora, Graça e Fernando
+# Versão 0.43 (01/01/2027): revisão do jogo
+**O mapa muda**: o da 0.42 não serve. Nada foi recomeçado; é a 0.42 corrigida.
+
+**Mudou**
+- Táxi, casa do taxista, Graça no Ritual e Fernando Chivinha no Docinho: ver a secção seguinte.
+- Muros: topo direito, cantos certos e ligados uns aos outros e às casas. Desníveis de mais de 10 cm no topo: 30 900 na 0.42, 4 472 agora; numa amostra, 96 % eram muros entre vizinhos que descem encostas.
+- Ruas e passeios: larguras sem saltos dentro da mesma rua, 482 entroncamentos acertados e tira de calçada até ao muro onde não há passeio.
+- Paragens: 231 verificadas na geometria do mapa, nenhuma com muro, sebe, casa ou poste à frente.
+- Casas, pavilhões e lojas: chapa com juntas e remates, portões e janelas com aro, sombra dos beirais, montras com interior. Degraus e tubos de queda chegam ao chão. As cores são as da 0.42.
+- Saída do estádio de Lobão sem o degrau de 16 a 26 cm que estragava o carro. Os erros "Invalid polygon data" no registo, com o mapa grande aproximado, deixaram de aparecer.
+
+**Testado na nuvem, em Linux e sem placa gráfica, no mapa final**
+- 131 de 133 testes, sem as missões. Falham `choques` (a 220 km/h, 2 carros batidos em 80 sobem demais; o limite é 1) e `mota mundo xf17` (presa em 2 de cerca de 40 quedas; o limite é 1). A mota falha igual com o mapa da 0.42; os choques a 220 km/h já eram uma falha conhecida. `montagem` só passa sozinho (mede tempo). `estadio` passou pela primeira vez desde a 0.40.1.
+- Volta ao mapa a conduzir (`percorre`): 431 km, todas as ruas e caminhos uma vez, sem trânsito. Em 71 sítios o carro tocou ou ficou preso duas vezes seguidas: 42 são caminhos de terra e quase todos os outros esquinas fechadas, subidas ou ruas estreitas. Comparados com o mapa da 0.42, só um é novo: a curva do Campo do Calçada, em Canedo (-802.7, -1333.1). Seis só falharam dentro do percurso seguido.
+- Peso: 7,60 milhões de triângulos no mapa todo, contra 8,07 na 0.42; ficheiros do mapa com mais 2,5 %.
+
+**Só se vê no PC:** FPS e pausas (na 0.42: metade do tempo a 119 FPS ou mais, 5 % piores momentos a 66 ou menos), as cores e a luz nas fachadas novas, a esplanada do Ritual e do Docinho a jogar, e o comando.
+
+**Limitações:** as missões não foram testadas. Alguns desníveis ficam no topo de muros que descem encostas. As pausas curtas ao entrar e sair de sítios não foram tratadas.
+
+# Ainda na 0.43: casa do taxista, táxi a qualquer hora, Graça e Fernando
 **O mapa muda**: a casa do taxista mudou de sítio.
 
 **Mudou**
