@@ -78,6 +78,10 @@ class Mapa:
             r = {'candeeiro': .5, 'poste': .5, 'madeira': .4, 'paragem': 6, 'carro': 3, 'torre': 4, 'semaforo': 2}.get(a['t'], 1.2); s.ocupa(a['x'], a['z'], r)
         for a in s.info['locais_jogo']: s.ocupa(a['x'], a['z'], 11)
         for x, z in s.sitios_do_jogo(): s.ocupa(x, z, 7)
+        f = os.path.join(AQUI, '../jogo/pessoas/portas.bin')      # 2 m livres a frente de cada porta, para as pessoas entrarem (tools/portas.py)
+        if os.path.exists(f):
+            for x, _, z, nx, nz, w, *_ in np.fromfile(f, '<f4').reshape(-1, 8).tolist():
+                if s.dentro(x, z, 6): s.marca(Ref((x, z), (-nz, nx), 0), -.45, .45, .2, 2.) if Ref((0, 0), (-nz, nx), 0).n @ (nx, nz) > 0 else s.marca(Ref((x, z), (nz, -nx), 0), -.45, .45, .2, 2.)
         s.ocupa(s.info['partida'][0], s.info['partida'][2], 12); log('mapa lido:', len(s.fach), 'paredes', len(s.pil), 'pilares')
     def sitios_do_jogo(s):
         """Todos os pares de coordenadas escritos no codigo do jogo: garagens, oficinas, missoes, cafes. Mais vale deixar sitios a mais livres."""

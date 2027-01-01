@@ -367,7 +367,7 @@ func _no_adereço(a: Dictionary, orig: Vector3) -> Node3D:
 		"carro":      # carro parado num sitio fixo do mapa (tools/lobao.py), com a carrocaria dos carros do transito
 			var tr = get_parent().get("transito") if get_parent() else null
 			if tr:
-				var b := StaticBody3D.new(); b.collision_layer = 2; var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(1.76, 1.4, 4.25); cs.shape = bx; cs.position.y = .75; b.add_child(cs); no.add_child(b); tr.vestir(b, int(a.mod)); if a.has("gnr"): for l in Perseguicao.pintar_gnr(b): l.material_override = Perseguicao.material("escuro")
+				var b := StaticBody3D.new(); b.collision_layer = 2; var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(1.76, 1.4, 4.25); cs.shape = bx; cs.position.y = .75; b.add_child(cs); no.add_child(b); tr.vestir(b, int(a.mod), "leon" if a.has("gnr") else ""); if a.has("gnr"): for l in Perseguicao.pintar_gnr(b): l.material_override = Perseguicao.material("escuro")
 				if a.get("h", "") != "" and "hora" in get_parent(): no.set_meta("quando", a.h); no.add_to_group("carro_hora"); no.visible = Noite.ca_esta(a.h, get_parent().hora); cs.disabled = not no.visible
 		"portico":      # portico por cima da autoestrada (tools/guardas.py): dois postes e duas travessas
 			var c := Color(.40, .42, .43); var h: float = a.alto; var b := StaticBody3D.new(); no.add_child(b); mi.visibility_range_end = 900

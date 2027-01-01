@@ -31,7 +31,8 @@ func _mostrar(p) -> void:
 		for a in l:
 			if a.t in ["stop", "give_way", "paragem", "localidade", "candeeiro", "poste", "torre"] or vistos.has(a.t) or a.get("k", "") == "casas": continue
 			vistos[a.t] = true; _por(w._no_adereço(a, Vector3(a.x, a.y, a.z)), i); i += 1
-	for k in Transito.MODELOS.size(): var n := Node3D.new(); p.transito.vestir(n, k); _por(n, i); i += 1
+	Frota.preparar(); var carro := Frota.vestir(self, self, 0, Color.WHITE, 0, false).casca as MeshInstance3D; Frota.brilho(carro).visible = true; for l in carro.get_children(): l.visibility_range_begin = 0
+	Frota.luzes(carro, Vector3(1, 1, 0)); remove_child(carro); _por(carro, i); i += 1
 	for k in ["escuro", "azul", "luz"]: _por(_amostra(Perseguicao.malha_caixa(), Perseguicao.material(k)), i); i += 1
 	_por(_amostra(p.efeitos.malha.mesh, Fantasma.material(), GeometryInstance3D.GI_MODE_DISABLED), i); i += 1
 	_por(_amostra(p.efeitos.chapa_solta(), null, GeometryInstance3D.GI_MODE_DISABLED), i)      # a carrocaria amolgada tem outro formato

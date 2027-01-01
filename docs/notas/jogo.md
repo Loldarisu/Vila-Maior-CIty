@@ -14,11 +14,11 @@ Decidido: não se altera o carro no meio da estrada, cada oficina tem a sua espe
 ## Pessoas (`pessoas.gd`, `gente.gd`, `tools/build_gente.py`)
 Pedidas pelo dono do projeto em 01/01/2027: rotinas diárias, lojas e cafés com clientes e trabalhadores, ninguém parado sem função.
 - Nada é guardado nem escrito no mapa. Cada quadrado de 128 m gera sempre as mesmas pessoas (semente), com casa e agenda do dia; a hora diz onde estão. Só se mexem e desenham as mais próximas: 10, 18, 28 ou 36 conforme a qualidade, e menos nas horas mortas.
-- Lojas vêm dos letreiros, casas das moradas. A porta procura-se com as colisões quando o jogador se aproxima; uma loja sem parede ou caminho até à rua fica sem pessoas. Quantos clientes: `CLIENTES`.
+- Lojas vêm dos letreiros, casas das moradas. As pessoas entram pelas portas que o mapa já tem (`portas.bin`, feito por `python tools/portas.py`, que `build_map.py` chama no fim); só levam porta nova as paredes sem nenhuma por perto, e uma casa sem entrada é trocada pela vizinha. O caminho da rua até à porta das lojas vem de `entradas.json` (123 de 143 letreiros). **Depois de gerar o mapa, refazê-lo:** `--teste=pessoas lojas 0 3 /tmp/e0.json` (e 1 3, 2 3) e `python tools/juntar_entradas.py /tmp/e*.json`. As lojas que lá faltam procuram-se ao chegar ou ficam sem pessoas. Quantos clientes: `CLIENTES`.
 - Uma hora do jogo são dois minutos: a pé fazem-se cerca de 160 m, por isso casa, café e trabalho ficam a menos de 105 m uns dos outros.
 - Nas esplanadas onde o jogador se senta fica sempre uma mesa livre. Não têm corpo físico: fogem do carro e são empurradas para fora dele. `a_atravessar` diz ao trânsito quem está na estrada.
 - Modelos próprios, feitos por `python tools/build_gente.py` (precisa de numpy, scikit-image e fast-simplification); a animação é toda em `gente.gdshader`, com um desenho por corpo. Material novo entra em `Pessoas.amostras()`.
-- Peso medido na nuvem, OpenGL sem placa gráfica, centro de Vila Maior às 8:36 com 18 pessoas: mais 110 mil triângulos (5,5 %) e 16 chamadas de desenho; 0,3 a 0,6 ms de processador por imagem. FPS no PC por medir.
+- Peso medido na nuvem, OpenGL sem placa gráfica, centro de Vila Maior às 8:36 com 16 pessoas: mais 54 mil triângulos (2,7 %) e 18 chamadas de desenho; 0,3 a 0,6 ms de processador por imagem. Três malhas por corpo (até 14 m, até 38 m e daí em diante); a sombra usa sempre a mais leve e acaba aos 60 m. FPS no PC por medir.
 - Ver: `--teste=pessoas fotos PASTA Ritual 10.5 2 senta` (com ecrã); contar: `--teste=pessoas conta Docinho`.
 
 ## Missões das oficinas (`encomendas.gd`)

@@ -29,7 +29,7 @@ O construtor só foi usado com Vila Maior. O EPSG:3763 serve Portugal continenta
 `python tools/import_car.py modelo.glb tools/carro_supra.json jogo/carros/NOME/NOME.glb`. Copia primeiro o JSON e indica que peças são roda, travão, volante e interior, e que materiais são pintura, vidro e luzes. Depois cria `dados.json` com a física e junta o carro a `CARROS` em `principal.gd`. Confirma sempre a licença do modelo.
 
 ## Texturas e carro
-`python tools/build_textures.py jogo PASTA_AMBIENTCG` (Ground037 e Rock023) e `python tools/build_car.py vale180.glb` (o carro de que `build_traffic.py` tira o trânsito). Os resultados já vêm no projeto.
+`python tools/build_textures.py jogo PASTA_AMBIENTCG` (Ground037 e Rock023) e `python tools/build_car.py vale180.glb`. Os resultados já vêm no projeto.
 
 Percursos usados (semente X Z): 1 · 2 634 552 · 3 1500 270 · 4 -300 -900 · 5 -1500 1200 · 6 -900 -1700 · 7 1700 1500 · 8 700 -1500
 

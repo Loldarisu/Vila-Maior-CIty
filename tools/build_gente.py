@@ -1,4 +1,4 @@
-"""As pessoas da vila: quatro corpos (homem, mulher, idoso, idosa), cada um de perto e de longe, com roupas e objetos que se ligam e desligam. Inventadas, nao imitam ninguem.
+"""As pessoas da vila: quatro corpos (homem, mulher, idoso, idosa), cada um de perto, a meia distancia e de longe, com roupas e objetos que se ligam e desligam. Inventadas, nao imitam ninguem.
 Campo de distancias passado a malha e simplificado. Precisa de numpy, scikit-image e fast-simplification (tools/requirements-carros.txt nao faz falta). Demora menos de 1 minuto.
   python tools/build_gente.py        escreve jogo/pessoas/gente.bin, no formato de texturas/arvores.bin (ver Mundo._ler_bin)
 Metros, pes em y = 0, virados para -z, a direita e +x. Os ossos mexem-se em shaders/gente.gdshader:
@@ -150,13 +150,19 @@ def corpo(qual, perto):
     C.poe(malha(une((elip((0, oy - .19, .165), (.125, .175, .075)), .01), (caixa((0, oy - .26, .215), (.17, .15, .06), .025), .03)), (-.16, oy - .42, .05), (.16, oy + .03, .30), .016, T(220)), TRONCO, None, 'mochila', 'mochila')
     return C.sai()
 
+def leve(r, g=.050):
+    """para muito longe e para as sombras: sem objetos na mao e com os pontos juntos em celulas de 5 cm, osso a osso"""
+    V, N, U, W, F = r; F = F[np.isin(W[F[:, 0], 1], [PECA[k] for k in ('sempre', 'semchapeu', 'bone', 'avental')])]
+    k = np.c_[np.round(V / g), np.round(U[:, 0]), W]; _, i, inv, n = np.unique(k, axis=0, return_index=True, return_inverse=True, return_counts=True); inv = inv.ravel(); m = lambda A: np.stack([np.bincount(inv, A[:, c]) for c in range(A.shape[1])], 1) / n[:, None]
+    V2, N2, U2 = m(V), m(N), m(U); N2 /= np.maximum(np.linalg.norm(N2, axis=1, keepdims=True), 1e-9); F = inv[F]; F = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]; _, u = np.unique(np.sort(F, 1), axis=0, return_index=True); F = F[u]
+    usa, F = np.unique(F, return_inverse=True); return V2[usa], N2[usa], U2[usa], W[i][usa], F.reshape(-1, 3)
 def confere(nome, r):
     V, N, U, W, F = r; assert F.max() < len(V) and np.isfinite(V).all() and np.isfinite(N).all(); print('%-14s %5d triangulos  %5d pontos  altura %.2f' % (nome, len(F), len(V), V[:, 1].max()))
 if __name__ == '__main__':
     cab, dados = [], b''
     for q in MED:
-        for perto in (True, False):
-            V, N, U, W, F = r = corpo(q, perto); confere(q + ('' if perto else ' ao longe'), r); cab.append([q if perto else q + '_longe', len(V), F.size])
+        for d, perto in enumerate((True, False, False)):
+            r = corpo(q, perto); V, N, U, W, F = r = leve(r) if d == 2 else r; confere(q + ('', ' ao meio', ' ao longe')[d], r); cab.append([q + ('', '_meio', '_longe')[d], len(V), F.size])
             for a in (V, N, U, W, np.ones((len(V), 4))): dados += a.astype('<f4').tobytes()
             dados += F.astype('<i4').tobytes()
     h = json.dumps(dict(s=cab, med=MED)).encode(); raw = struct.pack('<i', len(h)) + h + dados; SAI.write_bytes(struct.pack('<i', len(raw)) + gzip.compress(raw, 9, mtime=0)); print(SAI.stat().st_size // 1024, 'KB')
