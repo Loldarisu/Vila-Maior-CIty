@@ -25,7 +25,7 @@ def casa(m, B, g):
     D = B['detalhe']; y = max(_y(m, q(a, 1)) for a in (0, 4, LARG)) + .12; e = y + 5.75; c = _anel(g); m.wall_ring(B, 'muro_reboco', c, min(_y(m, p) for p in c) - 1, e, SAL, .1, y); mr = orient(CASA, -1); m.gable(B, mr, mr, e, .36, .75, np.array(TELHA) / 255, .35, SAL, y, 'muro_reboco', .1)
     f = Ref(q(LARG, 0), q(0, 0), y); ok = f.n @ NO > 0; f = f if ok else Ref(q(0, 0), q(LARG, 0), y); U = lambda a, w=0.: a if ok else LARG - a - w      # a: metros a partir da esquina nascente, a esquerda de quem ve da rua
     K = lambda a, w, *r, **k: caixa(D, f, U(a, w), U(a, w) + w, *r, **k)
-    K(0, LARG, -.6, .35, 0, .05, (.82, .71, .61), 0, 'fced')
+    k = _anel(CASA.buffer(.05, join_style=2)); m.wall_ring(B, 'muro_reboco', k, min(_y(m, p) for p in k) - 1, y + .35, (.78, .68, .59), .1, y); D.add(np.array([[p[0], y + .35, p[1]] for p in k]), (0, 1, 0), np.array(k), 0, (.78, .68, .59, 0), [0, 1, 2, 0, 2, 3] if (k[1][0] - k[0][0]) * (k[2][1] - k[0][1]) > (k[1][1] - k[0][1]) * (k[2][0] - k[0][0]) else [0, 2, 1, 0, 3, 2])      # soco
     # alpendre do res do chao, por baixo da varanda: fundo escuro, murete, grades e porta
     K(.4, 4.5, .02, 2.62, .02, .03, (.80, .67, .54), 0, 'f'); K(.6, 2.5, .9, 2.35, .03, .05, (.07, .065, .06), .2, 'f'); K(.6, 2.5, .0, .9, .03, .12, (.80, .80, .77), .1, 'fced'); [K(a, .035, .9, 2.35, .05, .085, (.16, .12, .10), .3, 'fed') for a in np.arange(.65, 3.1, .2)]; K(.6, 2.5, 1.6, 1.64, .05, .09, (.16, .12, .10), .3, 'fcb')
     K(3.5, 1.0, .02, 2.15, .03, .06, (.20, .12, .08), .2, 'fced'); K(3.65, .7, 1.1, 2.0, .06, .07, VIDRO, .9, 'f'); K(5.7, 1.0, .7, 1.5, .0, .05, BR, .1, 'fced'); K(5.78, .84, .78, 1.42, .05, .06, VIDRO, .9, 'f')
@@ -41,7 +41,7 @@ def casa(m, B, g):
     for a in (.0, LARG - .1): K(a, .1, .2, 5.5, 0, .1, BR, .2, 'fed')      # tubos de queda
     for i in range(4):      # os outros tres lados
         r = Ref(c[i], c[(i + 1) % 4], y); r = r if not CASA.contains(Point((r.a + r.t * r.L / 2) + r.n * .2)) else Ref(c[(i + 1) % 4], c[i], y)
-        if r.n @ NO < .5: caixa(D, r, 0, r.L, -.6, .35, 0, .05, (.82, .71, .61), 0, 'fc'); [_jan(D, r, a, v, 1.3, 1.2, BR, 2, .4) for a in np.arange(1.6, r.L - 2.2, 3.9) for v in (1.0, 3.8)]
+        if r.n @ NO < .5: [_jan(D, r, a, v, 1.3, 1.2, BR, 2, .4) for a in np.arange(1.6, r.L - 2.2, 3.9) for v in (1.0, 3.8)]
     for a, b in ((2.4, -9.), (6.3, -3.4)):      # chamines
         p = q(a, b); yt = e + (LARG / 2 - abs(a - LARG / 2)) * .36; r = Ref(p - E1 * .35, p + E1 * .35, yt); caixa(D, r, 0, .7, -.5, .95, -.3, .3, SAL2, 0, 'fted'); caixa(D, r, -.08, .78, .95, 1.05, -.38, .38, (.55, .50, .46), .1); caixa(D, r, .08, .62, 1.05, 1.3, -.22, .22, (.10, .09, .09), 0)
     p = q(3.6, -2.4); k = np.array([p[0], e + 2.6, p[1]]); tubo(D, *p, e + 1., e + 2.5, .035, (.62, .64, .65), .5, 6); g_ = np.array([NO[0] * .7 - E1[0] * .5, .55, NO[1] * .7 - E1[1] * .5]); g_ /= np.linalg.norm(g_); u = np.cross(g_, (0, 1, 0)); u /= np.linalg.norm(u); v = np.cross(u, g_)      # antena parabolica
