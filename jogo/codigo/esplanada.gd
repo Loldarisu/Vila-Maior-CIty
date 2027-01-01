@@ -136,6 +136,7 @@ func perto_cadeira() -> int:
 	var m := -1; var melhor := INF; var l := local(pos); var olhar := -Basis(Vector3.UP, rumo).z; var ol := Vector2(olhar.dot(eu), olhar.dot(en))
 	if absf(pos.y - chao) > .45: return -1
 	for i in cadeiras.size():
+		if p.pessoas and p.pessoas.ocupada(qual, i): continue
 		var d := Vector2(cadeiras[i].u, cadeiras[i].o) - l; var n := d.length() - .6 * ol.dot(d.normalized())
 		if d.length() < ALCANCE and n < melhor: melhor = n; m = i
 	return m
@@ -147,10 +148,12 @@ func _lado(i: int) -> Vector3:
 func senta(i: int) -> void:
 	var antes := _olho(); lugar = i; _limpo(true); estado = "sentado"; _limpa_mesa(); passas = 0; acao = ""; _mostra_f = 0; var c: Dictionary = cadeiras[i]; var d: Vector2 = c.d; pos = g(c.u + d.x * .02, c.o + d.y * .02, c.y + .02); _desv = antes - _olho(); _t_aviso = 9; toca("senta")
 	var z := eu * d.x + en * d.y; var longe: float = Vector2(c.u, c.o).distance_to(c.m); mesa.global_transform = Transform3D(Basis(Vector3.UP.cross(z), Vector3.UP, z), g(c.m.x, c.m.y, c.y + tampo) + z * (longe - .76)); mesa.visible = true; olha(g(c.m.x - d.x * .74, c.m.y - d.y * .74, c.y + .62))      # na mesa, x fica a direita de quem se senta e z aponta para quem se senta
+func fechado() -> bool: return not Horarios.aberto(nome, p.hora)
 func levanta() -> void: _limpo(false); _devolve(); _limpa_mesa(); mao_g.visible = false; var antes := _olho(); pos = _lado(lugar); _y = pos.y; estado = "pe"; lugar = -1; acao = ""; mesa.visible = false; mao_c.visible = false; mao_f.visible = false; fio.emitting = false; _desv = antes - _olho(); toca("senta")
 ## k: "cafe" ou "fino". Podem pedir-se os dois, e outro quando o anterior acaba
 func pede(k: String) -> void:
 	if estado != "sentado": return
+	if fechado(): p.dizer("Já fechou. %s" % Horarios.texto(nome)); return
 	var b: Dictionary = BEBIDAS[k]
 	if k in fila or a_vir == k: p.dizer("O %s já vem a caminho" % b.n); return
 	if tem[k] > 0: p.dizer("Ainda tens %s" % ("café" if k == "cafe" else "fino")); return
@@ -205,7 +208,8 @@ func tecla_f() -> void:
 		"": if pode_sair(): sai()
 		"pe":
 			var i := perto_cadeira()
-			if i >= 0: senta(i)
+			if i >= 0 and fechado(): p.dizer("Fechado. %s" % Horarios.texto(nome))
+			elif i >= 0: senta(i)
 			elif perto_carro(): _entra()
 		"sentado":
 			pede("cafe")

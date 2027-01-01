@@ -25,6 +25,7 @@ func _mostrar(p) -> void:
 	_por(_amostra(p.semaforos.malha), i); i += 1; _por(_amostra(p.policia.malha_radar), i); i += 1; _por(_amostra(p.locais.malha), i); i += 1; _por(_amostra(p.policia.malha_placa), i); i += 1; _por(_amostra(QuadMesh.new(), Mundo.material_placa()), i); i += 1
 	for m in p.portagens.malhas.slice(0, 1) + p.portagens.vias.filter(func(v): return not v.verde).slice(0, 1).map(func(v): return v.luz.mesh) + [p.portagens._malha_braco()]: _por(_amostra(m), i); i += 1
 	for m in p.esplanada.amostras(): _por(_amostra(m, null, GeometryInstance3D.GI_MODE_DISABLED), i); i += 1
+	for n in p.pessoas.amostras(): _por(n, i); i += 1
 	var vistos := {}
 	for l in w.adereços_bloco.values():
 		for a in l:

@@ -679,6 +679,7 @@ func policia(op) -> void: await load("res://testes/teste_policia.gd").new().corr
 func portagens(op) -> void: await load("res://testes/teste_portagens.gd").new().correr(self, op)
 func operacao(op) -> void: await load("res://testes/teste_operacao.gd").new().correr(self, op)
 func esplanada(op) -> void: await load("res://testes/teste_esplanada.gd").new().correr(self, op)
+func pessoas(op) -> void: await load("res://testes/teste_pessoas.gd").new().correr(self, op)
 func parque(op) -> void: await load("res://testes/teste_parque.gd").new().correr(self, op)
 func teclas(op) -> void: await load("res://testes/teste_teclas.gd").new().correr(self, op)
 func locais(op) -> void: await load("res://testes/teste_locais.gd").new().correr(self, op)

@@ -16,7 +16,8 @@ COMPLETO += [*('emendas %d %d %d' % (n, s_, v) for n in (*range(6), 7) for s_ in
 TEMPO_REAL = {'pausa', 'som', 'radio'}      # sem --fixed-fps e sozinhos
 sys.stdout.reconfigure(errors='replace')
 COMPLETO += ['larvao', 'lombas', 'capota', 'condutor', 'fumo', 'gravacao_036']
-RAPIDOS += ['turnos textos horarios civic', 'turnos antigo gravar']; COMPLETO += ['turnos textos horarios civic', 'turnos antigo gravar', 'turnos oficinas', 'turnos trabalhos telemovel']
+RAPIDOS += ['turnos textos horarios civic', 'turnos antigo gravar']; COMPLETO += ['turnos textos horarios civic', 'turnos antigo gravar', 'turnos oficinas', 'turnos trabalhos telemovel', 'turnos variedade', 'turnos contas']
+RAPIDOS.append('pessoas'); COMPLETO.append('pessoas')
 RAPIDOS.append('noite'); COMPLETO.append('noite'); RAPIDOS.append('volta'); RAPIDOS.append('mota modelo jogo'); COMPLETO += ['volta', 'mota modelo jogo', 'mota modelo pista jogo xf17', 'mota mundo xf17', 'mota achado', 'mota pista', 'mota mundo', 'ligacao', *('ligacao %d %d' % (k, v) for k in (0, 1) for v in (20, 70))]
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument('testes', nargs='*'); p.add_argument('--carro', default='0'); p.add_argument('--paralelo', type=int, default=max(1, (os.cpu_count() or 2) // 2)); p.add_argument('--limite', type=int, default=1200); a = p.parse_args()
