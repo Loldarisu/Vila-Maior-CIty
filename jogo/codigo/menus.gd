@@ -247,7 +247,7 @@ func _missoes() -> void:
 			var n := e.faltam_para(of, g, q); if n == 0: continue
 			var c := _ct(coluna, {pintura = "Pinturas", pecas = "Peças"}.get(q, g.n), {pintura = "Pintar o carro", pecas = "Para-choques, ailerons e saias"}.get(q, _funcoes(g.abre)), Encomendas.faltam_txt(n), func(): pass, 66); c.icone = "cadeado"; c.disabled = true; c.graus = Vector2i(feitas, feitas + n)
 		var m := e.proxima(of, g); _texto("%s: \"%s\"" % [Encomendas.quem(of), m.pede], 17)
-		_ct(coluna, m.n, "%s · %s · %s, a %s" % [m.peca, Trabalhos.eur(e.paga(of)), l.l.titulo, Telemovel._quilometros(l.d)], "Aceitar", func(): _aceitar_missao(of, g), 66).icone = "peca"
+		_ct(coluna, m.n, "%s · %s · %s, a %s" % [m.peca, Trabalhos.eur(e.paga(of)), l.l.titulo, Telemovel._quilometros(l.d)], "Aceitar", func(): _aceitar_missao(of, g), 66).icone = "peca"; _texto(Encomendas.objetivos(m), 16, Tema.SUAVE)
 	_texto("O que está com cadeado abre com estas missões. A reparação está sempre aberta.", 15, Tema.SUAVE)
 func _funcoes(abre: Array) -> String:
 	var l := Garagem.MELHORIAS.filter(func(q): return q[0] in abre).map(func(q): return q[1].to_lower()); if "vidros" in abre: l.append("vidros")
