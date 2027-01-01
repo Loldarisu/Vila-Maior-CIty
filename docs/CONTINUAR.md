@@ -1,5 +1,5 @@
 # Continuar o projeto
-Guia para quem pega no projeto, com ou sem Claude. Versão descrita: **0.42** (31/12/2026).
+Guia para quem pega no projeto, com ou sem Claude. Versão descrita: **0.43** (01/01/2027).
 
 ## 1. O que instalar
 | Programa | Versão | Para quê | Obrigatório |
@@ -41,11 +41,11 @@ Não são precisos conectores, chaves nem contas pagas.
 2. **Sacar o mapa.** São mais de 300 MB que mudam inteiros em cada versão, por isso estão noutro ramo:
 
        git clone --depth 1 --filter=blob:none --sparse -b dados-do-mapa https://github.com/Loldarisu/Vila-Maior-CIty.git dados-do-mapa
-       git -C dados-do-mapa sparse-checkout set 0.42
+       git -C dados-do-mapa sparse-checkout set 0.43
 
    Corre-os fora da pasta do projeto, para o mapa não ir parar a um commit. Assim só saca a versão precisa (cerca de 700 MB em disco, em vez de 2 GB com todas). Também podes sacar os quatro ZIP à mão, na página do ramo no GitHub.
 
-   Extrai todos os ZIP da pasta `0.42` para `jogo/mapas/`. Tem de ficar `jogo/mapas/vila_maior/mapa.json`. Os `.png.import` que já lá estão ficam como estão. O mapa tem de ser o da mesma versão do código. Em vez de o sacar podes gerá-lo (ponto 6).
+   Extrai todos os ZIP da pasta `0.43` para `jogo/mapas/`. Tem de ficar `jogo/mapas/vila_maior/mapa.json`. Os `.png.import` que já lá estão ficam como estão. O mapa tem de ser o da mesma versão do código. Em vez de o sacar podes gerá-lo (ponto 6).
 3. `godot --headless --path jogo --import`. A primeira vez demora até alguns minutos.
 4. `python tools/testar.py`. Têm de passar todos.
 5. Para jogar: abre `jogo/project.godot` no Godot e carrega em F5, ou `godot --path jogo`.
@@ -62,6 +62,7 @@ Não são precisos conectores, chaves nem contas pagas.
 O código tem linhas compridas e poucos comentários, em português. Segue o estilo do ficheiro.
 
 ## 4. Ponto de situação
+**A 0.43 (01/01/2027)** é uma revisão da 0.42, sem recomeçar nada: a casa do taxista no sítio certo, com um táxi dentro do portão, e táxi a qualquer hora; a Graça a servir no Ritual e o Fernando Chivinha no Docinho; muros direitos e ligados, larguras das ruas sem saltos, entroncamentos sem barriga e paragens livres (`tools/muros.py`, `alinha.py`, `paragens.py`); fachadas de casas, pavilhões e lojas melhores; a saída do estádio de Lobão sem degrau. Teste novo `percorre`: o carro faz todas as ruas do mapa. **O mapa é novo** e vai para a pasta `0.43` do ramo `dados-do-mapa`; o da `0.42` não serve.
 **A 0.42 (31/12/2026)** traz as missões das oficinas, quatro trabalhos novos, nomes das bombas, stands e oficinas, dois radares noutro sítio, o Civic com pintura à escolha, o BMW 118d F20, muitos sítios refeitos, o Jardim Bar com finos e operação stop, e passeios e entradas ligados à rua (`tools/assenta.py`). **O mapa é novo** e está na pasta `0.42` do ramo `dados-do-mapa`; o da `0.41` não serve. Pormenores no topo de `docs/TESTES_E_LIMITACOES.md`.
 A 0.41 traz o Canidio como Honda Civic EG6, gravações reais no motor de doze veículos, o travão de estacionamento, o fumo dos Golf, o café no Ritual e no Docinho, as bombas da Avenida do Eleito Local, as autoestradas com as faixas certas e divisória de betão, as grades azuis nas pontes, a zona da rotunda do barco com a Doce Alvorada, a ligação entre estrada, passeio e entradas, e a terra fora das pontes. O mapa é novo e está na pasta `0.41` do ramo `dados-do-mapa`; o da `0.40` não serve.
 A 0.40.1 junta à 0.40 a pausa no Jardim Bar (pedido 7) e arruma as teclas; o mapa é o da 0.40.
@@ -84,6 +85,8 @@ A 0.35 refez a casa 74 e a Travessa do Larvão e trouxe as matrículas no telem�
 ### Erros conhecidos
 - **Imagem parada a conduzir, com o som a continuar.** Aconteceu algumas vezes entre a 0.10 e a 0.15, em placas NVIDIA com Vulkan. Voltou a acontecer na 0.25: o relatório do Windows mostra o fio principal preso dentro do `nvoglv64.dll`, o programa da placa NVIDIA. Por isso, desde a 0.26 o jogo abre em DirectX 12 e o Vulkan fica como opção nas Definições. O jogo guarda e reabre sozinho ao fim de uns 15 segundos. Ver `notas/conducao.md` antes de mexer em malhas, materiais ou tarefas paralelas.
 - `choques`: a 220 km/h, 1 ou 2 carros batidos em 80 sobem demais. Visto num dos sítios: é uma encosta a descer.
+- `mota mundo xf17`: a mota fica às vezes presa em 2 das 40 quedas ao acaso (o limite do teste é 1).
+- `percorre`: 71 sítios onde o carro toca ou fica preso, quase todos já assim na 0.42. Repetir um: `percorre 0 1 perto X,Z`. O mapa inteiro em 48 partes demora uma hora com 4 processos.
 - Carros do trânsito tocam-se às vezes em cruzamentos apertados.
 - Melhorias que dependem de uma placa gráfica a sério (FPS, fluidez da pausa) estão por medir.
 

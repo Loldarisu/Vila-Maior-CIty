@@ -4,7 +4,7 @@ Os dados estao em dados/medidas/vistas.json: 'casas' [x, z, {cor, mat, pisos, ga
 import glob, math, random
 import numpy as np, shapely
 from shapely.geometry import LineString, Point
-import fidelidade, natureza
+import fidelidade, muros, natureza
 from ruas import Ref, caixa, face, sorte, tubo, vaos
 from referencias import X, dentro
 CORES = ('salmao', 'creme', 'laranja', 'cimento', 'azulado', 'branco', 'amarelo', 'rosa', 'torrado', 'verde', 'castanho', 'sujo', 'antracite', 'bordeus', 'mostarda', 'azul')       # pela ordem de PAL2 em casa.gdshader
@@ -97,23 +97,26 @@ def frente(m, mb):
             if l.length < .7: continue
             km += l.length; c = l.interpolate(.5, normalized=True); m.FRENTE.append((l, q['h'], m.small_i[m.ct_.query((c.x, c.y))[1]])); (_portao if q['tipo'] == 'portao' else _muro)(m, l, q, rr)
     m.STATS['muros_vistos_m'] = round(km); return mb.difference(shapely.union_all(feitos)) if feitos else mb
-def _alto(m, c, e): return m.bil(m.H, c[:, 0], c[:, 1]) + e
 def _muro(m, l, q, rr):
-    c = np.array(l.coords); h = q['h']; m.wall_line(c, h, 'muro_pedra' if q['tipo'] == 'pedra' else 'muro_reboco', RGB[q.get('cor', 'cimento')], .24, acab=ACAB[q.get('acab')]); m.WV.append(l)
-    c = np.array(l.segmentize(2.2).coords); _, nn = m.frame(c); y = _alto(m, c, h); B = m.chunks[m.cid(*c[len(c) // 2])]; cap = q.get('capa', q['tipo'] != 'pedra'); s = 0.
-    p = lambda i, o, v: (c[i][0] + nn[i][0] * o, y[i] + v, c[i][1] + nn[i][1] * o); topo = q.get('topo'); ht = q.get('ht', .8); fer = FERRO[q.get('ferro', 'preto')]
+    w = m.wall_line(np.array(l.coords), q['h'], 'muro_pedra' if q['tipo'] == 'pedra' else 'muro_reboco', RGB[q.get('cor', 'cimento')], .24, acab=ACAB[q.get('acab')]); m.WV.append(l); w and m.depois(lambda: [_cimo(m, z, q) for z in muros.de(w)])
+def _cimo(m, w, q):
+    """Capa, grade, rede ou chapa em cima de um muro ja construido."""
+    h = q['h']; c, nn, y, S = (np.array([k[i] for k in w.nos]) for i in range(4)); y = y + h; cap = q.get('capa', q['tipo'] != 'pedra'); topo = q.get('topo'); ht = q.get('ht', .8); fer = FERRO[q.get('ferro', 'preto')]; B = m.chunks[m.cid(*c[len(c) // 2])]
+    if topo == 'rede': s = np.unique(np.r_[S, np.linspace(0, S[-1], max(2, round(S[-1] / 2.4) + 1))]); s = s[np.r_[True, np.diff(s) > .3]]; c, nn, y = np.c_[np.interp(s, S, c[:, 0]), np.interp(s, S, c[:, 1])], np.c_[np.interp(s, S, nn[:, 0]), np.interp(s, S, nn[:, 1])], np.interp(s, S, y); S = s
+    p = lambda i, o, v: (c[i][0] + nn[i][0] * o, y[i] + v, c[i][1] + nn[i][1] * o)
     for i in range(len(c) - 1):
-        k = math.dist(c[i], c[i + 1]); n3 = np.array([nn[i][0], 0, nn[i][1]]); D = B['detalhe']
+        s, k = S[i], S[i + 1] - S[i]; d = (c[i + 1] - c[i]) / max(math.dist(c[i], c[i + 1]), 1e-9); n3 = np.array([-d[1], 0, d[0]]); D = B['detalhe']
         if cap and m.detalhado(*c[0]): [face(D, v, n, (.60, .58, .54, 0)) for v, n in (((p(i, -.15, .05), p(i + 1, -.15, .05), p(i + 1, .15, .05), p(i, .15, .05)), (0, 1, 0)), ((p(i, .15, -.03), p(i + 1, .15, -.03), p(i + 1, .15, .05), p(i, .15, .05)), n3), ((p(i, -.15, -.03), p(i + 1, -.15, -.03), p(i + 1, -.15, .05), p(i, -.15, .05)), -n3))]
-        if topo == 'grade': face(B['gradil'], (p(i, 0, .05), p(i + 1, 0, .05), p(i + 1, 0, ht), p(i, 0, ht)), (nn[i][0], 0, nn[i][1]), (*fer, 1), ((s, 0), (s + k, 0), (s + k, 1), (s, 1)))
+        if topo == 'grade': face(B['gradil'], (p(i, 0, .05), p(i + 1, 0, .05), p(i + 1, 0, ht), p(i, 0, ht)), n3, (*fer, 1), ((s, 0), (s + k, 0), (s + k, 1), (s, 1)))
         elif topo == 'rede':        # vedacao em losangos, com postes
-            face(B['gradil'], (p(i, 0, .02), p(i + 1, 0, .02), p(i + 1, 0, ht), p(i, 0, ht)), (nn[i][0], 0, nn[i][1]), (*fer, .5), ((s, 0), (s + k, 0), (s + k, ht), (s, ht)))
+            face(B['gradil'], (p(i, 0, .02), p(i + 1, 0, .02), p(i + 1, 0, ht), p(i, 0, ht)), n3, (*fer, .5), ((s, 0), (s + k, 0), (s + k, ht), (s, ht)))
             a, b = p(i, 0, -.1), p(i, 0, ht + .06); tubo(B['detalhe'], a[0], a[2], a[1], b[1], .05 if q.get('postes') == 'betao' else .025, RGB['cimento'] if q.get('postes') == 'betao' else fer, .1, 4)
         elif topo == 'chapa': [face(B['chapa'], (p(i, 0, .05), p(i + 1, 0, .05), p(i + 1, 0, ht), p(i, 0, ht)), n3 * v, (*fer, .1), ((s, 0), (s + k, 0), (s + k, ht), (s, ht))) for v in (1, -1)]
-        s += k
 def _portao(m, l, q, rr):
     """Portao fechado, em chapa ou em grade, entre dois pilares."""
-    a, b = np.array(l.coords[0]), np.array(l.coords[-1]); L = math.dist(a, b); r = Ref(a, b, 0); ya, yb = _alto(m, np.array([a, b]), 0); B = m.chunks[m.cid(*((a + b) / 2))]; h = q['h']; fer = FERRO[q.get('ferro', 'preto')]; pil = RGB[q.get('cor', 'cimento')]; u = min(.34, L / 6); d = (b - a) / L
+    a, b = np.array(l.coords[0]), np.array(l.coords[-1]); L = math.dist(a, b); r = Ref(a, b, 0)
+    if m.ADIAR: m.PORTAO_P += [a, b]; m.depois(lambda: _portao(m, l, q, rr)); return
+    ya, yb = muros.cota(m, a), muros.cota(m, b); B = m.chunks[m.cid(*((a + b) / 2))]; h = q['h']; fer = FERRO[q.get('ferro', 'preto')]; pil = RGB[q.get('cor', 'cimento')]; u = min(.34, L / 6); d = (b - a) / L
     for o, y in ((0, ya), (L - u, yb)): caixa(B['detalhe'], Ref(a, b, y), o, o + u, -.5, h + .1, -.16, .16, pil, 0, 'ftced')
     n3 = np.array([-d[1], 0, d[0]]); nf = max(1, round((L - 2 * u) / 2.1)); w = (L - 2 * u) / nf
     for i in range(nf):

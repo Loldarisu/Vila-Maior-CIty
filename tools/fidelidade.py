@@ -133,15 +133,12 @@ def eixos(m, roads):
     m.STATS['eixos_deslocados_media_m'] = round(float(np.mean(passo)), 2) if passo else 0
 def transicoes(m, roads):
     """Afunila as mudancas de largura entre dois trocos que se seguem, para a berma nao ter um degrau."""
-    fim = C.defaultdict(list); out = C.defaultdict(list)
-    for r in roads:
-        for i in (0, len(r.v) - 1): fim[r.v[i]].append((r, i))
-        for i in range(1, len(r.v) - 1): fim[r.v[i]].append((None, 0))
-    for L in fim.values():
-        if len(L) != 2 or L[0][0] is None or L[1][0] is None or L[0][0] is L[1][0]: continue
-        (a, i), (b, j) = sorted(L, key=lambda q: q[0].w); dw = b.w - a.w
-        if dw < .25 or a.surf != b.surf or a.deck[i] or b.deck[j]: continue
-        n = min(14 * dw, a.L * .8, 20); s = np.linspace(0, n, 6); s_ = s if i == 0 else a.L - s
+    import alinha
+    out = C.defaultdict(list)
+    for p, i, q, j in alinha.seguidas(roads):       # tambem nos cruzamentos: a rua que segue em frente nao muda de largura de repente
+        (a, i), (b, j) = sorted(((roads[p], i), (roads[q], j)), key=lambda q: q[0].w); dw = b.w - a.w
+        if dw < .12 or a.deck[i] or b.deck[j]: continue
+        n = min(20 * dw, a.L * .85, 32); s = np.linspace(0, n, 6); s_ = s if i == 0 else a.L - s
         c = np.c_[np.interp(s_, a.t, a.xz[:, 0]), np.interp(s_, a.t, a.xz[:, 1])]; t = np.gradient(c, axis=0); t /= np.maximum(np.hypot(*t.T), 1e-6)[:, None]; h = (a.w + dw * (1 - s / n)) / 2; k = np.c_[-t[:, 1], t[:, 0]] * h[:, None]
         q = Polygon(np.r_[c + k, (c - k)[::-1]])
         if q.is_valid: out[a.surf].append(q)
@@ -230,7 +227,7 @@ def terrenos(m, bld, roads, reserva):
     for a, b in ij.T: grupo[dono[a]].append(cel[b])
     out = {}; reserva = Partido(m, reserva)
     for k, g in enumerate(G):
-        c = np.array(g.centroid.coords[0]); i, q, n, d = _ref(rt, rg, c); t = np.array([-n[1], n[0]]); rr = random.Random(casa[k] * 7 + 5)
+        c = np.array(g.centroid.coords[0]); i, q, n, d = _ref(rt, rg, c); t = np.array([-n[1], n[0]]); rr = random.Random(m.NUM[casa[k]] * 7 + 5)
         if d > 42: continue
         v = np.array(g.exterior.coords) - q; x0, x1 = (v @ t).min(), (v @ t).max(); y1 = (v @ n).max(); e, f, a = rr.uniform(4, 11), rr.uniform(4, 11), rr.uniform(7, 16)
         z = Polygon([q + u * t + w * n for u, w in ((x0 - e, R[i].w / 2 - 1), (x1 + f, R[i].w / 2 - 1), (x1 + f, y1 + a), (x0 - e, y1 + a))])

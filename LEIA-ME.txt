@@ -1,4 +1,4 @@
-REAL WORLD DRIVE - VILA MAIOR (protótipo 0.42)
+REAL WORLD DRIVE - VILA MAIOR (protótipo 0.43)
 =============================================
 
 COMO JOGAR
@@ -29,7 +29,7 @@ TELETRANSPORTE (para experimentar o jogo): no mapa, clica numa rua ou numa marca
 "Teletransportar para aqui", ou carrega em T. "Sítios para visitar" tem os sítios refeitos.
 Não funciona a meio de trabalhos, provas ou da fuga à GNR. Desliga-se em Definições.
   Trabalhos        quatro, pagam em dinheiro e reputação:
-    Taxista        07:00 às 20:00. Começa em casa do Jorge, em Vila Maior; 4 clientes
+    Taxista        a qualquer hora, todos os dias. Começa em casa do Jorge, em Vila Maior; 4 clientes
     Refeições      19:00 às 02:00. A Uber Eats escreve-te no telemóvel; 3 entregas
     Amazon Prime   07:00 às 20:00. Também por mensagem: roupa da Lilistore ou compras
     CTT            08:00 às 17:00. Começa no Ponto CTT de Canedo; 8 cartas
@@ -107,6 +107,7 @@ fino (2 €), que a senhora do bar te traz à mesa. Podes pedir os dois, e outro
 Se te levantares antes de ela chegar, o dinheiro volta.
 Botão esquerdo ou Espaço: beber. Botão direito ou C: fumar. R: levantar.
 Com café e fino na mesa, bebes aquele para onde olhas.
+Nos outros dois cafés é igual: no Ritual serve a Graça e no Docinho o Fernando Chivinha.
 No comando: X pede café, RB pede fino, A bebe, Y fuma, Back levanta e volta ao carro. A pé, RB anda mais depressa.
 Junto ao carro, F entra. R leva-te logo de volta ao carro. No mapa: "Sítios para visitar".
 

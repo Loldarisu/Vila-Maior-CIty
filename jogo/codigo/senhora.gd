@@ -9,16 +9,19 @@ const PEGAS := {cafe = Vector3(.045, .022, .060), fino = Vector3(.052, .072, .04
 var e: Esplanada; var estado := ""      # "", vem, serve, volta
 var rota: Array[Vector2] = []; var ip := 0; var aqui := Vector2(PORTA, -.8); var ang := 0.0; var t := 0.0; var mesa_pos := Vector3.ZERO; var fala := ""; var tipo := "cafe"; var peca: Node3D; var vazio: Node3D; var _tem_v := false; var _de_v := Transform3D()
 var _anda := 0.0; var _fase := 0.0; var _espera := 0.0; var _deu := false; var _n := {}; var bandeja: Node3D
+## medidas e falas de quem serve; Empregado (empregado.gd) troca-as pelas da Graca e do Fernando
+var modelo := "senhora"; var casa := Vector2(PORTA, -.8); var cint := CINTURA; var omb := OMBRO; var br1 := BRACO; var br2 := ANTE; var pesc_y := .48; var anca := Vector2(.098, .80); var vel := VEL; var curva := .74; var passada := 5.76; var falas: Dictionary = FALAS; var ang_s := 0.0; var prato := Color(.20, .11, .07)
 var porta: Node3D; var fitas: MultiMesh; var _tf := 0.0
 
 func preparar(esplanada) -> void:
-	e = esplanada; visible = false; var cena: Node = load("res://pessoas/senhora.glb").instantiate()
-	for k in ["saia", "tronco", "cabeca", "braco", "braco", "antebraco", "antebraco", "perna", "perna"]:
+	e = esplanada; visible = false; var cena: Node = load("res://pessoas/%s.glb" % modelo).instantiate()
+	for k in _pecas():
 		var mi := MeshInstance3D.new(); mi.mesh = cena.find_child(k, true, false).mesh; mi.material_override = e._cor; mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; add_child(mi)
 		_n[k + ("2" if _n.has(k) else "")] = mi
 	cena.free(); bandeja = Node3D.new(); add_child(bandeja)
-	e._malha(func(st): e._torno(st, [Vector2(0, .004), Vector2(.150, .004), Vector2(.163, .018), Vector2(.168, .018), Vector2(.155, 0), Vector2(0, 0)], Color(.20, .11, .07)), e._louca, bandeja)
+	e._malha(func(st): e._torno(st, [Vector2(0, .004), Vector2(.150, .004), Vector2(.163, .018), Vector2(.168, .018), Vector2(.155, 0), Vector2(0, 0)], prato), e._louca, bandeja)
 	_porta()
+func _pecas() -> Array: return ["saia", "tronco", "cabeca", "braco", "braco", "antebraco", "antebraco", "perna", "perna"]
 ## a porta: vao escuro com caixilho, degrau e fitas de plastico, encostada a parede por baixo do letreiro. Fica fora da esplanada para se ver sempre da rua
 func _porta() -> void:
 	porta = Node3D.new(); e.p.add_child(porta); porta.global_transform = Transform3D(Basis(e.eu, Vector3.UP, e.en), e.g(PORTA, .035, .02)); var w: Mundo = e.p.mundo
@@ -43,57 +46,61 @@ static func caminho(u: float, o: float) -> Array[Vector2]:
 	else: r.append_array([Vector2(PASSO_L, .85), Vector2(PASSO_L, 3.2), Vector2(u, 3.2), Vector2(u, o - .66)])
 	return r
 ## leva o cafe a mesa com o centro em (u, o); 'onde' e o sitio do pires no mapa
-func traz(u: float, o: float, onde: Vector3, k: String, coisa: Node3D, velho: Node3D) -> void:
+func traz(u: float, o: float, onde: Vector3, k: String, coisa: Node3D, velho: Node3D) -> bool:
 	mesa_pos = onde; tipo = k; peca = coisa; vazio = velho; _tem_v = false
 	if velho: _de_v = velho.global_transform
-	rota = caminho(u, o); ip = 0; aqui = Vector2(PORTA, -.8); ang = 0; estado = "vem"; t = 0; _deu = false; fala = ""; _espera = 0; visible = true; _pose(0)
+	rota = _caminho_ate(u, o, e.local(onde)); if rota.is_empty(): estado = ""; visible = false; return false
+	ip = 0; aqui = casa; ang = 0; estado = "vem"; t = 0; _deu = false; fala = ""; _espera = 0; visible = true; _pose(0); return true
+func _caminho_ate(u: float, o: float, _onde: Vector2) -> Array[Vector2]: return caminho(u, o)
 func desiste() -> void: if estado == "vem" or estado == "serve" and not _deu: _volta()
 ## este vazio ja vai na bandeja?
 func leva(v: Node3D) -> bool: return estado != "" and _tem_v and vazio == v
 func some() -> void:
 	if _tem_v: vazio.visible = false; _tem_v = false
-	estado = ""; visible = false; aqui = Vector2(PORTA, -.8); fala = ""; _fitas(0)
+	estado = ""; visible = false; aqui = casa; fala = ""; _fitas(0)
 func _volta() -> void:
 	var v: Array[Vector2] = []
 	for i in range(mini(ip, rota.size()) - 1, -1, -1): v.append(rota[i])
-	v.append(Vector2(PORTA, -.8)); rota = v; ip = 0; estado = "volta"; t = 0
+	v.append(casa); rota = v; ip = 0; estado = "volta"; t = 0
 func passo(dt: float) -> void:
 	_fitas(dt)
 	if estado == "": return
 	t += dt; var quer := 0.0
 	if estado == "serve":
-		ang = lerp_angle(ang, 0, 1 - exp(-dt * 6)); var tt := t - _atraso()
-		if tt > .5 and fala == "": fala = FALAS[tipo].pick_random(); e.p.dizer("“%s”" % fala)
+		ang = lerp_angle(ang, ang_s, 1 - exp(-dt * 6)); var tt := t - _atraso()
+		if tt > .5 and fala == "": fala = falas[tipo].pick_random(); e.p.dizer("“%s”" % fala)
 		if vazio and t >= .80: _tem_v = true
 		if tt >= T_POUSA and not _deu: _deu = true; pousou.emit()
 		if tt >= T_SERVE: _volta()
 	else:
-		var d := rota[ip] - aqui; quer = 1.0
+		var d := rota[ip] - aqui; quer = float(_pode_andar(dt, d))
 		if e.estado == "pe" and _espera < 4 and e.local(e.pos).distance_to(aqui + d.limit_length(.5)) < .62: quer = 0; _espera += dt      # espera que saiam da frente
-		var alvo := atan2(d.x, d.y); ang = rotate_toward(ang, alvo, dt * 3.2); var vira := absf(angle_difference(ang, alvo)); var v := VEL * quer * clampf(1.25 - vira, .0, 1)
-		aqui += d.limit_length(v * dt); quer = v / VEL
+		var alvo := atan2(d.x, d.y); ang = rotate_toward(ang, alvo, dt * 3.2); var vira := absf(angle_difference(ang, alvo)); var v := vel * quer * clampf(1.25 - vira, .0, 1)
+		aqui += d.limit_length(v * dt); quer = v / vel
 		if d.length() < .03:
 			ip += 1
 			if ip >= rota.size():
 				if estado == "vem": estado = "serve"; t = 0
 				else: some(); entrou.emit(); return
-	_anda = lerpf(_anda, quer, 1 - exp(-dt * 7)); var f0 := int(_fase / PI); _fase += dt * VEL * _anda / .30 * PI / 1.0 * .55
+	_anda = lerpf(_anda, quer, 1 - exp(-dt * 7)); var f0 := int(_fase / PI); _fase += dt * vel * _anda * passada
 	if int(_fase / PI) != f0 and _anda > .3: e.toca_longe(global_position)
 	_pose(dt)
 
+func _pode_andar(_dt: float, _d: Vector2) -> bool: return true
+func _altura(_dt: float) -> float: return .02 if aqui.y > -2 else -e.chao
 func _atraso() -> float: return T_VAZIO if vazio else 0.0
 
 # ------------------------------------------------------------------ corpo
 ## mundo: u para +x local e o para a frente dela (-z) quando ang = 0
 func _pose(dt: float) -> void:
-	var ff: Vector3 = (e.en * cos(ang) + e.eu * sin(ang)).normalized(); var h: float = e.chao + .02 if aqui.y > -2 else 0.0; var s := sin(_fase); global_transform = Transform3D(Basis(Vector3.UP.cross(-ff), Vector3.UP, -ff), e.g(aqui.x, aqui.y, h - e.chao + .010 * absf(cos(_fase)) * _anda) + ff.cross(Vector3.UP) * s * .022 * _anda)
+	var ff: Vector3 = (e.en * cos(ang) + e.eu * sin(ang)).normalized(); var h := _altura(dt); var s := sin(_fase); global_transform = Transform3D(Basis(Vector3.UP.cross(-ff), Vector3.UP, -ff), e.g(aqui.x, aqui.y, h + .010 * absf(cos(_fase)) * _anda) + ff.cross(Vector3.UP) * s * .022 * _anda)
 	var at := _atraso(); var tt := t - at; var baixa := smoothstep(.35, 1.2 if at == 0 else .85, t) - smoothstep(1.6, 2.5, tt) if estado == "serve" else 0.0; var roda := Basis(Vector3.BACK, s * .055 * _anda)
 	_n.saia.basis = Basis(Vector3.BACK, -s * .030 * _anda) * Basis(Vector3.UP, s * .06 * _anda); _n.saia.position.z = .05 * baixa
-	var tr := Transform3D(roda * Basis(Vector3.RIGHT, -.74 * baixa - .03), Vector3(0, CINTURA, .05 * baixa)); _n.tronco.transform = tr
-	var olhar := Basis(Vector3.RIGHT, .50 * baixa - .10 * (1 - baixa)); var pesc := tr * Vector3(0, .48, -.010); var eu_v: Vector3 = global_transform.affine_inverse() * e.p.cam.global_position - pesc; var gira := 0.0
+	var tr := Transform3D(roda * Basis(Vector3.RIGHT, -curva * baixa - .03), Vector3(0, cint, .05 * baixa)); _n.tronco.transform = tr
+	var olhar := Basis(Vector3.RIGHT, .50 * baixa - .10 * (1 - baixa)); var pesc := tr * Vector3(0, pesc_y, -.010); var eu_v: Vector3 = global_transform.affine_inverse() * e.p.cam.global_position - pesc; var gira := 0.0
 	if estado == "serve": gira = clampf(atan2(-eu_v.x, -eu_v.z), -.9, .9) * (smoothstep(.2, .7, tt) * .35 + smoothstep(1.5, 2.0, tt) * .65)
 	_n.cabeca.transform = Transform3D(tr.basis * Basis(Vector3.UP, gira) * olhar, pesc)
-	for k in 2: var sg: float = [1.0, -1.0][k]; var pe: MeshInstance3D = _n[["perna", "perna2"][k]]; pe.position = Vector3(.098 * sg, .80 + .02 * maxf(0, cos(_fase) * sg) * _anda, 0); pe.basis = Basis(Vector3.RIGHT, s * sg * .30 * _anda)
+	_pernas(s, baixa)
 	# bandeja: a frente com as duas maos; ao servir passa para a esquerda
 	var bf := tr * Vector3(0, .085, -.385); var bl := tr * Vector3(-.36, .20, -.16); bandeja.position = bf.lerp(bl, smoothstep(.0, .5, t) - smoothstep(2.4, 3.0, tt) if estado == "serve" else 0.0); var mao_e := bandeja.position + Vector3(-.135, -.012, .055); var mao_d := bandeja.position + Vector3(.135, -.012, .055)
 	if estado in ["vem", "serve"] and not _deu:
@@ -105,8 +112,10 @@ func _pose(dt: float) -> void:
 		if vazio: mao_d = mao_d.lerp(inv * vazio.global_position + pg, smoothstep(.30, .72, t) * (1.0 - smoothstep(1.42, 1.62, t)))
 		mao_d = mao_d.lerp(inv * peca.global_position + pg, smoothstep(.10, .45, tt) * (1.0 - smoothstep(T_POUSA + .05, 2.3, tt)))
 		if tt > .5 and tt < 2.4: mao_d = mao_d.lerp(tr * Vector3(.27, -.05, -.20), smoothstep(T_POUSA + .05, 2.0, tt) * (1 - smoothstep(2.1, 2.4, tt)))
-	_membro(_n.braco, _n.antebraco, tr * OMBRO, mao_d, Vector3(.75, -.55, .45)); _membro(_n.braco2, _n.antebraco2, tr * (OMBRO * Vector3(-1, 1, 1)), mao_e, Vector3(-.75, -.55, .45))
+	_membro(_n.braco, _n.antebraco, tr * omb, mao_d, Vector3(.75, -.55, .45)); _membro(_n.braco2, _n.antebraco2, tr * (omb * Vector3(-1, 1, 1)), mao_e, Vector3(-.75, -.55, .45))
+func _pernas(s: float, _baixa: float) -> void:
+	for k in 2: var sg: float = [1.0, -1.0][k]; var pe: MeshInstance3D = _n[["perna", "perna2"][k]]; pe.position = Vector3(anca.x * sg, anca.y + .02 * maxf(0, cos(_fase) * sg) * _anda, 0); pe.basis = Basis(Vector3.RIGHT, s * sg * .30 * _anda)
 ## poe o cotovelo onde calha, para a mao chegar ao sitio
 func _membro(b: Node3D, a: Node3D, o: Vector3, m: Vector3, para: Vector3) -> void:
-	var d := m - o; var L := clampf(d.length(), .08, BRACO + ANTE - .004); d = d.normalized(); var x := (BRACO * BRACO - ANTE * ANTE + L * L) / (2 * L); var lado := (para - d * para.dot(d)).normalized(); var c := o + d * x + lado * sqrt(maxf(BRACO * BRACO - x * x, 0)); b.transform = Transform3D(_ao_longo(c - o, para), o); a.transform = Transform3D(_ao_longo(o + d * L - c, Vector3.UP), c)
+	var d := m - o; var L := clampf(d.length(), .08, br1 + br2 - .004); d = d.normalized(); var x := (br1 * br1 - br2 * br2 + L * L) / (2 * L); var lado := (para - d * para.dot(d)).normalized(); var c := o + d * x + lado * sqrt(maxf(br1 * br1 - x * x, 0)); b.transform = Transform3D(_ao_longo(c - o, para), o); a.transform = Transform3D(_ao_longo(o + d * L - c, Vector3.UP), c)
 static func _ao_longo(d: Vector3, cima: Vector3) -> Basis: var y := -d.normalized(); var z := (cima - y * cima.dot(y)).normalized(); return Basis(y.cross(z), y, z)

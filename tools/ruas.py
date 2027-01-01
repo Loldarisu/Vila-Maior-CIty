@@ -5,7 +5,7 @@ import json, math, sys, zlib, collections as C
 import numpy as np, shapely
 from shapely.geometry import Polygon, Point, LineString, box
 from PIL import Image, ImageDraw, ImageFont
-import letras
+import letras, muros
 
 PISO, VAO = 2.95, 2.7
 DESVIO = np.array(json.load(open(sys.argv[1], encoding='utf-8')).get('locais_centro_m', [0, 0]), float)       # centro dos locais feitos a mao, quando nao e o centro do mapa
@@ -28,7 +28,7 @@ def tipo_vao(s, parede, b, fl, porta, garagem, v0, vn, lateral, montra):
         if montra: return 5
     k = sorte(s, b + parede * 31, fl, 1)
     if fl > 0 and v0 <= b < v0 + vn: return 3
-    if lateral: return 0 if k < .30 else 4 if k < .48 else 9
+    if lateral: return 0 if k < .42 else 4 if k < .62 else 9
     return 4 if k < .10 else 9 if k > .90 else 0
 
 # ---------------------------------------------------------------- pecas
@@ -61,7 +61,7 @@ def quadro(B, c, ang, w, h, cel, cor=(1, 1, 1, 1)):
 # ---------------------------------------------------------------- casas
 def plano_casa(m, i, ring, sb, piso_n, loja, edge_f):
     """Escolhe material, cores, porta, garagem e varanda. Devolve um dicionario usado nas paredes e nos pormenores."""
-    r = np.random.default_rng([11, i]); c = np.asarray(ring); L = [math.dist(a, b) for a, b in zip(c, np.roll(c, -1, 0))]
+    r = np.random.default_rng([11, m.NUM[i]]); c = np.asarray(ring); L = [math.dist(a, b) for a, b in zip(c, np.roll(c, -1, 0))]
     dist = [edge_f.distance(Point((a + b) / 2)) for a, b in zip(c, np.roll(c, -1, 0))]
     boas = [k for k in range(len(c)) if L[k] > 3.4]; fr = min(boas, key=lambda k: dist[k]) if boas else -1
     k = r.random(); mat = 1 if k < .11 else 2 if k < .27 else 3 if k < .36 else 4 if k < .39 else 5 if k < .60 else 0      # 0 reboco 1 pedra 2 azulejo 3 dois tons 4 tijolo por acabar 5 moderna
@@ -88,6 +88,7 @@ def paredes(m, B, ring, y0, eave, p, base):
         r = Ref(a, b, base); (c1, c2, c3), lat, mon = cor_parede(p, k); n = np.array([r.n[0], 0, r.n[1]])
         B['fachada'].quad((b[0], y0, b[1]), (a[0], y0, a[1]), (a[0], eave, a[1]), (b[0], eave, b[1]), n, uv=((L, y0 - base), (0, y0 - base), (0, H), (L, H)), u2=(Lc, H + 100 * (lat + 2 * mon)), col=(c1, c2, c3, (p['sb'] + .25) / 255))
         if p['dist'][k] < 45 and L > 1.2 and m.detalhado(*a): pormenores(m, B, r, Lc, H, p, k, lat, mon)
+def _chao(m, r, us, o, v): return min([v, *(float(m.bil(m.H, x, z)) - y - .08 for x, y, z in (r.p(u, 0, o) for u in us))])      # o degrau e o tubo da chuva chegam ao chao, mesmo onde o terreno desce
 def pormenores(m, B, r, Lc, H, p, k, lat, mon):
     D = B['detalhe']; rr = p['r']; fr = k == p['frente']; nb = vaos(Lc); wid = int(math.floor(Lc * 20 + .5)); s = p['sb']; mat = p['mat']; peito = GRANITO if mat in (0, 1, 2) and sorte(s, 0, 0, 2) < .7 else BRANCO
     if nb and H > 2:
@@ -98,11 +99,11 @@ def pormenores(m, B, r, Lc, H, p, k, lat, mon):
                 if t == 0: caixa(D, r, u - .74, u + .74, v + .875, v + .94, -.02, .075, peito, 0, 'fcb')
                 if t == 4: caixa(D, r, u - .36, u + .36, v + 1.36, v + 1.41, -.02, .06, peito, 0, 'fcb')
                 if t == 1:
-                    caixa(D, r, u - .8, u + .8, -.6, .02, 0, .42, GRANITO, 0, 'fced')
+                    caixa(D, r, u - .8, u + .8, _chao(m, r, (u - .8, u + .8), .42, -.6), .02, 0, .42, GRANITO, 0, 'fced')
                     if p['vn'] == 0 and rr.random() < .55 and not mon: caixa(D, r, u - .95, u + .95, 2.42, 2.54, 0, .85, BRANCO, 0, 'fcbed')
                     caixa(D, r, u + .74, u + .83, 1.82, 1.98, 0, .10, (.30, .30, .30), .2, 'fced')      # candeeiro da porta
     if fr:
-        for u in ((.12,), (r.L - .12,), (.12, r.L - .12))[int(rr.integers(3))]: caixa(D, r, u - .04, u + .04, -.3, H - .1, .01, .09, BRANCO if mat != 5 else (.35, .36, .37), .1, 'fed')
+        for u in ((.12,), (r.L - .12,), (.12, r.L - .12))[int(rr.integers(3))]: caixa(D, r, u - .04, u + .04, _chao(m, r, (u,), .09, -.3), H - .1, .01, .09, BRANCO if mat != 5 else (.35, .36, .37), .1, 'fed')
         if p['vn'] and H > 5: varanda(B, r, Lc / nb * p['v0'] + .25, Lc / nb * (p['v0'] + p['vn']) - .25, PISO, p)
         if mon: toldo(D, r, rr, H)
         elif rr.random() < .6: caixa(D, r, *(lambda u: (u, u + .32))(min(r.L - .6, .5)), 1.1, 1.55, 0, .09, (.62, .63, .62), .1, 'fced')      # contador da luz
@@ -185,26 +186,27 @@ def no_telhado(B, g, ye, p, m):
         caixa(D, R, -.3, .7, 0, .02, -.01, .01, INOX, .6, 'ftcb')
 
 # ---------------------------------------------------------------- muros
-def muro(m, seg, hgt, estilo, rr):
-    """Capeamento e gradeamento sobre um muro ja construido por wall_line."""
-    c = np.array(LineString(seg.coords).simplify(.05).segmentize(2.2).coords); 
-    if len(c) < 2: return
-    _, nn = m.frame(c); y = m.bil(m.H, c[:, 0], c[:, 1]) + hgt; B = m.chunks[m.cid(*c[len(c) // 2])]; cap = m.detalhado(*c[0]) and (estilo == 'muro_reboco' or rr.random() < .5); cor = GRANITO if rr.random() < .65 else (.74, .72, .68)
-    grade = hgt < 1.0 and rr.random() < .62; fer = FERRO[rr.randrange(len(FERRO))]; s = 0
-    for i in range(len(c) - 1):
-        L = math.dist(c[i], c[i + 1]); e = .165; q = lambda j, o, h: (c[j][0] + nn[j][0] * o, y[j] + h, c[j][1] + nn[j][1] * o)
-        if cap:
-            D = B['detalhe']; n3 = np.array([nn[i][0], 0, nn[i][1]]); k = (*cor, 0)
-            face(D, (q(i, -e, .05), q(i + 1, -e, .05), q(i + 1, e, .05), q(i, e, .05)), (0, 1, 0), k); face(D, (q(i, e, -.03), q(i + 1, e, -.03), q(i + 1, e, .05), q(i, e, .05)), n3, k); face(D, (q(i, -e, -.03), q(i + 1, -e, -.03), q(i + 1, -e, .05), q(i, -e, .05)), -n3, k)
-        if grade: face(B['gradil'], (q(i, 0, .05), q(i + 1, 0, .05), q(i + 1, 0, .8), q(i, 0, .8)), (nn[i][0], 0, nn[i][1]), (*fer, 1), ((s, 0), (s + L, 0), (s + L, 1), (s, 1)))
-        s += L
+def muro(m, w, hgt, estilo, rr):
+    """Capeamento e gradeamento sobre um muro de wall_line, quando ele ja estiver ligado aos outros e construido."""
+    if w is None: return
+    if m.ADIAR: m.depois(lambda: muro(m, w, hgt, estilo, rr)); return
+    cap = m.detalhado(*w.coords[0]) and (estilo == 'muro_reboco' or rr.random() < .5); cor = GRANITO if rr.random() < .65 else (.74, .72, .68); grade = hgt < 1.0 and rr.random() < .62; fer = FERRO[rr.randrange(len(FERRO))]
+    for z in muros.de(w):
+        B = m.chunks[m.cid(*z.nos[len(z.nos) // 2][0])]; e = z.e / 2 + .035; q = lambda j, o, h: (z.nos[j][0][0] + z.nos[j][1][0] * o, z.nos[j][2] + hgt + h, z.nos[j][0][1] + z.nos[j][1][1] * o)
+        for i in range(len(z.nos) - 1):
+            s, t = z.nos[i][3], z.nos[i + 1][3]; d = z.nos[i + 1][0] - z.nos[i][0]; d = d / max(np.hypot(*d), 1e-9); n3 = np.array([-d[1], 0, d[0]])
+            if cap:
+                D = B['detalhe']; k = (*cor, 0)
+                face(D, (q(i, -e, .05), q(i + 1, -e, .05), q(i + 1, e, .05), q(i, e, .05)), (0, 1, 0), k); face(D, (q(i, e, -.03), q(i + 1, e, -.03), q(i + 1, e, .05), q(i, e, .05)), n3, k); face(D, (q(i, -e, -.03), q(i + 1, -e, -.03), q(i + 1, -e, .05), q(i, -e, .05)), -n3, k)
+            if grade: face(B['gradil'], (q(i, 0, .05), q(i + 1, 0, .05), q(i + 1, 0, .8), q(i, 0, .8)), n3, (*fer, 1), ((s, 0), (t, 0), (t, 1), (s, 1)))
 FERRO = [(.045, .045, .05), (.045, .045, .05), (.05, .14, .08), (.78, .78, .76), (.20, .09, .05), (.24, .25, .26)]
 def portao(m, a, b, hgt, rr):
     """Dois pilares e um portao entre dois trocos de muro; um em cada quatro fica aberto para dentro."""
     L = math.dist(a, b)
     if not 2.4 < L < 6: return
+    if m.ADIAR: m.PORTAO_P += [a, b]; m.depois(lambda: portao(m, a, b, hgt, rr)); return
     ONDE['portao'].append((float(a[0]), float(a[1]), 0.))
-    a, b = np.asarray(a, float), np.asarray(b, float); ya, yb = (float(m.bil(m.H, *p)) for p in (a, b)); B = m.chunks[m.cid(*((a + b) / 2))]; h = max(hgt, 1.15) + .22; cor = GRANITO if rr.random() < .6 else BRANCO
+    a, b = np.asarray(a, float), np.asarray(b, float); ya, yb = (muros.cota(m, p) for p in (a, b)); B = m.chunks[m.cid(*((a + b) / 2))]; h = max(hgt, 1.15) + .22; cor = GRANITO if rr.random() < .6 else BRANCO
     for p, y in ((a, ya), (b, yb)):
         r = Ref(p, p + (b - a) / L, y); caixa(B['detalhe'], r, -.19, .19, -.4, h, -.19, .19, cor, 0, 'fted'); caixa(B['detalhe'], r, -.24, .24, h, h + .08, -.24, .24, GRANITO, 0, 'ftcbed')
     if rr.random() < .18: return
@@ -313,10 +315,10 @@ def sinalizacao(m):
 def paragem(m, p, S):
     x, z, a = p['x'], p['z'], p['r']; f = np.array([math.sin(a), math.cos(a)]); lado = np.array([f[1], -f[0]]); y = p['y']; B = m.chunks[m.cid(x, z)]; tubo(B['detalhe'], x, z, y - .3, y + 2.75, .03, INOX, .6, 6); S['paragens'] += 1
     for sg in (1, -1): c = np.array([x, z]) + lado * sg * .045; b = math.atan2(lado[0] * sg, lado[1] * sg); quadro(B['placas'], (c[0], y + 2.45, c[1]), b, .55, .55, cel_sinal('paragem'))      # lida por quem chega dos dois lados
-    q0 = np.array([x, z]) - f * .75; r_ = zlib.crc32(f'{x}{z}'.encode()) % 100      # abrigo atras do poste, de frente para a rua
+    v_ = p.get('lado_abrigo', 0); q0 = np.array([x, z]) + (lado * v_ + f * .3 if v_ else -f * .75); r_ = zlib.crc32(f'{x}{z}'.encode()) % 100      # abrigo atras do poste, de frente para a rua
     corp = Polygon([q0 - lado * 1.8, q0 + lado * 1.8, q0 + lado * 1.8 - f * 1.3, q0 - lado * 1.8 - f * 1.3])
-    if p.get('abrigo') == 'proprio': return       # ja tem um feito a mao
-    if not p.get('abrigo') and (r_ > 55 or m.RALL_D.distance(corp) < .5) or m.BB.intersects(corp) or m.DECKS.intersects(corp) or not m.AREA.contains(corp): return
+    if p.get('abrigo') in ('proprio', 'sem'): return       # ja tem um feito a mao, ou nao cabe (paragens.ajusta)
+    if not p.get('abrigo') and (r_ > 55 or m.RALL_D.distance(corp) < (.3 if v_ else .5)) or m.BB.intersects(corp) or m.DECKS.intersects(corp) or not m.AREA.contains(corp): return
     S['abrigos'] += 1; ONDE['abrigo'].append((float(x), float(z), float(a))); m.OCUPADO.append(corp); D = B['mobil']; r = Ref(q0 - f * 1.3 - lado * 1.7, q0 - f * 1.3 + lado * 1.7, y); 
     if r.n @ f < 0: r = Ref(r.a + r.t * r.L, r.a, y)
     esc = (.16, .17, .18); vid = (.40, .47, .48); caixa(D, r, -.1, r.L + .1, 2.3, 2.42, -.05, 1.4, esc, .3, 'ftcbed'); caixa(D, r, 0, r.L, .25, 2.1, 0, .03, vid, .9, 'ftc')

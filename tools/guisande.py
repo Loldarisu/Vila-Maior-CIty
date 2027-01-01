@@ -172,17 +172,18 @@ def _campo(m):
     q = [np.array(P(*k)) for k in ((-4.9, -8.6), (-3.3, -8.6))]; r = lado(*q, y, E); _b(m, r, 0, r.L, -.3, 1.75, -1.3, 0, BLOCO, 'fted'); _chapa(m, r.p(-.2, 1.9, .3), r.p(r.L + .2, 1.9, .3), r.p(r.L + .2, 1.75, -1.4), r.p(-.2, 1.75, -1.4), (.45, .24, .15))       # casota do canto
 def _rua(m):
     """Rua do Guisande Futebol Clube: muro de blocos do lado norte, ja perto do campo, e marcos brancos do lado sul."""
-    r = FC[0]; s = np.arange(0, r.L, 2.6); x = np.c_[np.interp(s, r.t, r.xz[:, 0]), np.interp(s, r.t, r.xz[:, 1])]; _, n = m.frame(x); n = n * np.where(n[:, 1] < 0, 1, -1)[:, None]; ox = X((0, 0))[0, 0]; vias = m.RALL.buffer(.25)
+    r = FC[0]; s = np.arange(0, r.L, 2.6); x = np.c_[np.interp(s, r.t, r.xz[:, 0]), np.interp(s, r.t, r.xz[:, 1])]; _, n = m.frame(x); n = n * np.where(n[:, 1] < 0, 1, -1)[:, None]; ox = X((0, 0))[0, 0]; vias = m.RALL.buffer(.25); Y = m.muros.rua(m, x + n * (r.w / 2 + 1.))
     for i in range(len(s) - 1):
         a, b = x[i] + n[i] * (r.w / 2 + 1.), x[i + 1] + n[i + 1] * (r.w / 2 + 1.); k = x[i][0] - ox
-        if -335 < k < -262 and not LineString([a, b]).intersects(vias): murete(m, a, b, min(_y(m, a), _y(m, b)) - .7, _y(m, a) + 1.15, _y(m, b) + 1.15, BLOCO, .2)
+        if -335 < k < -262 and not LineString([a, b]).intersects(vias): murete(m, a, b, min(_y(m, a), _y(m, b)) - .7, Y(a) + 1.15, Y(b) + 1.15, BLOCO, .2)
         if -520 < k < -350 and i % 3 == 0: p = x[i] - n[i] * (r.w / 2 + .8); y = _y(m, p); q = Ref(p - [.07, 0], p + [.07, 0], y); D = _D(m, q); caixa(D, q, 0, .14, -.2, .75, -.07, .07, (.84, .84, .81), .1, 'fcted')
 def _berma(m):
     """Murete baixo de blocos do lado de fora da rua, a poente e a norte."""
     vias = m.RALL.buffer(.5); L = shapely.union_all([r.g.buffer(r.w / 2 + 1.5, quad_segs=6) for r in VOLTA]); L = max(m.polys(L.union(FORA)), key=lambda q: q.area).exterior; N = round(L.length / 3); A = np.array([L.interpolate(L.length * k / N).coords[0] for k in range(N + 1)])
+    Y = m.muros.rua(m, A)
     for a, b in zip(A[:-1], A[1:]):
         u, v = UV((a + b) / 2)
-        if (u < 0 and v < 62 or v < 0 and u < 100) and not LineString([a, b]).intersects(vias): murete(m, a, b, min(_y(m, a), _y(m, b)) - .7, _y(m, a) + .65, _y(m, b) + .65, (.70, .69, .65), .2)
+        if (u < 0 and v < 62 or v < 0 and u < 100) and not LineString([a, b]).intersects(vias): murete(m, a, b, min(_y(m, a), _y(m, b)) - .7, Y(a) + .65, Y(b) + .65, (.70, .69, .65), .2)
 def exteriores(m, CHAO):
     if not feito(m): return
     C = _patio(m); _muros(m, C); _portao(m, C); _campo(m); _peao(m); _berma(m); _rua(m); m.drape(ILHA.difference(CAPELA.buffer(-.1)), 'detalhe', .05, attr=lambda v: (.74, .73, .69, 0)); [_luz(m, P(u, v)) for u, v in ((-3.4, 77.5), (74.3, 79), (112, 77), (8, -9.6), (90.5, -9.), (116.5, 40))]; m.OCUPADO += [FORA, ILHA]

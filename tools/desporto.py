@@ -98,7 +98,7 @@ def _baliza(m, c, d, y, cor, larg=3., alt=2.):
     caixa(M, r, -.05, larg + .05, alt - .05, alt + .05, -.05, .05, cor, .2, 'ftcbed'); k = (.75, .78, .76, 1)
     for g in (1, -1): face(B['gradil'], (r.p(0, 0, -s * 1.1), r.p(larg, 0, -s * 1.1), r.p(larg, alt, 0), r.p(0, alt, 0)), r.d3(0, .4 * g, -s * g), k, ((0, 0), (larg * 1.2, 0), (larg * 1.2, 1), (0, 1)))
 def _muro(m, pts, alto, cor, fundo=1.2, passo=3.):
-    c = np.array(LineString(pts).segmentize(passo).coords); h = np.array([_y(m, p) for p in c]) + alto; [murete(m, a, b, min(_y(m, a), _y(m, b)) - fundo, u, v, cor) for a, b, u, v in zip(c[:-1], c[1:], h[:-1], h[1:]) if math.dist(a, b) > .1]
+    c = np.array(LineString(pts).segmentize(passo).coords); h = m.muros.liso(m, c, alto) + alto; [murete(m, a, b, min(_y(m, a), _y(m, b)) - fundo, u, v, cor) for a, b, u, v in zip(c[:-1], c[1:], h[:-1], h[1:]) if math.dist(a, b) > .1]
 def _painel(m, a, b, v0, v1, y, cor, tx='', ct=(.10, .12, .16)):
     r = Ref(np.asarray(a, float), np.asarray(b, float), y); D_ = m.chunks[m.cid(*r.a)]['detalhe']; caixa(D_, r, 0, r.L, v0, v1, -.02, .02, cor, .1, 'ftcbed'); tx and [_placa(m, *r.p(r.L / 2, (v0 + v1) / 2, .04 * s), r.n * s, r.L * .85, (v1 - v0) * .5, tx, cor, ct) for s in (1, -1)]
 LETRAS = {'V': [((0, 1), (.4, 0), (.8, 1))], 'I': [((.15, 0), (.15, 1))], 'L': [((.05, 1), (.05, 0), (.6, 0))], 'A': [((0, 0), (.4, 1), (.8, 0)), ((.2, .38), (.6, .38))], 'M': [((0, 0), (.08, 1), (.45, .4), (.82, 1), (.9, 0))], 'O': [((.4, 0), (.05, .25), (.05, .75), (.4, 1), (.75, .75), (.75, .25), (.4, 0))], 'R': [((.05, 0), (.05, 1), (.55, .95), (.6, .6), (.05, .5), (.65, 0))]}

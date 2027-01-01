@@ -140,7 +140,7 @@ def _corredoura(m, B):
         else: [_quad(D, r, u, .9, 1.4, 1.3, 2, 1) for r in R if r.L > 6 and r.n[1] > 0 for u in np.arange(1.5, r.L - 2, 3.4)]
 # ---------------------------------------------------------------- a volta das casas
 def _muro(m, pts, alto, cor_, e=.24, fundo=1., passo=3., camada=None):
-    c = np.array(LineString(pts).segmentize(passo).coords); h = np.array([_y(m, p) for p in c]) + alto; [murete(m, a, b, min(_y(m, a), _y(m, b)) - fundo, u, v, cor_, e) for a, b, u, v in zip(c[:-1], c[1:], h[:-1], h[1:]) if math.dist(a, b) > .1]
+    c = np.array(LineString(pts).segmentize(passo).coords); h = m.muros.liso(m, c, alto) + alto; [murete(m, a, b, min(_y(m, a), _y(m, b)) - fundo, u, v, cor_, e) for a, b, u, v in zip(c[:-1], c[1:], h[:-1], h[1:]) if math.dist(a, b) > .1]
 def _pedra_solta(m, pts, alto): 
     for l in m.lines(LineString(pts).difference(ruas.alarga(m, .1))): m.wall_line(np.array(l.coords), alto, 'muro_pedra', (.86, .76, .62), .4); m.WV.append(l)
 def _ripas(D, a, b, y0, y1, h, cor_=(.88, .88, .89), p=.14):
@@ -156,7 +156,8 @@ def _ext_ced(m, CHAO):
     for a, b, tipo in ((K[0], K[1], 0), (K[1], K[2], 1), (K[2], K[3], 0), (K[3], K[4], 0), (K[4], K[5], 2), (K[6], K[7], 3), (K[7], K[8], 0)):
         D = m.chunks[m.cid(*a)]; ya, yb = _y(m, a), _y(m, b); n = max(1, round(math.dist(a, b) / 2.6)); P = [a + (b - a) * k / n for k in range(n + 1)]
         if tipo == 0:
-            for p, q in zip(P[:-1], P[1:]): u, v = _y(m, p) + .62, _y(m, q) + .62; murete(m, p, q, min(u, v) - 1.6, u, v, BL, .2); _ripas(D['detalhe'], p, q, u + .03, v + .03, .62)
+            Y = m.muros.rua(m, P)
+            for p, q in zip(P[:-1], P[1:]): u, v = Y(p) + .62, Y(q) + .62; murete(m, p, q, min(u, v) - 1.6, u, v, BL, .2); _ripas(D['detalhe'], p, q, u + .03, v + .03, .62)
         elif tipo in (1, 2): _ripas(D['mobil'], a, b, ya + .06, yb + .06, 1.25 if tipo == 1 else 1.4, p=.12)
         else:       # portao verde em chapa, duas folhas
             for p, d in ((a, np.array([.1, -1.])), (b, np.array([.35, -.95]))):

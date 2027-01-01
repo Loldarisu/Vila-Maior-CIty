@@ -38,6 +38,7 @@ def _contorno(m):
 def passeios(m):
     if not feito(m): return Polygon()
     C = _contorno(m); return shapely.union_all([q for q in m.polys(C.buffer(3.4).difference(C.buffer(-.05)).difference(m.RALL)) if q.area > 1])
+def rebaixos(m): return [R(PORTAO_U[0] - .4, PORTAO_U[1] + .4, 84.9, 88.6)] if feito(m) else []       # passeio rebaixado a frente do portao
 def limpo(): return FORA.buffer(2.4)
 def edificios(m, bld): pass
 def relevo(m):
@@ -59,6 +60,8 @@ def _terreno(m, C):
     def nos(q): o = np.zeros(h.shape, bool); o[:-1, :-1] |= q; o[1:, :-1] |= q; o[:-1, 1:] |= q; o[1:, 1:] |= q; return o
     fixo = nos(shapely.intersects(via, cel)); fora = nos(~shapely.contains(C, cel)); q = np.stack([x - O[0], z - O[1]], -1); u, v = q @ T, q @ E
     alvo = np.where((v > 68.3) & (u < 13), _patio(u), Y0); encosta = (v > 78.4) & (u > 70) | (u > 110) & (v > 71); alvo = np.where(encosta, np.maximum(h, Y0), alvo)
+    # no portao o patio sobe a altura da rua em 7 m: o passeio ficava 20 cm acima do patio e o carro batia nele ao sair
+    gu = sum(PORTAO_U) / 2; rua_y = float(m.bil(m.H, *P(gu, 87.5)[:, None])[0]); w = np.clip((v - 77.5) / 6, 0, 1) * np.clip(1 - (np.abs(u - gu) - 3.2) / 2.6, 0, 1); alvo = alvo + np.maximum(rua_y - alvo, 0) * w * w * (3 - 2 * w)
     livre = shapely.contains_xy(perto, x, z) & ~fixo; h = np.where(livre, np.where(fora, np.minimum(h, alvo), alvo), h); m.H[s] = h
 
 def _chao(m, p):

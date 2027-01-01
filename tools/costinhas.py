@@ -39,7 +39,7 @@ def exteriores(m, CHAO=None):
     e = Ref(np.array(r.p(0, 0, -2.))[[0, 2]], np.array(r.p(0, 0, 0))[[0, 2]], y); e = e if e.n @ r.t < 0 else Ref(np.array(r.p(0, 0, 0))[[0, 2]], np.array(r.p(0, 0, -2.))[[0, 2]], y); caixa(D, e, .6, 1.4, .62, 2.55, 0, .03, (.84, .84, .82), .2, 'fcbed'); caixa(D, e, 1.28, 1.33, 1.5, 1.7, .03, .07, PT, .3)
     # muro baixo em blocos de cimento por tras, com falhas
     for a, b, h in ((4, 13, .5), (13, 24, .62), (24.6, 37, .55), (37, 45, .45)):
-        c = np.array(LineString([Q(a, 9.2), Q(b, 9.2)]).segmentize(3).coords); [murete(m, p, q, min(_y(m, p), _y(m, q)) - .5, _y(m, p) + h, _y(m, q) + h, (.50, .49, .46), .2) for p, q in zip(c[:-1], c[1:])]
+        c = np.array(LineString([Q(a, 9.2), Q(b, 9.2)]).segmentize(3).coords); Y = m.muros.rua(m, c); [murete(m, p, q, min(_y(m, p), _y(m, q)) - .5, Y(p) + h, Y(q) + h, (.50, .49, .46), .2) for p, q in zip(c[:-1], c[1:])]
     q = Q(32, 6.8); m.props.append(dict(t='carro', x=round(float(q[0]), 2), y=round(_y(m, q) + .05, 2), z=round(float(q[1]), 2), r=round(math.atan2(-T[0], -T[1]), 3), mod=2)); m.OCUPADO.append(BERMA)
 def relvados(m): return []
 def arvores(m): return []

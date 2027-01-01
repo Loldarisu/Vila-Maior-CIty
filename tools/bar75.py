@@ -195,7 +195,7 @@ def _sol4(m, p, cor, a=.3, R=1.9):
         n = np.array([(u[0] + v[0]) / 2 - p[0], 0, (u[1] + v[1]) / 2 - p[1]]); n /= np.linalg.norm(n)
         for s in (1, -1): face(D, ((u[0], y + 2.3, u[1]), (v[0], y + 2.3, v[1]), (p[0], y + 2.95, p[1]), (p[0], y + 2.95, p[1])), (n * .4 + [0, .9, 0]) * s, (*cor, .1)); face(D, ((u[0], y + 2.08, u[1]), (v[0], y + 2.08, v[1]), (v[0], y + 2.3, v[1]), (u[0], y + 2.3, u[1])), n * s, (*[k * .9 for k in cor], .1))
 def _esplanada(m):
-    VM = (.33, .05, .07); PT_ = (.12, .12, .13); _faixa(m, MURO, .78); c = np.array(FUNDO); [murete(m, a, b, min(_y(m, a), _y(m, b)) - 1, *(_y(m, p) + 1.5 for p in (a, b)), (.62, .63, .63)) for a, b in zip(c[1:-1], c[2:-1])]
+    VM = (.33, .05, .07); PT_ = (.12, .12, .13); _faixa(m, MURO, .78); c = np.array(FUNDO); Y = m.muros.rua(m, c[1:]); [murete(m, a, b, min(_y(m, a), _y(m, b)) - 1, *(Y(p) + 1.5 for p in (a, b)), (.62, .63, .63)) for a, b in zip(c[1:-1], c[2:-1])]
     for k, p in enumerate(J((652, 850), (690, 880), (730, 905), (662, 905), (700, 935), (745, 950), (780, 985), (690, 985), (738, 1002), (775, 1035), (650, 960), (715, 1040))): m.bairros._mesa(m, p, PT_, k * .9)
     for k, p in enumerate(J((745, 1210), (722, 1268), (700, 1325), (655, 1388), (690, 1420))): _sol4(m, p, VM, -.35 + .02 * k); m.bairros._mesa(m, p + [.6, .3], (.55, .07, .08), k * .6)
     for k, p in enumerate(J((682, 832), (752, 900), (796, 968), (820, 1050), (822, 1110), (820, 1165), (806, 1230), (786, 1295), (756, 1355), (715, 1420), (672, 1475))): D = m.chunks[m.cid(*p)]['detalhe']; y = _y(m, p); h = (.2, .9, .3, 1.2, .5, .1, 1., .3, .8, .2, .6)[k]; tubo(D, *p, y - .1, y + h + .1, .09, (.42, .36, .28), 0, 6); m.locais.cica(D, *p, y + h - .1, (1., 1.15, .9)[k % 3])
@@ -210,7 +210,7 @@ def _esplanada(m):
 # ---------------------------------------------------------------- patio do Cafe Dias
 def _murog(m, pts, h=.62, alto=.42):
     """Muro salmao com grade de ferro em cruzes."""
-    c = np.array(LineString(pts).segmentize(2.).coords); y = [_y(m, p) + h for p in c]
+    c = np.array(LineString(pts).segmentize(2.).coords); y = list(m.muros.liso(m, c, h) + h)
     for a, b, u, v in zip(c[:-1], c[1:], y[:-1], y[1:]):
         murete(m, a, b, min(u, v) - h - 1, u, v, SALM); D = m.chunks[m.cid(*a)]['detalhe']; r = Ref(a, b, 0); H = lambda x: u + (v - u) * x / r.L; n = max(1, round(r.L / .5))
         def barra(x0, v0, x1, v1, e=.014):

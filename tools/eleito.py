@@ -256,10 +256,10 @@ def exteriores(m, CHAO):
     def mur(a, b, h, cor, sebe=0., ferro=None):
         for l in m.lines(LineString(V(a, b)).difference(perto.union(casas))):
             if l.length < 1.2: continue
-            c = np.array(l.segmentize(6).coords)
-            for p, q in zip(c[:-1], c[1:]):
-                murete(m, p, q, min(_y(m, p), _y(m, q)) - .5, _y(m, p) + h, _y(m, q) + h, cor)
-                if ferro: rr = Ref(p, q, 0); D = m.chunks[m.cid(*p)]['detalhe']; [tubo(D, *(p + rr.t * u), _y(m, p + rr.t * u) + h, _y(m, p + rr.t * u) + h + .6, .018, ferro, .2, 4) for u in np.arange(.1, rr.L, .3)]; [face(D, [(p[0], _y(m, p) + h + v, p[1]), (q[0], _y(m, q) + h + v, q[1]), (q[0], _y(m, q) + h + v + .04, q[1]), (p[0], _y(m, p) + h + v + .04, p[1])], (*(rr.n * w)[:1], 0, (rr.n * w)[1]), (*ferro, .2)) for v in (.1, .56) for w in (1, -1)]
+            c = np.array(l.segmentize(6).coords); base = m.muros.liso(m, c, h)
+            for p, q, yp, yq in zip(c[:-1], c[1:], base[:-1], base[1:]):
+                murete(m, p, q, min(_y(m, p), _y(m, q)) - .8, yp + h, yq + h, cor)
+                if ferro: rr = Ref(p, q, 0); H_ = lambda u: yp + (yq - yp) * u / rr.L; D = m.chunks[m.cid(*p)]['detalhe']; [tubo(D, *(p + rr.t * u), H_(u) + h, H_(u) + h + .6, .018, ferro, .2, 4) for u in np.arange(.1, rr.L, .3)]; [face(D, [(p[0], yp + h + v, p[1]), (q[0], yq + h + v, q[1]), (q[0], yq + h + v + .04, q[1]), (p[0], yp + h + v + .04, p[1])], (*(rr.n * w)[:1], 0, (rr.n * w)[1]), (*ferro, .2)) for v in (.1, .56) for w in (1, -1)]
     T5 = (.40, .15, .10); [mur(*q) for q in (((632, 372), (668, 462), .7, (.72, .69, .60), 0, (.34, .10, .08)), ((688, 458), (766, 440), .7, (.72, .69, .60), 0, (.34, .10, .08)), ((702, 455), (724, 535), .75, T5), ((753, 560), (772, 628), .75, T5), ((872, 990), (898, 1090), .6, BRC), ((901, 1096), (925, 1195), .8, BRC, 0, BRC), ((820, 760), (848, 872), .7, BRC, 0, CZE), ((462, 670), (478, 755), .5, AZJ), ((395, 480), (430, 610), .35, AZJ))]
     sb = lambda a, b, h, w: (lambda q: perto.union(casas).intersects(LineString(q)) or jardins._sebe(m, q[0], q[1], h, w, rng))(V(a, b))
     [sb(*q) for q in (((708, 470), (724, 525), .9, .9), ((760, 566), (775, 616), .9, .9), ((345, 285), (354, 315), 1.4, 1.3), ((362, 345), (369, 368), 1.4, 1.3), ((378, 408), (384, 430), 1.2, 1.2), ((405, 505), (409, 520), 1.1, 1.1), ((418, 552), (422, 566), 1.1, 1.1), ((560, 1000), (566, 1025), .8, .8), ((880, 1025), (886, 1045), 1.3, 1.2))]

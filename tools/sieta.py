@@ -104,7 +104,8 @@ def exteriores(m, CHAO=None):
     P = _muro(m); pat = _patio(m); rng = np.random.default_rng(5); t = (P[-1] - P[0]) / math.dist(P[0], P[-1]); n = np.array([-t[1], t[0]]); n = n if n @ (TD - D_) > 0 else -n; D = m.chunks[m.cid(*P[4])]['detalhe']
     m.drape(pat.buffer(-.05), 'detalhe', .045, attr=_cor((.56, .55, .52)))
     # muro baixo da rua com o portao cinzento de correr
-    for k in range(3, 8): murete(m, P[k], P[k + 1], min(_y(m, P[k]), _y(m, P[k + 1])) - .6, _y(m, P[k]) + .85, _y(m, P[k + 1]) + .85, CLARO, .2)
+    Y = m.muros.rua(m, P[3:9])
+    for k in range(3, 8): murete(m, P[k], P[k + 1], min(_y(m, P[k]), _y(m, P[k + 1])) - .6, Y(P[k]) + .85, Y(P[k + 1]) + .85, CLARO, .2)
     for p, h in ((P[0], 1.25), (P[3], 1.45), (P[8], 1.45)): r = Ref(p - t * .25, p + t * .25, _y(m, p)); caixa(m.chunks[m.cid(*p)]['muro_reboco'], r, 0, .5, -.6, h, -.16, .16, CLARO, .2, 'fcted')
     q0, q1 = P[0] + t * .25 + n * .25, P[3] - t * .25 + n * .25; r = Ref(q0, q1, max(_y(m, q0), _y(m, q1)) + .06); caixa(D, r, 0, r.L, 0, 1.2, -.03, .03, CHAPA, .4); [caixa(D, r, u, u + .04, .02, 1.18, -.045, .045, (.32, .35, .38), .4, 'fbed') for u in np.arange(.4, r.L, .8)]
     r = lado(P[7], P[8], _y(m, P[8]), -n); [caixa(D, r, r.L - 1.35 + a, r.L - 1.35 + a + .5, .25, .72, .1, .13, (.20, .20, .20), .2, 'fcbed') for a in (0, .58)]      # caixas de correio e contador
