@@ -94,3 +94,71 @@ func peso(op) -> void:
 		g.visible = com; for n in 2: await t.get_tree().process_frame
 		r[com] = [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)]
 	print("foto peso %d pessoas, com %s, sem %s (triangulos, chamadas)" % [g.vivas.size(), r[true], r[false]])
+## portas: que portas usam as casas e lojas, e que lojas ficam sem entrada
+func portas(_op) -> void:
+	for n in ["Docinho", "Jardim Bar", "Ritual"]:
+		var c := {}; var mas := []
+		await vai(cafe(n), 8.6); await t.passos(1500)
+		for s in g._casas.values() + g.cels.values().reduce(func(a, k): return a + k.sitios, []):
+			if not s.pronto: continue
+			var k: String = ("casa" if s.tipo == "casa" else "loja") + (" ma" if s.mau else " sem porta" if not s.parede else " porta do mapa" if s.medida != Vector2(1.0, 2.1) else " empregado" if s.empregado else " porta nova"); c[k] = c.get(k, 0) + 1
+			if s.mau or k == "loja porta nova": mas.append("%s %s %s %s" % [k, s.nome, s.porta.round(), s.n.snappedf(.1)])
+		print(n, " ", c, "\n   ", "\n   ".join(mas))
+## lojas [parte de]: a entrada de todas as lojas do mapa. LOJA ma: fica sem pessoas
+func lojas(op) -> void:
+	var l := []; for k in g._sit: l.append_array(g._sit[k])
+	l.sort_custom(func(a, b): return a[0].x < b[0].x); var c := {}; var d := l.size() * int(op[0]) / int(op[1]); var f := l.size() * (int(op[0]) + 1) / int(op[1]); g.ligar(false)
+	for a in l.slice(d, f):
+		var q := Vector3(a[0].x, a[0].y, a[0].z); var r: Dictionary = p.mundo.estrada_proxima(q, 60); p.carro.freeze = true; p.carro.global_position = (r.p if r else q) + Vector3(0, 1, 0); await t._carregado(p.carro.global_position); await t.passos(4)
+		for n in 60:
+			if g._mapa_pronto(q): break
+			await t.passos(4)
+		var s := Pessoas.Sitio.new(); s.nome = a[1]; s.tipo = a[2]; s.n = Vector3(sin(a[0].r), 0, cos(a[0].r)); s.porta = q; 
+		if op.size() > 2: _procura(s, op[2]); continue
+		g._ver_sitio(s); var k := "ma" if s.mau else "porta do mapa" if s.medida != Vector2(1.0, 2.1) else "empregado" if s.empregado else "porta nova"; c[k] = c.get(k, 0) + 1
+		print("LOJA %s | %s %s %s pronto %s" % [k, s.nome, q.round(), g._portas_perto(Vector2(q.x, q.z), 9).size(), g._mapa_pronto(q)])
+	if op.size() > 2: FileAccess.open(op[2], FileAccess.WRITE).store_string(JSON.stringify(_feitas))
+	print("LOJA total ", c)
+## entradas: com um ficheiro no fim, "lojas 0 3 /tmp/e0.json" procura a porta de cada loja e o caminho ate a rua numa grelha de 40 cm. Juntar os ficheiros em jogo/pessoas/entradas.json (tools/juntar_entradas.py)
+var _feitas := {}
+const G := .4
+func _procura(s, _f: String) -> void:
+	var pts := []; var q: Vector3 = s.porta; var pl := Vector2(q.x, q.z)
+	for a in g._portas_perto(pl, 12): if a[1].dot(s.n) > .5: pts.append([a[0] + a[1] * .45, a[1], a[2], a[3], a[0].distance_to(q) * .5])
+	var l: Vector3 = s.n.cross(Vector3.UP)
+	for d in [0.0, 1.5, -1.5, 3.0, -3.0, 5.0, -5.0]:      # parede por baixo do letreiro
+		for fora in [1.6, 3.5]:
+			var a: Vector3 = q + l * d + s.n * fora; a.y = maxf(p.mundo.altura(a.x, a.z), q.y - 4.5); a.y = g._solo(a); var h: Dictionary = g._raio(a + Vector3.UP * 1.1, a + Vector3.UP * 1.1 - s.n * (fora + 5)); var h2: Dictionary = g._raio(a + Vector3.UP * 1.8, a + Vector3.UP * 1.8 - s.n * (fora + 5))
+			if h and h2 and absf(h.normal.y) < .2 and h.position.distance_to(h2.position) < .9: var n2: Vector3 = Pessoas._plano(h.normal) * (1.0 if h.normal.dot(s.n) > 0 else -1.0); pts.append([Vector3(h.position.x, a.y, h.position.z) + n2 * .44, n2, 1.0, 2.1, 3.0 + absf(d)]); break
+	for a in g._portas_perto(pl, 15): if a[1].dot(s.n) <= .5: pts.append([a[0] + a[1] * .45, a[1], a[2], a[3], 9.0 + a[0].distance_to(q)])      # letreiro num poste: a porta mais perto
+	pts.sort_custom(func(a, b): return a[4] < b[4])
+	for c in pts:
+		var f: Vector3 = c[0]; f.y = maxf(f.y, p.mundo.altura(f.x, f.z)); f.y = g._solo(f); if absf(f.y - c[0].y) > .7 or not g._livre(f): continue
+		var cam := _caminho(f, c[1]); if cam.is_empty(): continue
+		var v := [f.x, f.y, f.z, c[1].x, c[1].z, c[2], c[3]]; for z in cam: v.append_array([z.x, z.y, z.z])
+		_feitas[g._chave(s)] = v.map(func(x): return snappedf(x, .001)); print("LOJA feita | %s %s, %d pontos" % [s.nome, q.round(), cam.size()]); return
+	print("LOJA sem caminho | %s %s %d portas" % [s.nome, q.round(), pts.size()])
+func _caminho(f: Vector3, n: Vector3) -> PackedVector3Array:
+	var ini := f + n * .5; ini.y = g._solo(ini); var r := PackedVector3Array(); if not g._reto(f, ini): return r
+	var z := Vector2i.ZERO; var y := {z: ini.y}; var custo := {z: 0.0}; var veio := {}; var feito := {}; var aberto := [z]; var nn := 0
+	while aberto.size() and nn < 5000:
+		nn += 1; var m := 0; for i in aberto.size(): if custo[aberto[i]] < custo[aberto[m]]: m = i
+		var k: Vector2i = aberto[m]; aberto.remove_at(m); feito[k] = true; var o := ini + Vector3(k.x * G, 0, k.y * G); o.y = y[k]; var e: Dictionary = g.rede.perto(o, 1)
+		if e.size() and absf(e.p.y - o.y) < 1.5 and Vector2(e.p.x - o.x, e.p.z - o.z).length() < float(p.mundo.estradas[e.i].w) * .5 + .8:      # chegou a berma
+			var l := [o]
+			while veio.has(k): k = veio[k]; var w := ini + Vector3(k.x * G, 0, k.y * G); w.y = y[k]; l.append(w)
+			l.reverse(); var i := 0; r.append(l[0])
+			while i < l.size() - 1:
+				var j := l.size() - 1
+				while j > i + 1 and not g._reto(l[i], l[j]): j -= 1
+				r.append(l[j]); i = j
+			return r
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]:
+			var b: Vector2i = k + d; if feito.has(b) or b.length() * G > 45: continue
+			var c: float = custo[k] + d.length(); if custo.get(b, 1e9) <= c: continue
+			if not y.has(b):
+				var w := ini + Vector3(b.x * G, 0, b.y * G); w.y = o.y; w.y = g._solo(w); if not g._livre(w): feito[b] = true; continue
+				y[b] = w.y
+			if absf(y[b] - o.y) > .34: continue
+			custo[b] = c; veio[b] = k; if b not in aberto: aberto.append(b)
+	return r
