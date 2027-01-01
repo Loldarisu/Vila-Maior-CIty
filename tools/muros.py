@@ -1,7 +1,7 @@
 """Muros direitos. Pedido pelo dono do projeto a 01/01/2027: o topo dos muros copiava cada alto e baixo do terreno, os cantos ficavam mais finos, um muro acabava a um palmo do outro ou da casa e havia muros por cima de muros.
 Os muros automaticos (frente, vistos na fotografia, entre vizinhos e da fonte) ficam em lista e so se constroem em fecha(), depois de ligados uns aos outros. Um muro da fila tem topo em trocos direitos que acompanham a inclinacao da rua; a base vai abaixo do ponto mais fundo do terreno.
 Quem poe capas, grades ou portoes em cima de um muro pede a altura a cota() ou a Muro.nos, nunca ao terreno, e faz isso dentro de m.depois()."""
-import math, numpy as np, shapely
+import math, os, numpy as np, shapely
 from scipy.linalg import solveh_banded
 from shapely.geometry import LineString, Point
 BAIXO = .5       # abaixo disto e lancil ou murete: segue o chao
@@ -49,6 +49,11 @@ def liso(m, c, h=1.):
     c = np.asarray(c, float)
     if len(c) < 2 or LineString(c).length < 2: return m.bil(m.H, c[:, 0], c[:, 1])
     x, y, _ = perfil(m, c, h); return np.interp(np.r_[0, np.cumsum(np.hypot(*np.diff(c, axis=0).T))], x, y)
+def rua(m, c, h=1.):
+    """Como liso(), mas devolve uma funcao: a altura da base em qualquer ponto p junto da linha c."""
+    l = LineString(c)
+    if l.length < 2: return lambda p: float(m.bil(m.H, *np.asarray(p, float)))
+    x, y, _ = perfil(m, np.asarray(l.coords), h); return lambda p: float(np.interp(l.project(Point(p)), x, y))
 def cota(m, p):
     """Altura da base do muro no ponto p; sem muro a menos de 40 cm, a do terreno."""
     q = Point(p); M = getattr(m, 'MUR_T', None); g = float(m.bil(m.H, np.array([p[0]]), np.array([p[1]]))[0])
@@ -101,6 +106,7 @@ def fecha(m):
                     if np.hypot(*(r - p)) < CASA: q = r + d * .04; tipo = 'ligados_a_casa'
             if q is None or np.hypot(*(q - p)) < .02 or not via.tira(LineString([p, q])).length > .98 * np.hypot(*(q - p)): continue
             _estica(w, k, q); S[tipo] += 1
+    if os.environ.get('MUROS_DUMP'): import pickle; pickle.dump(dict(H=m.H, X0=m.X0, Z0=m.Z0, G=m.G, muros=[(np.array(w.l.coords), w.h, w.estilo, w.cor, w.e, w.ordem) for w in F]), open(os.environ['MUROS_DUMP'], 'wb'))      # para medir o topo sem gerar o mapa
     for w in F: constroi(m, w)
     alto = [0, 0]       # quebras de mais de 10 cm no topo, medidas de 2,2 em 2,2 m: como era (a copiar o terreno) e como ficou
     for w in F:

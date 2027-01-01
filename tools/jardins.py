@@ -72,8 +72,8 @@ def frente(m, mb):
             while u < a - 1:
                 v = a if a - u < 24 else u + 17; seg = shapely.ops.substring(l, u, v); c = np.array(seg.coords); q = l.interpolate((u + v) / 2)
                 if len(c) < 2 or seg.length < .8: break
-                bi = m.small_i[m.ct_.query((q.x, q.y))[1]]; rr = random.Random(bi * 7 + 1); rr.uniform(12, 21); rr.random(); st = 'muro_pedra' if rr.random() < .42 else 'muro_reboco'; hg = rr.choice([.75, .9, 1.1, 1.4, 1.7]); W = m.wall_line(c, hg, st, m.WALLC[rr.randrange(6)]); m.WV.append(seg); m.ruas.muro(m, W, hg, st, random.Random(bi * 13)); km += seg.length
-                if ant is not None: m.ruas.portao(m, ant, c[0], hg, random.Random(bi * 13)); n += 1
+                bi = m.small_i[m.ct_.query((q.x, q.y))[1]]; rr = random.Random(m.NUM[bi] * 7 + 1); rr.uniform(12, 21); rr.random(); st = 'muro_pedra' if rr.random() < .42 else 'muro_reboco'; hg = rr.choice([.75, .9, 1.1, 1.4, 1.7]); W = m.wall_line(c, hg, st, m.WALLC[rr.randrange(6)]); m.WV.append(seg); m.ruas.muro(m, W, hg, st, random.Random(m.NUM[bi] * 13)); km += seg.length
+                if ant is not None: m.ruas.portao(m, ant, c[0], hg, random.Random(m.NUM[bi] * 13)); n += 1
                 ant = None; m.FRENTE.append((seg, hg, bi)); fim = c[-1]; u = v
             ant = fim if q is not None and b is not None and b - a <= 5.9 else None; s = b if b is not None else s
     m.STATS['muros_da_frente_medidos_m'] = round(km); m.STATS['entradas_medidas'] = n; return mb.difference(zona)
@@ -147,9 +147,9 @@ def exteriores(m):
     # sebes por dentro dos muros da frente, onde a fotografia mostra jardim e nao patio; hortensias encostadas as casas
     RT = STRtree(RE) if RE else None; cheio = STRtree(m.WV); ns = nh = 0
     for seg, hg, bi in m.FRENTE:
-        rr = random.Random(bi * 31 + 3)
+        rr = random.Random(m.NUM[bi] * 31 + 3)
         if RT is None or rr.random() < .45 or seg.length < 4: continue
-        rng = np.random.default_rng(bi); c = np.array(seg.simplify(.3).segmentize(6).coords); alt = hg + .15 + rr.random() * .5; lado = lambda p: m.RALL_D.distance(Point(*p))
+        rng = np.random.default_rng(m.NUM[bi]); c = np.array(seg.simplify(.3).segmentize(6).coords); alt = hg + .15 + rr.random() * .5; lado = lambda p: m.RALL_D.distance(Point(*p))
         for k_, (a, b) in enumerate(zip(c[:-1], c[1:])):
             if math.dist(a, b) < 1.6: continue
             t = (b - a) / math.dist(a, b); n = np.array([-t[1], t[0]]); n = n if lado((a + b) / 2 + n) > lado((a + b) / 2 - n) else -n; a_, b_ = a + n * .62 + t * .25 * (k_ == 0), b + n * .62 - t * .25 * (k_ == len(c) - 2);       # do lado de dentro, longe da rua: a casa mais perto podia ser a do outro lado
@@ -158,9 +158,9 @@ def exteriores(m):
             _sebe(m, a_, b_, alt, .7, rng, (m.muros.cota(m, a), m.muros.cota(m, b))); ns += math.dist(a_, b_)
     for k, g in enumerate(gs):
         if RT is None or g.area < 55 or m.bld[k][1].get('local') or not len(RT.query(g, predicate='dwithin', distance=2.5)): continue
-        rr = random.Random(k * 17 + 5)
+        rr = random.Random(m.NUM[k] * 17 + 5)
         if rr.random() < .5: continue
-        cor = FLOR[rr.randrange(4)]; an = g.buffer(.65, join_style=2).exterior; rng = np.random.default_rng(k); s0 = rr.random() * an.length; feitas = 0
+        cor = FLOR[rr.randrange(4)]; an = g.buffer(.65, join_style=2).exterior; rng = np.random.default_rng(m.NUM[k]); s0 = rr.random() * an.length; feitas = 0
         for j in range(26):
             p = an.interpolate((s0 + j * .95) % an.length)
             if len(RT.query(p, predicate='intersects')) and not (PA is not None and len(PA.query(p, predicate='dwithin', distance=.4))) and m.RALL.distance(p) > 1: _hortensia(m, p.x, p.y, rng, cor); nh += 1; feitas += 1

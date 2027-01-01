@@ -125,12 +125,12 @@ def _volta(m, fora, rng):
     import jardins
     for pts, h, cor, verde in ((ESQ, 1.15, (.72, .65, .53), False), (TOQ, .75, (.56, .55, .53), True)):
         for l in m.lines(LineString(pts).segmentize(3.).difference(fora.union(m.BU.intersection(LineString(pts).buffer(5))))):
-            c = np.array(l.coords)
+            c = np.array(l.coords); Y = m.muros.rua(m, c, h)
             for a, b in zip(c[:-1], c[1:]):
                 if math.dist(a, b) < .3: continue
-                murete(m, a, b, min(_y(m, a), _y(m, b)) - .7, _y(m, a) + h, _y(m, b) + h, cor)
+                murete(m, a, b, min(_y(m, a), _y(m, b)) - .7, Y(a) + h, Y(b) + h, cor)
                 if verde:
-                    r = Ref(a, b, 0); D = m.chunks[m.cid(*a)]['detalhe']; ya, yb = _y(m, a) + h, _y(m, b) + h
+                    r = Ref(a, b, 0); D = m.chunks[m.cid(*a)]['detalhe']; ya, yb = Y(a) + h, Y(b) + h
                     for s in (1, -1): face(D, [(a[0] + r.n[0] * .02 * s, ya, a[1] + r.n[1] * .02 * s), (b[0] + r.n[0] * .02 * s, yb, b[1] + r.n[1] * .02 * s), (b[0] + r.n[0] * .02 * s, yb + 1., b[1] + r.n[1] * .02 * s), (a[0] + r.n[0] * .02 * s, ya + 1., a[1] + r.n[1] * .02 * s)], (r.n[0] * s, 0, r.n[1] * s), (.05, .19, .13, .1))
                     tubo(D, *a, ya, ya + 1.08, .035, (.04, .15, .10), .1)
     for k, p in enumerate(PALMAS):

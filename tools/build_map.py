@@ -784,7 +784,7 @@ def _gasta(g, p):
     h = float(np.clip(h, 2.4, 40)); RNG.integers(len(WALLC)); RNG.uniform(.72, 1.18); RNG.uniform(.9, 1.15); RNG.uniform(.85, 1.2)
     if ind: RNG.integers(4)
     if not ind and a >= 45 and not ch and h > 3 and RNG.random() < .7: RNG.uniform(-1, 1, 2)
-ASPETO = ordem.estados(M_, bld)
+ASPETO = ordem.estados(M_, bld); NUM = ordem.indices(M_, bld)
 vistas.prepara(M_, bld)
 for i, (g, p) in enumerate(bld):
     if i in ASPETO: RNG.bit_generator.state = ASPETO[i]
@@ -869,11 +869,11 @@ for l in lines(mb):
     if l.length < 3: continue
     s = 0.; ant = None
     while s < l.length - 1:
-        q = l.interpolate(s + 3); _, k_ = ct_.query((q.x, q.y)); bi = small_i[k_]; rr = random.Random(bi * 7 + 1); e_ = s + rr.uniform(12, 21)
+        q = l.interpolate(s + 3); _, k_ = ct_.query((q.x, q.y)); bi = small_i[k_]; rr = random.Random(NUM[bi] * 7 + 1); e_ = s + rr.uniform(12, 21)
         if rr.random() < .90:
             seg = substring(l, s, min(e_, l.length)); cs = np.array(seg.coords)
             if len(cs) > 1 and cabe(cs, 2):
-                st = 'muro_pedra' if rr.random() < .42 else 'muro_reboco'; hg = rr.choice([.75, .9, 1.1, 1.4, 1.7]); w_ = wall_line(cs, hg, st, WALLC[rr.randrange(6)]); WV.append(seg); rx = random.Random(bi * 13 + int(s)); ruas.muro(M_, w_, hg, st, rx)
+                st = 'muro_pedra' if rr.random() < .42 else 'muro_reboco'; hg = rr.choice([.75, .9, 1.1, 1.4, 1.7]); w_ = wall_line(cs, hg, st, WALLC[rr.randrange(6)]); WV.append(seg); rx = random.Random(NUM[bi] * 13 + int(s)); ruas.muro(M_, w_, hg, st, rx)
                 if ant is not None: ruas.portao(M_, ant, cs[0], hg, rx); STATS['portoes'] = STATS.get('portoes', 0) + 1
                 ant = cs[-1]
             else: ant = None
@@ -882,7 +882,7 @@ for l in lines(mb):
 # muros entre vizinhos e ao fundo dos terrenos: sem portoes nem pormenores, no estilo da casa a que pertencem; muitos ficam em cimento, por pintar
 _nao = unary_union([BU.buffer(.8), fr_.buffer(.25), track_b, DECKS.buffer(2), LIMPO] + jardins.sem_muro(M_)); _nao = fidelidade.Partido(M_, _nao); _ja = C.defaultdict(list); m1 = mlen; ORDEM = 3; _cel = lambda b: [(i, j) for i in range(int(b[0] // 64), int(b[2] // 64) + 1) for j in range(int(b[1] // 64), int(b[3] // 64) + 1)]
 for bi, q in TERR.items():
-    rr = random.Random(bi * 7 + 1); rr.uniform(12, 21)
+    rr = random.Random(NUM[bi] * 7 + 1); rr.uniform(12, 21)
     if rr.random() >= .90: continue
     st = 'muro_pedra' if rr.random() < .42 else 'muro_reboco'; rr.choice([1]); hg = rr.choice([1., 1.15, 1.3, 1.45, 1.6]); cor_ = WALLC[rr.randrange(6)] if rr.random() < .6 else rr.choice([(.66, .65, .62), (.58, .57, .54), (.74, .71, .65)]); g_ = q.exterior; g_ = _nao.tira(g_)
     qb = q.bounds; perto = [o for o in {id(o): o for k_ in _cel(qb) for o in _ja[k_]}.values() if o[0][0] < qb[2] and o[0][2] > qb[0] and o[0][1] < qb[3] and o[0][3] > qb[1]]

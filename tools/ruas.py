@@ -61,7 +61,7 @@ def quadro(B, c, ang, w, h, cel, cor=(1, 1, 1, 1)):
 # ---------------------------------------------------------------- casas
 def plano_casa(m, i, ring, sb, piso_n, loja, edge_f):
     """Escolhe material, cores, porta, garagem e varanda. Devolve um dicionario usado nas paredes e nos pormenores."""
-    r = np.random.default_rng([11, i]); c = np.asarray(ring); L = [math.dist(a, b) for a, b in zip(c, np.roll(c, -1, 0))]
+    r = np.random.default_rng([11, m.NUM[i]]); c = np.asarray(ring); L = [math.dist(a, b) for a, b in zip(c, np.roll(c, -1, 0))]
     dist = [edge_f.distance(Point((a + b) / 2)) for a, b in zip(c, np.roll(c, -1, 0))]
     boas = [k for k in range(len(c)) if L[k] > 3.4]; fr = min(boas, key=lambda k: dist[k]) if boas else -1
     k = r.random(); mat = 1 if k < .11 else 2 if k < .27 else 3 if k < .36 else 4 if k < .39 else 5 if k < .60 else 0      # 0 reboco 1 pedra 2 azulejo 3 dois tons 4 tijolo por acabar 5 moderna

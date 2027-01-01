@@ -227,7 +227,7 @@ def terrenos(m, bld, roads, reserva):
     for a, b in ij.T: grupo[dono[a]].append(cel[b])
     out = {}; reserva = Partido(m, reserva)
     for k, g in enumerate(G):
-        c = np.array(g.centroid.coords[0]); i, q, n, d = _ref(rt, rg, c); t = np.array([-n[1], n[0]]); rr = random.Random(casa[k] * 7 + 5)
+        c = np.array(g.centroid.coords[0]); i, q, n, d = _ref(rt, rg, c); t = np.array([-n[1], n[0]]); rr = random.Random(m.NUM[casa[k]] * 7 + 5)
         if d > 42: continue
         v = np.array(g.exterior.coords) - q; x0, x1 = (v @ t).min(), (v @ t).max(); y1 = (v @ n).max(); e, f, a = rr.uniform(4, 11), rr.uniform(4, 11), rr.uniform(7, 16)
         z = Polygon([q + u * t + w * n for u, w in ((x0 - e, R[i].w / 2 - 1), (x1 + f, R[i].w / 2 - 1), (x1 + f, y1 + a), (x0 - e, y1 + a))])

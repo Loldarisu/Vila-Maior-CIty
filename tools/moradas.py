@@ -156,7 +156,8 @@ def _ext_ced(m, CHAO):
     for a, b, tipo in ((K[0], K[1], 0), (K[1], K[2], 1), (K[2], K[3], 0), (K[3], K[4], 0), (K[4], K[5], 2), (K[6], K[7], 3), (K[7], K[8], 0)):
         D = m.chunks[m.cid(*a)]; ya, yb = _y(m, a), _y(m, b); n = max(1, round(math.dist(a, b) / 2.6)); P = [a + (b - a) * k / n for k in range(n + 1)]
         if tipo == 0:
-            for p, q in zip(P[:-1], P[1:]): u, v = _y(m, p) + .62, _y(m, q) + .62; murete(m, p, q, min(u, v) - 1.6, u, v, BL, .2); _ripas(D['detalhe'], p, q, u + .03, v + .03, .62)
+            Y = m.muros.rua(m, P)
+            for p, q in zip(P[:-1], P[1:]): u, v = Y(p) + .62, Y(q) + .62; murete(m, p, q, min(u, v) - 1.6, u, v, BL, .2); _ripas(D['detalhe'], p, q, u + .03, v + .03, .62)
         elif tipo in (1, 2): _ripas(D['mobil'], a, b, ya + .06, yb + .06, 1.25 if tipo == 1 else 1.4, p=.12)
         else:       # portao verde em chapa, duas folhas
             for p, d in ((a, np.array([.1, -1.])), (b, np.array([.35, -.95]))):
