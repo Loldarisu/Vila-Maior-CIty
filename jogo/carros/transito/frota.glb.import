@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dare6jq0jdi0r"
-path="res://.godot/imported/transito.glb-2d20727ae3c41eb097b943d41ce5f24a.scn"
+uid="uid://dd7jju2ckoyua"
+path="res://.godot/imported/frota.glb-c81f4f22c887be36ecfc98e972aeb4d9.scn"
 
 [deps]
 
-source_file="res://carros/transito/transito.glb"
-dest_files=["res://.godot/imported/transito.glb-2d20727ae3c41eb097b943d41ce5f24a.scn"]
+source_file="res://carros/transito/frota.glb"
+dest_files=["res://.godot/imported/frota.glb-c81f4f22c887be36ecfc98e972aeb4d9.scn"]
 
 [params]
 

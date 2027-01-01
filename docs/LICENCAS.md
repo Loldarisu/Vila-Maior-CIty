@@ -60,7 +60,9 @@
 | Pássaros, grilos, vento | felix.blume, freesound.org/s/414098, /476672 e /711106, via github.com/funcoder/omarchy-ambient | CC0 1.0 |
 | Peças da garagem (ailerons, para-choques, saias, difusores e trama de carbono) | Desenhadas de raiz por `tools/build_pecas.py`, à medida de cada carroçaria; nomes genéricos, sem marcas | Do projeto |
 | Jantes da garagem (9 modelos) | Desenhadas de raiz por `tools/build_jantes.py`; nomes genéricos, sem marcas | Do projeto |
-| Restantes texturas, sons, Vale 180, carros do trânsito e código | Criados para este projeto | Do projeto |
+| Carros do trânsito (`jogo/carros/transito/`): Clio, Punto, Golf, Golf 3, Corsa, BMW 118d, BMW F20, Berlingo, Transit, Qashqai e Mégane Break | Versões leves dos nossos carros feitos de raiz, e quatro novos de raiz (`tools/build_frota_novos.py`) | Do projeto |
+| Carros do trânsito: Mini, Leon, Classe A e Polo | Versões leves dos modelos já indicados nesta página, modificadas por nós (`tools/build_frota.py`) | A do modelo de origem, com o mesmo crédito |
+| Restantes texturas, sons, Vale 180 e código | Criados para este projeto | Do projeto |
 
 O mapa em `jogo/mapas/` é uma base de dados derivada do OpenStreetMap: se for distribuído publicamente, tem de continuar disponível sob ODbL, com esta atribuição (também visível no menu). Edições feitas: recorte, alisamento, estimativa de dados em falta. openstreetmap.org/copyright · opendatacommons.org/licenses/odbl/1-0
 

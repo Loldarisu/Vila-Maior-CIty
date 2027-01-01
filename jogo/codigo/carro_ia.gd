@@ -73,7 +73,8 @@ func _a_solta(st: PhysicsDirectBodyState3D, dt: float) -> void:
 		var c := t * Vector3(-.75 if i & 1 else .75, 0.0 if i < 4 else 1.4, -1.4 if i & 2 else 1.4); var fundo := mundo.altura(c.x, c.z) + .07 - c.y
 		if fundo <= 0: continue
 		enterra = maxf(enterra, fundo)
-		var n := mundo.normal(c.x, c.z); var vc := vl + va.cross(c - cg); var fn := clampf(minf(fundo, .4) * 34.0 - vc.dot(n) * 2.4, 0, 9.0); var vt := vc - n * vc.dot(n); var x := vt.dot(fr); var y := vt - fr * x; var g := n * fn - y.limit_length(1) * fn * .75 - fr * clampf(x, -1, 1) * fn * (.45 if de_pe else .5); f += g; b += (c - cg).cross(g)
+		var n := mundo.normal(c.x, c.z); var vc := vl + va.cross(c - cg); var fn := clampf(minf(fundo, .4) * 34.0 - vc.dot(n) * 2.4, 0, 9.0); var vt := vc - n * vc.dot(n); var x := vt.dot(fr); var y := vt - fr * x; var g := n * fn - (y * 4).limit_length(1) * fn * .75 - fr * clampf(x * 6, -1, 1) * fn * (.45 if de_pe else .5); f += g; b += (c - cg).cross(g)
+	# o atrito e quase inteiro logo aos 20 cm/s: com menos, um carro acidentado numa subida ia escorregando devagarinho
 	if f.y < -9.8 and enterra == 0 and forte > 3: f.y -= 7.0      # projetado de uma encosta: cai mais depressa, para nao planar por cima do vale
 	vl += f * dt; va += t.basis * ((t.basis.inverse() * b) / INERCIA) * dt; va *= 1 - dt * .4
 	if enterra > .45: var sobe := enterra - .45; t.origin.y += sobe; st.transform = t; vl.y = maxf(vl.y, 0)      # nunca passa para baixo do chao
