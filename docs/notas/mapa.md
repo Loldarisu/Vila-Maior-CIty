@@ -93,3 +93,4 @@ Imagens de qualquer ângulo, com ecrã: `--teste=turnos ver PASTA nome,x,z,altur
 
 ## Verde à volta do mapa (`volta.py`)
 Desenho de 24 x 24 km por baixo de `mapa_grande.png`, com as mesmas contas de relevo, luz e cor: se mudares as cores de um, muda as do outro. A borda de `mapa_grande.png` fica transparente aos poucos. O Douro abaixo da barragem não vem nos contornos do OpenStreetMap: tira-se do relevo, que ali está ao nível do mar. A textura vai em BPTC, porque em S3TC as margens do rio ficavam aos quadrados.
+- Portão do estádio de Lobão (`estadio_lobao.py`): o pátio sobe à altura da rua em 7 m e o passeio está rebaixado (`rebaixos`). Antes havia um degrau de 16 a 26 cm e o carro estragava-se ao sair. Teste: `estadio`.
