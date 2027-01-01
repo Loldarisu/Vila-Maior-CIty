@@ -71,7 +71,11 @@ func preparar(c: Carro) -> void:
 func toque(n: String, tom := 1.0) -> void: _bate(n, .355, tom)
 func _bate(n: String, vol: float, tom := 1.0) -> void:
 	if not is_inside_tree(): return      # o carro foi trocado no instante do embate
-	var a: AudioStreamPlayer = p[n]; a.pitch_scale = tom; a.volume_db = linear_to_db(clampf(vol, .0001, 1.5)); a.play(); contas[n] = contas.get(n, 0) + 1
+	var a: AudioStreamPlayer = p[n]; var toca := a.playing      # ainda a tocar o anterior: mudar-lhe o volume sem tranca deixa o fio do som a ler dados ja apagados
+	if toca: AudioServer.lock()
+	a.pitch_scale = tom; a.volume_db = linear_to_db(clampf(vol, .0001, 1.5))
+	if toca: AudioServer.unlock()
+	a.play(); contas[n] = contas.get(n, 0) + 1
 func _vario(n: String, vol: float, tom := 1.0) -> void: _bate("%s_%d" % [n, randi() % 3], vol, tom * randf_range(.92, 1.08))
 func v(n: String, x: float) -> void: volume(p[n], linear_to_db(clampf(x, .0001, 1.5)))
 ## so mexe no volume quando se nota: cada mudanca obriga o fio do som a trocar de dados, e sao dezenas de leitores por imagem

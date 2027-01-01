@@ -301,7 +301,11 @@ func _chicara(gasto: float) -> void: cafe.visible = gasto < .98; cafe.position.y
 func _papel(resta: float) -> void: var l := .012 + .046 * clampf(resta, 0, 1); papel.scale.y = l; papel.position.z = -.020 - l / 2; brasa.position.z = -.020 - l - .002
 ## chinelos da senhora: mais baixo quanto mais longe
 func toca_longe(q: Vector3) -> void: _sons.chinelo.pitch_scale = randf_range(.72, .84); toca("chinelo", -13 - 2.2 * q.distance_to(p.cam.global_position))
-func toca(n: String, db := -4.0) -> void: if _sons.has(n): _sons[n].volume_db = db; _sons[n].play()
+func toca(n: String, db := -4.0) -> void:
+	if not _sons.has(n): return
+	var a = _sons[n]; var t: bool = a.playing; if t: AudioServer.lock()
+	a.volume_db = db; if t: AudioServer.unlock()
+	a.play()
 
 # ------------------------------------------------------------------ modelos: poucos triangulos, feitos aqui
 ## osso arredondado entre dois pontos, com grossuras diferentes nas pontas
