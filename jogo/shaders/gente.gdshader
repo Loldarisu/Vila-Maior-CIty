@@ -18,10 +18,11 @@ varying vec3 repouso;
 varying float rug;
 varying float padrao;
 
-const vec3 PELE[6] = vec3[](vec3(.72,.46,.34), vec3(.78,.53,.41), vec3(.64,.39,.27), vec3(.82,.58,.47), vec3(.50,.29,.19), vec3(.21,.11,.07));
-const vec3 CAB[6] = vec3[](vec3(.022,.016,.013), vec3(.055,.031,.019), vec3(.12,.066,.032), vec3(.28,.17,.075), vec3(.40,.39,.38), vec3(.66,.65,.63));
-const vec3 CIMA[20] = vec3[](vec3(.07,.10,.19), vec3(.72,.72,.70), vec3(.33,.05,.055), vec3(.10,.20,.13), vec3(.17,.17,.18), vec3(.040,.040,.046), vec3(.28,.40,.56), vec3(.48,.37,.25), vec3(.42,.20,.10), vec3(.36,.39,.27), vec3(.54,.46,.22), vec3(.34,.11,.21), vec3(.64,.45,.47), vec3(.11,.28,.35), vec3(.28,.20,.14), vec3(.44,.45,.48), vec3(.66,.59,.48), vec3(.08,.14,.36), vec3(.62,.66,.72), vec3(.20,.07,.11));
-const vec3 BAIXO[10] = vec3[](vec3(.06,.085,.15), vec3(.12,.18,.29), vec3(.040,.040,.045), vec3(.18,.17,.16), vec3(.36,.30,.22), vec3(.11,.09,.07), vec3(.15,.16,.11), vec3(.24,.32,.43), vec3(.07,.07,.10), vec3(.40,.39,.38));
+// nenhuma pele nem roupa mais escura do que isto: a sombra do jogo apagava a pessoa e ficavam so os olhos
+const vec3 PELE[6] = vec3[](vec3(.72,.46,.34), vec3(.78,.53,.41), vec3(.64,.39,.27), vec3(.82,.58,.47), vec3(.55,.335,.23), vec3(.42,.25,.17));
+const vec3 CAB[6] = vec3[](vec3(.050,.040,.035), vec3(.080,.048,.032), vec3(.12,.066,.032), vec3(.28,.17,.075), vec3(.40,.39,.38), vec3(.66,.65,.63));
+const vec3 CIMA[20] = vec3[](vec3(.085,.100,.190), vec3(.720,.720,.700), vec3(.330,.085,.085), vec3(.100,.200,.130), vec3(.170,.170,.180), vec3(.131,.131,.150), vec3(.280,.400,.560), vec3(.480,.370,.250), vec3(.420,.200,.100), vec3(.360,.390,.270), vec3(.540,.460,.220), vec3(.340,.110,.210), vec3(.640,.450,.470), vec3(.110,.280,.350), vec3(.280,.200,.140), vec3(.440,.450,.480), vec3(.660,.590,.480), vec3(.085,.140,.360), vec3(.620,.660,.720), vec3(.200,.085,.110));
+const vec3 BAIXO[10] = vec3[](vec3(.085,.085,.150), vec3(.120,.180,.290), vec3(.134,.134,.150), vec3(.180,.170,.160), vec3(.360,.300,.220), vec3(.150,.123,.095), vec3(.150,.160,.110), vec3(.240,.320,.430), vec3(.105,.105,.150), vec3(.400,.390,.380));
 
 mat3 rx(float a) { float c = cos(a), s = sin(a); return mat3(vec3(1,0,0), vec3(0,c,s), vec3(0,-s,c)); }
 mat3 ry(float a) { float c = cos(a), s = sin(a); return mat3(vec3(c,0,-s), vec3(0,1,0), vec3(s,0,c)); }
@@ -75,8 +76,8 @@ void vertex() {
 	int os = int(UV.x + .5); int slot = int(UV2.x + .5); vec3 v = VERTEX; vec3 n = NORMAL; repouso = v;
 	Pose p = faz(qa, t, k, br); if (INSTANCE_CUSTOM.y > .001) p = mistura(p, faz(qb, t, k, br), INSTANCE_CUSTOM.y);
 	// andar por cima da pose: pernas, balanco dos bracos que nao estejam ocupados
-	float w = clamp(anda, 0.0, 1.0); float corre = clamp(anda - 1.0, 0.0, 1.0); float s = sin(fase); float c = cos(fase); float A = mix(.40, .62, corre); 
-	vec2 cx = vec2(s, -s) * A + .06 * corre; vec2 jo = -vec2(max(0.0, cos(fase + .35)), max(0.0, -cos(fase + .35))) * mix(.85, 1.5, corre) - .07;
+	float w = clamp(anda, 0.0, 1.0); float corre = clamp(anda - 1.0, 0.0, 1.0); float s = sin(fase); float c = cos(fase); float A = mix(curva > 0.0 ? .29 : .345, .62, corre);      // abertura do passo; o passo por metro esta em pessoas.gd (POR_M) 
+	vec2 cx = vec2(s, -s) * A + .06 * corre; vec2 jo = -vec2(max(0.0, cos(fase + .35)), max(0.0, -cos(fase + .35))) * mix(.72, 1.5, corre) - .07;
 	p.coxa = mix(p.coxa, cx, w); p.joelho = mix(p.joelho, jo, w); p.abre *= 1.0 - w; p.chao = mix(p.chao, 1.0, w);
 	p.tronco = mix(p.tronco, vec3(-.045 - .14 * corre + .012 * cos(2.0 * fase), -.07 * s, .02 * c), w); if (qa != 2) p.cabeca = mix(p.cabeca, vec3(.02, .05 * s, 0), w * .8);
 	float livre_d = (qa == 2 || qa == 3 || qa == 13) ? 0.0 : w; vec3 bal = vec3(.02, -br * .955, -.045); vec3 dob = vec3(-.02, -br * .52, -br * .46);
@@ -111,9 +112,9 @@ void vertex() {
 	VERTEX = v; NORMAL = n;
 	// cores
 	int ip = int(COLOR.r + .5) % 8; int ic = int(COLOR.r + .5) / 8; vec3 cima = CIMA[int(COLOR.g + .5) % 20]; vec3 pele = PELE[ip]; bool manga = var > .45; bool aberto = fract(var * 4.0) > .6; rug = .88; padrao = 0.0; cor_v = vec3(.5);
-	if (slot == 1) { cor_v = pele; rug = .62; } else if (slot == 2) { cor_v = CAB[ic]; rug = .55; } else if (slot == 3) { cor_v = cima; padrao = 1.0; } else if (slot == 4) cor_v = BAIXO[int(COLOR.b + .5) % 10]; else if (slot == 5) { cor_v = ip % 2 == 0 ? vec3(.02) : mix(vec3(.10, .05, .03), vec3(.45), step(.6, k)); rug = .5; }
+	if (slot == 1) { cor_v = pele; rug = .62; } else if (slot == 2) { cor_v = CAB[ic]; rug = .55; } else if (slot == 3) { cor_v = cima; padrao = 1.0; } else if (slot == 4) cor_v = BAIXO[int(COLOR.b + .5) % 10]; else if (slot == 5) { cor_v = ip % 2 == 0 ? vec3(.05) : mix(vec3(.10, .05, .03), vec3(.45), step(.6, k)); rug = .5; }
 	else if (slot == 6) { cor_v = manga ? cima : pele; padrao = manga ? 1.0 : 0.0; rug = manga ? .88 : .62; } else if (slot == 7) { cor_v = aberto ? vec3(.55, .55, .53) : cima; padrao = aberto ? 0.0 : 1.0; } else if (slot == 8) cor_v = ip % 2 == 0 ? vec3(.03, .03, .035) : vec3(.28, .03, .04);
-	else if (slot == 9) { cor_v = vec3(.62, .60, .57); rug = .25; } else if (slot == 10) { cor_v = vec3(.05, .028, .016); rug = .15; } else if (slot == 11) { cor_v = pele * vec3(.78, .50, .50); rug = .5; } else if (slot == 12) { cor_v = aberto ? vec3(.55, .55, .53) : cima * .85; }
+	else if (slot == 9) { cor_v = vec3(.62, .60, .57); rug = .25; } else if (slot == 10) { cor_v = vec3(.05, .028, .016); rug = .15; } else if (slot == 11) { cor_v = pele * vec3(.84, .60, .58); rug = .5; } else if (slot == 12) { cor_v = aberto ? vec3(.55, .55, .53) : cima * .85; }
 	else if (slot == 13) cor_v = vec3(.72, .71, .68); else if (slot == 14) { cor_v = vec3(.015); rug = .2; } else if (slot == 15) cor_v = vec3(.30, .17, .08); else if (slot == 16) cor_v = k > .5 ? vec3(.62, .61, .58) : vec3(.55, .20, .03); else if (slot == 17) cor_v = vec3(.42, .30, .08);
 	else if (slot == 18) { cor_v = mix(vec3(.05, .055, .07), CIMA[(int(COLOR.g + .5) + 7) % 20], .35); } else if (slot == 19) { cor_v = vec3(.22, .22, .23); rug = .4; } else if (slot == 20) { cor_v = CAB[ic] * .8; } else if (slot == 21) cor_v = CIMA[(int(COLOR.g + .5) + 5) % 20];
 }

@@ -4,7 +4,7 @@ class_name Pessoas extends Node3D
 ## Lojas e cafes vem dos letreiros do mapa (Horarios.tipo), as casas das moradas; portas, passeios e esplanadas procuram-se com as colisoes quando o jogador se aproxima. Nao ha nada escrito no mapa.
 ## Andam pela berma ou pelo passeio, olham antes de atravessar e fogem do carro. Nao tem corpo fisico. 'a_atravessar' diz ao transito quem esta na faixa de rodagem.
 const CEL := 128.0; const ALCANCE := 125.0; const PERTO := 14.0; const MEIO := 38.0; const SOMBRA := 60.0; const MAXIMO := [10, 18, 28, 36]; const H := 120.0      # H: segundos a serio numa hora do jogo (principal.ritmo = 30)
-const PASSO := 3.0; const POR_M := 4.8      # metros entre pontos de um percurso; fase do passo por metro
+const PASSO := 3.0; const POR_M := [5.5, 5.5, 6.5, 6.5]      # metros entre pontos de um percurso; fase do passo por metro, por corpo (os mais velhos dao passos mais curtos)
 const DENTRO := -1; const PARAGEM := -2; const LONGE := -3      # o que se faz num sitio, alem das poses de Gente
 enum {PARADO, ANDA, SENTA, LEVANTA}
 
@@ -191,7 +191,7 @@ func _malha_mesa() -> Mesh:
 # ------------------------------------------------------------------ quem mora e trabalha em cada quadrado
 const CLIENTES := {cafe = 38, bar = 20, restaurante = 24, padaria = 28, mercado = 32, talho = 16, farmacia = 16, cabeleireiro = 10, moda = 14, florista = 8, servicos = 10, oficina = 5, pecas = 5, stand = 5, posto = 3, ctt = 14, saude = 18, escola = 16, desporto = 14, social = 14}
 func _nova(r: RandomNumberGenerator, idade := -1) -> Pessoa:
-	var x := Pessoa.new(); var velho := r.randf() < .36 if idade < 0 else idade == 1; x.corpo = (2 if velho else 0) + int(r.randf() < .5); x.k = r.randf(); x.v = r.randf_range(.85, 1.08) if velho else r.randf_range(1.15, 1.5); x.esc = r.randf_range(.95, 1.05)
+	var x := Pessoa.new(); var velho := r.randf() < .36 if idade < 0 else idade == 1; x.corpo = (2 if velho else 0) + int(r.randf() < .5); x.k = r.randf(); x.v = r.randf_range(.85, 1.08) if velho else r.randf_range(1.05, 1.4); x.esc = r.randf_range(.95, 1.05)
 	x.var_ = r.randi() % 8; x.cor = Color([0, 0, 1, 1, 2, 3, 3, 4, 5][r.randi() % 9] + 8 * ((r.randi() % 4) if not velho else 4 + r.randi() % 2), r.randi() % 20, r.randi() % 10)
 	if x.corpo == 2 and r.randf() < .55 or x.corpo == 0 and r.randf() < .12: x.pecas |= Gente.P_BONE
 	return x
@@ -465,7 +465,7 @@ func _passo(x: Pessoa, dt: float) -> void:
 	elif x.est == PARADO or x.est == SENTA:
 		if x.faz == LONGE and (not _a_vista(x.pos) or x.d2 > 6400): _morre(x); return
 		if x.sitio or x.faz == LONGE: var i := _seg(x); if i != x.seg and x.agenda[i][1] != null and x.faz != LONGE: _parte(x, i)
-	x.anda = move_toward(x.anda, (2.0 if x.susto > 0 and x.desv.length() > .1 else 1.0) if vel > .05 or x.susto > 0 else 0.0, dt * 4); x.fase = fposmod(x.fase + dt * maxf(vel, 2.6 if x.susto > 0 else 0.0) * POR_M / x.esc, TAU)
+	x.anda = move_toward(x.anda, (2.0 if x.susto > 0 and x.desv.length() > .1 else 1.0) if vel > .05 or x.susto > 0 else 0.0, dt * 4); x.fase = fposmod(x.fase + dt * maxf(vel, 2.6 if x.susto > 0 else 0.0) * (POR_M[x.corpo] if x.anda <= 1.2 else 4.0) / x.esc, TAU)
 	if x.mist > 0: x.mist += dt * 1.7; if x.mist >= 1: x.pose = x.pose2; x.mist = 0
 	if x.ola > 0: x.ola -= dt; if x.ola <= 0 and x.pose2 == Gente.ACENA: _pose(x, Gente.DE_PE if x.est == ANDA else x.faz if x.faz >= 0 else Gente.DE_PE)
 func _vem_carro(q: Vector3) -> bool:

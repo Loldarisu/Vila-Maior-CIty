@@ -1,5 +1,5 @@
 extends SceneTree
-## Ver as pessoas sozinhas, sem o mapa (com ecra): godot --path jogo --rendering-driver opengl3 -s testes/teste_gente_ver.gd -- PASTA [poses|cara]
+## Ver as pessoas sozinhas, sem o mapa (com ecra): godot --path jogo --rendering-driver opengl3 -s testes/teste_gente_ver.gd -- PASTA [poses|cara|longe|cores|passo]
 func _init() -> void: _tudo.call_deferred()
 func _tudo() -> void:
 	var a := OS.get_cmdline_user_args(); var r := Node3D.new(); root.add_child(r); root.size = Vector2i(1600, 900); var modo: String = a[1] if a.size() > 1 else "poses"
@@ -18,7 +18,20 @@ func _tudo() -> void:
 		mm.visible_instance_count = n; mi.custom_aabb = AABB(Vector3(-50, -5, -50), Vector3(100, 20, 100))
 	if modo == "cara": c.position = Vector3(0, 1.55, 1.7); c.look_at(Vector3(0, 1.45, 0))
 	else: c.position = Vector3(0, 2.3, 9.6); c.look_at(Vector3(0, .8, -.8))
+	if modo in ["cores", "passo"]:      # todas as cores de pele e de roupa, ao sol e a sombra; ou o passo, de lado
+		for x in r.get_children(): if x is MultiMeshInstance3D: x.multimesh.visible_instance_count = 0
+		for i in (30 if modo == "cores" else 8):
+			var g := i % 4; var mm: MultiMesh = null; var k := 0
+			for x in r.get_children():
+				if x is MultiMeshInstance3D:
+					if k == g: mm = x.multimesh
+					k += 1
+			var n := mm.visible_instance_count; var pos := Vector3((i % 10 - 4.5) * .95, 0, [0, -2.2, -4.4][i / 10]) if modo == "cores" else Vector3((i - 3.5) * 1.2, 0, 0)
+			mm.set_instance_transform(n, Transform3D(Basis(Vector3.UP, PI + .4 if modo == "cores" else -PI / 2), pos)); mm.set_instance_custom_data(n, Color(0, 0, (i / 4) * PI / 4 * 4 + i * .4, int(modo == "passo"))); mm.set_instance_color(n, Color(i % 6 + 8 * ([0, 1, 2, 3][i % 4] if g < 2 else 4 + i % 2), i % 20, (i * 3) % 10, 4096 * (i % 8))); mm.visible_instance_count = n + 1
+		if modo == "cores": c.position = Vector3(0, 3.0, 9.0); c.look_at(Vector3(0, .5, -1.6))
+		else: c.position = Vector3(0, 1.3, 7.5); c.look_at(Vector3(0, .9, 0))
 	for i in 2: 
+		if i == 1 and modo == "cores": l.visible = false; w.environment.ambient_light_energy = .30      # a sombra de um predio
 		for k in 12: await process_frame
 		await RenderingServer.frame_post_draw; root.get_texture().get_image().save_jpg("%s/%s_%d.jpg" % [a[0], modo, i], .9)
 	quit()
