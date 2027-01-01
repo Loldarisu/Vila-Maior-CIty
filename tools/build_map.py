@@ -484,7 +484,8 @@ swkd = cKDTree(shapely.get_coordinates(shapely.segmentize(unary_union([SW, BERMA
 import zlib
 _pr = [r for r in roads if r.cls in ('primary', 'secondary', 'tertiary') and not r.link]; _pt = STRtree([r.g for r in _pr]); _pe = np.array([zlib.crc32((r.name or r.id).encode()) % 3 for r in _pr])
 def passeio_attr(v):   # um tipo de pavimento por rua: 0 calcada, 1 blocos de betao, 2 lajetas
-    ix = _pt.query_nearest(shapely.points(v), all_matches=False)[1]; return np.c_[(_pe[ix] + .5) / 3, np.zeros((len(v), 2)), np.ones(len(v))]
+    ix = _pt.query_nearest(shapely.points(v), all_matches=False)[1] if len(_pt) else np.zeros(len(v), int)
+    return np.c_[(_pe[ix] + .5) / 3 if len(_pt) else np.full(len(v), .5), np.zeros((len(v), 2)), np.ones(len(v))]
 ntri = {}
 for s, nm in ((1, 'asfalto'), (2, 'paralelo'), (3, 'terra')): ntri[nm] = drape(RU[s], nm, .03, attr=edge_attr if s == 1 else None)
 ntri['passeio'] = entradas.assenta(M_, SW, passeio_attr); log('estradas trianguladas', ntri)
@@ -898,7 +899,7 @@ for g, p in infra:
 for g, p in luse:
     if p.get('class') == 'cemetery' and not (locais.ativo(M_) and g.intersects(equipamentos.CEMITERIO)):
         for q in lines(_r3.tira(g.boundary.intersection(AREA.buffer(-4)))): w_ = wall_line(np.array(q.coords), 2.1, 'muro_reboco', (.96, .95, .93)); WR.append(q); ruas.muro(M_, w_, 2.1, 'muro_reboco', random.Random(3))
-STATS['muros_km_reais'] = round((mlen - m0) / 1000, 1); log('muros', round(mlen)); muros.fecha(M_); ntri['berma'] = drape(muros.berma(M_), 'passeio', .036, attr=passeio_attr)
+STATS['muros_km_reais'] = round((mlen - m0) / 1000, 1); log('muros', round(mlen)); muros.fecha(M_); CALCADA = muros.berma(M_); ntri['berma'] = drape(CALCADA, 'passeio', .036, attr=passeio_attr)
 if locais.ativo(M_): locais.exteriores(M_)
 if cortes.ativo(M_): cortes.remates(M_)
 
@@ -924,8 +925,8 @@ if NAT: f_r, SOLO = natureza.chao(M_, f_r > 0, SOLO); f_r = f_r.astype(np.uint8)
 blur = lambda a, s: (np.clip(ndimage.gaussian_filter(a.astype(np.float32), s), 0, 1) * 255).astype(np.uint8)
 road_d = raster([(RALL.buffer(.5), 1)], 2)
 Image.fromarray(np.dstack([blur(f_r, 1.6), blur(d_r, 1.2), blur(np.maximum(SOLO, raster([(q.buffer(1.1), 1) for q in OCUPADO], 2) * .5), .5 if NAT else .9), 255 - blur(shrub & ~(f_r > 0), 2.0)]), 'RGBA').save(OUT + '/coberto.png')
-sf = raster(([] if NAT else [(forest, 4)]) + [(g, 5) for g, _ in field] + [(RU[3], 3), (RU[2], 2), (RU[1], 1), (SW, 6), (REB, 1)], 1); sf[(sf == 0) & (f_r.repeat(2, 0).repeat(2, 1) > 0)] = 4; jardins.superficie(M_, sf); sf.astype(np.uint8).tofile(OUT + '/superficie.u8')
-inside = na_grelha(RALL); near_r = ndimage.distance_transform_edt(~(inside | na_grelha(SW.buffer(.9)))) * G
+sf = raster(([] if NAT else [(forest, 4)]) + [(g, 5) for g, _ in field] + [(CALCADA, 6), (RU[3], 3), (RU[2], 2), (RU[1], 1), (SW, 6), (REB, 1)], 1); sf[(sf == 0) & (f_r.repeat(2, 0).repeat(2, 1) > 0)] = 4; jardins.superficie(M_, sf); sf.astype(np.uint8).tofile(OUT + '/superficie.u8')
+inside = na_grelha(RALL); near_r = ndimage.distance_transform_edt(~(inside | na_grelha(SW.buffer(.9)) | na_grelha(CALCADA.buffer(.9)))) * G
 Hc = (H + np.where(inside, .03, 0)); Hc.astype('<f4').tofile(OUT + '/alturas.f32')
 np.dstack([inside * 255, np.clip(1 - near_r / 7, 0, 1) * 255]).astype(np.uint8).tofile(OUT + '/rebaixo.u8'); STATS['altitude_min_m'], STATS['altitude_max_m'] = round(float(H.min()), 1), round(float(H.max()), 1)
 
