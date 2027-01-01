@@ -19,8 +19,9 @@ func _mostrar(p) -> void:
 	global_transform = p.cam.global_transform.translated_local(Vector3(0, 0, -1.2))
 	var ar := []; ar.resize(Mesh.ARRAY_MAX); ar[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(-9, 0, 0), Vector3(9, 0, 0), Vector3(0, 9, 0)]); ar[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.BACK, Vector3.BACK, Vector3.BACK]); ar[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2.ZERO, Vector2.RIGHT, Vector2.DOWN]); ar[Mesh.ARRAY_TEX_UV2] = ar[Mesh.ARRAY_TEX_UV]; ar[Mesh.ARRAY_COLOR] = PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE]); ar[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 1])
 	for k in w.mats: var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar, [], {}, w.formato(k)); m.surface_set_material(0, w.mats[k]); _por(_amostra(m), i); i += 1
-	for m in [w.malha_cand, w.malha_poste, w.malha_torre] + w.arv_malhas: _por(_varias(m, false), i); i += 1
+	for m in [w.malha_cand, w.malha_cand_b, w.malha_poste, w.malha_torre] + w.arv_malhas: _por(_varias(m, false), i); i += 1
 	_por(_varias(w.imp_malha, true), i); i += 1
+	var luz := _varias(w.brilho.multimesh.mesh, false); luz.multimesh.instance_count = 0; luz.multimesh.use_colors = true; luz.multimesh.instance_count = 1; luz.multimesh.set_instance_transform(0, Transform3D()); luz.multimesh.set_instance_color(0, Color.WHITE); _por(luz, i); i += 1      # o ponto de luz dos candeeiros
 	_por(_amostra(p.semaforos.malha), i); i += 1; _por(_amostra(p.policia.malha_radar), i); i += 1; _por(_amostra(p.locais.malha), i); i += 1; _por(_amostra(p.policia.malha_placa), i); i += 1; _por(_amostra(QuadMesh.new(), Mundo.material_placa()), i); i += 1
 	for m in p.portagens.malhas.slice(0, 1) + p.portagens.vias.filter(func(v): return not v.verde).slice(0, 1).map(func(v): return v.luz.mesh) + [p.portagens._malha_braco()]: _por(_amostra(m), i); i += 1
 	for m in p.esplanada.amostras(): _por(_amostra(m, null, GeometryInstance3D.GI_MODE_DISABLED), i); i += 1

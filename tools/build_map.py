@@ -1018,4 +1018,4 @@ ar = np.zeros((M[1], M[0], 3), np.float32) + (46, 54, 58); mk = lambda m: ndimag
 im = Image.fromarray(np.clip(ar, 0, 255).astype(np.uint8)); dr = ImageDraw.Draw(im); agua.pinta(dr, q, (34, 60, 86))
 for g, _ in bld: c_ = np.array(q(g.exterior.coords)); dr.polygon([tuple(v) for v in c_ + 2], fill=(26, 31, 35))
 for g, _ in bld: dr.polygon(q(g.exterior.coords), fill=(106, 114, 122))
-faixas.recorta(M_, im, f).save(OUT + '/mapa_grande.png'); import sitios, volta; sitios.escreve(M_, snap, at); volta.faz(CFG, BASE, OUT); log('pronto', json.dumps(STATS, ensure_ascii=False))
+faixas.recorta(M_, im, f).save(OUT + '/mapa_grande.png'); import sitios, volta, povoar; sitios.escreve(M_, snap, at); volta.faz(CFG, BASE, OUT); povoar.faz(OUT); log('pronto', json.dumps(STATS, ensure_ascii=False))

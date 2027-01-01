@@ -6,14 +6,14 @@ func correr(t, op) -> void:
 func _fotos(t, op) -> void:
 	var p = t.principal; var v: Viewport = t.get_viewport(); var pasta := OS.get_environment("FOTOS") if OS.has_environment("FOTOS") else "/tmp"; p.jogar(); p.jogando = false; p.hud.visible = false; p.painel.visible = false; p.transito.ligar(false); v.use_taa = false; p.carrega.visible = false; var i := 0
 	for o in op:
-		v.disable_3d = true; var a: PackedStringArray = o.split(","); var car := a[0] == "carro"; var x := float(a[1 if car else 0]); var z := float(a[2 if car else 1]); p.hora = float(a[3 if car else 6]); var y: float = p.mundo.altura(x, z); p.set_process(true)
+		v.disable_3d = true; var a: PackedStringArray = o.split(","); var car := a[0] == "carro"; var x := float(a[1 if car else 0]); var z := float(a[2 if car else 1]); p.hora = float(a[3 if car else 6]); var y: float = p.mundo.altura(x, z); p.set_process(car)
 		if car: var e: Dictionary = p.mundo.estrada_para(Vector2(x, z)); var s := -1.0 if a.size() > 4 else 1.0; p.carro.repor(e.p + Vector3(0, .35, 0), atan2(-e.dir.x * s, -e.dir.z * s)); x = e.p.x; z = e.p.z; p._cam(0, true)
 		p.mundo.actualizar(Vector3(x, y, z), true)
 		while p.mundo.pedidos.size(): await t.get_tree().process_frame; p.mundo.actualizar(Vector3(x, y, z), true)
 		for k in 3: p.mundo.actualizar(Vector3(x, y, z), true)
 		p.carro.luz = 1 if p.hora > 19.3 or p.hora < 7 else 0; await t.passos(50 if car else 4)
 		if not car: p.set_process(false); p.cam.global_position = Vector3(x, y + float(a[2]), z); var q := Vector3(float(a[3]), 0, float(a[4])); q.y = p.mundo.altura(q.x, q.z) + float(a[5]); p.cam.look_at(q); p.cam.fov = 62
-		p._ceu(); p.mundo.luzes_publicas(Vector3(x, y, z), p.mundo.noite); v.disable_3d = false
+		p.cam.fov = float(a[7]) if a.size() > 7 else p.cam.fov; p._ceu(); p.mundo.luzes_publicas(Vector3(x, y, z), p.mundo.noite); v.disable_3d = false
 		for k in 4: await t.get_tree().process_frame
 		await RenderingServer.frame_post_draw; v.get_texture().get_image().save_jpg("%s/%d.jpg" % [pasta, i], .9); print("foto %d %s: %.2f Mtri, %d chamadas, %d MB" % [i, o, Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1e6, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576]); i += 1
 func _contas(t) -> void:

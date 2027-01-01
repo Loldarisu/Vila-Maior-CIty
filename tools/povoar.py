@@ -101,6 +101,7 @@ class Mapa:
     def marca(s, r, u0, u1, o0, o1): q = s.pontos(r, u0, u1, o0, o1); s.novo[((q[:, 1] - s.oz) / PX).astype(int), ((q[:, 0] - s.ox) / PX).astype(int)] = True
     def chao(s, r, u0, u1, o0, o1): h = [s.y(*(r.a + r.t * u + r.n * o)) for u in (u0, (u0 + u1) / 2, u1) for o in (o0, (o0 + o1) / 2, o1)]; return min(h), max(h)
     def em(s, G, x, z): i, j = int((z - s.oz) / PX), int((x - s.ox) / PX); return 0 <= i < G.shape[0] and 0 <= j < G.shape[1] and bool(G[i, j])
+    def vista(s, a, b): n = int(math.dist(a, b) / .25) + 1; return not any(s.em(s.cheio, a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(n + 1))      # nenhum muro nem casa pelo meio
 
 # ------------------------------------------------------------------ luz dos candeeiros
 LED = ('primary', 'secondary')
@@ -189,7 +190,7 @@ def contentor(M, r, u, c):
 def papeleira(M, r, u, o): barra(M, r, (u, 0, o), (u, 1.05, o), .035, (.16, .17, .18)); torno(M, r, u, o + .2, [(.13, .45), (.17, .95)], (.10, .22, .15), .15, 8, False); torno(M, r, u, o + .2, [(.175, .95), (.14, .96)], (.04, .04, .04), .1, 8)
 
 # ------------------------------------------------------------------ textura dos sinais
-AW = AH = 2048
+AW, AH = 2048, 1024
 class Atlas:
     """Setas com terras (512 x 96), sinais novos (256 x 256) e paineis de azulejo."""
     def __init__(s, nomes):
@@ -227,8 +228,10 @@ class Atlas:
 
 # ------------------------------------------------------------------ o que se poe
 class Recheio:
-    def __init__(s, m): s.m = m; s.cel = C.defaultdict(Malha); s.col = C.defaultdict(list); s.S = C.Counter(); s.carros = []; s.portas = []
-    def M(s, r, lay): k = int((r.a[0] + s.m.tam / 2) // CEL), int((r.a[1] + s.m.tam / 2) // CEL); return s.cel[(*k, lay)]
+    def __init__(s, m): s.m = m; s.cel = C.defaultdict(Malha); s.col = C.defaultdict(list); s.S = C.Counter(); s.carros = []; s.portas = []; s.onde = C.defaultdict(list)
+    def M(s, r, lay):
+        if os.environ.get('POVOAR_ONDE'): s.onde[sys._getframe(1).f_code.co_name + ' ' + lay].append((round(float(r.a[0]), 1), round(float(r.a[1]), 1), round(float(r.n[0]), 2), round(float(r.n[1]), 2)))
+        k = int((r.a[0] + s.m.tam / 2) // CEL), int((r.a[1] + s.m.tam / 2) // CEL); return s.cel[(*k, lay)]
     def choca(s, r, u0, u1, v1, o0, o1):      # caixa de choque, em triangulos
         M = Malha(); caixa(M, r, u0, u1, -.3, v1, o0, o1, (0, 0, 0), 0, 'fcted'); k = int((r.a[0] + s.m.tam / 2) // 256), int((r.a[1] + s.m.tam / 2) // 256); s.col[k].append(np.array(M.v)[M.i])
 def paredes(m):
@@ -256,7 +259,7 @@ def casas(R):
             if r.porta:
                 u = (r.porta - .5) * bw; q = r.p(u, 0, .6); y0 = m.y(q[0], q[2]) - r.y; lado = 1 if d(4) < .5 else -1
                 if d(5) < .5: lanterna(R.M(r, 'peq'), R.M(r, 'luz'), r, u - lado * .80, 2.0); R.portas.append((*r.p(u - lado * .8, 0, .6)[::2], .42)); S['luzes de porta'] += 1
-                if d(6) < .14: placa(R.M(r, 'sinal'), r, u + lado * 1.05, 1.75, .02, .42, .42, R.A.cel['azulejo%d' % int(d(7) * 4)]); S['azulejos'] += 1
+                if d(6) < .14: placa(R.M(r, 'sinal'), r, u + lado * 1.05, 1.75, .02, .42, .42, R.A.cel['azulejo%d' % int(d(7) * 4)]); S['azulejos'] += 1; R.onde['azul'].append((*[round(float(x), 1) for x in r.p(u + lado * 1.05, 0, 0)[::2]], *[round(float(x), 2) for x in r.n]))
                 if abs(y0) < .5:
                     for k, x in enumerate((-1.12, 1.12, -1.55, 1.55)):
                         if d(8) < (.42, .42, .13, .13)[k] + (.2 if d(9) < .5 else 0) and .3 < u + x < r.L - .3 and not (r.gar and abs((r.gar - .5) * bw - u - x) < 1.6) and _so_chao(m, r, u + x, .34): z = Ref(r.a, r.t, _ch(m, r, u + x, .34)); vaso(R.M(r, 'peq'), z, u + x, .34, dado(*r.a, 20 + k), .9 + .3 * d(21 + k)); m.ocupa(*z.p(u + x, 0, .34)[::2], .2); S['vasos'] += 1
@@ -395,9 +398,12 @@ def curvas(R):
                         for o in (.9, 1.3, 2.):
                             a = c + nn * (e['w'] / 2 + o); r = Ref(a, (-nn[1], nn[0]), 0); r = r if r.n @ nn < 0 else Ref(a, -r.t, 0)
                             if not m.livre(r, -.35, .35, -.2, .2): continue
-                            r.y = m.y(*a); dir_ = r.t @ t > 0
+                            r.y = m.y(*a)
                             if abs(r.y - float(np.interp(x, d, [z[1] for z in e['p']]))) > 1: break
-                            poste(R, r, 1.45); S = R.M(r, 'sinal'); placa(S, r, 0, 1.1, .045, .62, .62, R.A.cel['baia_dir' if dir_ else 'baia_esq']); n += 1; break
+                            poste(R, r, 1.45); n += 1
+                            for v in (1, -1):      # uma chapa para cada sentido, meio virada para quem chega
+                                k_ = -t * v - nn * .55; q = Ref(a, (k_[1], -k_[0]), r.y); q = q if q.n @ k_ > 0 else Ref(a, -q.t, r.y); placa(R.M(r, 'sinal'), q, 0, 1.1, .045, .62, .62, R.A.cel['baia_dir' if (q.t @ nn) < 0 else 'baia_esq'])
+                            break
                     R.S['baias nas curvas'] += n
         if e['c'] == 'tertiary': continue
         for x in np.arange(15, L - 10, 50):
@@ -440,7 +446,7 @@ def setas(R):
         for raio in (6, 7.5, 9, 11, 13):
             for a in np.arange(0, math.tau, .35):
                 q = c + raio * np.array([math.cos(a), math.sin(a)]); r = Ref(q, (1, 0), 0)
-                if m.livre(r, -.9, .9, -.9, .9) and abs(m.y(*q) - m.y(*c)) < .8: sitio = q; break
+                if m.livre(r, -.9, .9, -.9, .9) and m.vista(c, q) and abs(m.y(*q) - m.y(*c)) < .8: sitio = q; break
             if sitio is not None: break
         if sitio is None: continue
         feitos.append(c); y = m.y(*sitio); pl = sorted(pl, key=lambda z: z[2])[:4]; r0 = Ref(sitio, (1, 0), y); poste(R, r0, 2.25 + .26 * len(pl)); m.ocupa(*sitio, 1)
@@ -460,7 +466,7 @@ def pequenos(R):
             if any(math.dist(c, o) < 120 for o in ult): continue
             for o in np.arange(3, 8, .4):
                 a = c + t * o; r = Ref(a, (-t[1], t[0]), 0); r = r if r.n @ t < 0 else Ref(a, -r.t, 0)
-                if m.livre(r, -.3, .3, -.25, .25) and abs(m.y(*a) - m.y(*c)) < .7: r.y = m.y(*a); sinal(R, r, 'espelho', 2.1, .7); ult.append(c); R.S['espelhos'] += 1; break
+                if m.livre(r, -.3, .3, -.25, .25) and m.vista(c, a) and abs(m.y(*a) - m.y(*c)) < .7: r.y = m.y(*a); sinal(R, r, 'espelho', 2.1, .7); ult.append(c); R.S['espelhos'] += 1; break
     def antes(x, z, nome, longe):
         b = min(((np.hypot(*(eixo(e)[0] - (x, z)).T).min(), i) for i, e in enumerate(m.est) if e['c'] in BOM and e['s'] == 1 and abs(e['p'][0][0] - x) < 600 and abs(e['p'][0][2] - z) < 600), default=(99, 0))
         if b[0] > 60: return
@@ -469,18 +475,19 @@ def pequenos(R):
             for k in (0, 6, -6, 12, -12):
                 s = s0 - sg * (longe + k)
                 if not 2 < s < d[-1] - 2: continue
-                c, t = em(p, d, s); nn = np.array([-t[1], t[0]]) * sg; r = next((q for o in (.7, 1.1, 1.8) for q in [Ref(c + nn * (e['w'] / 2 + o), nn, 0)] if m.livre(q, -.35, .35, -.35, .35)), None)
+                c, t = em(p, d, s); nn = np.array([-t[1], t[0]]) * sg; r = next((q for o in (2.3, 1.8, 1.2, .7) for q in [Ref(c + nn * (e['w'] / 2 + o), nn, 0)] if m.livre(q, -.25, .25, -.25, .25, pas=False) and m.vista(c, q.a)), None)
                 if r is None: continue
                 r = r if r.n @ (t * sg) < 0 else Ref(r.a, -r.t, 0); r.y = m.y(*r.a); sinal(R, r, nome, 2.1, .72); R.S['sinais de ' + nome] += 1; break
     g = open(os.path.join(AQUI, '../jogo/codigo/lombas.gd'), encoding='utf-8').read(); g = g[g.index('const LISTA'):]; g = g[:g.index('\n]') if '\n]' in g else 900]; [antes(float(a), float(b), 'lomba', 40) for a, b in re.findall(r'Vector2\((-?\d{3,}[\d.]*), *(-?\d{3,}[\d.]*)\)', g)]
-    f = os.path.join(AQUI, '../dados/overture_grande/place.geojson')
+    f = os.path.join(AQUI, '../dados/overture_grande/land_use.geojson')
     if os.path.exists(f) and m.tam > 4000:
         from pyproj import Transformer
         T = Transformer.from_crs(4326, 3763, always_xy=True); E0, N0 = m.info['origem_epsg3763']; vis = []
         for q in json.load(open(f, encoding='utf-8'))['features']:
-            pr = q['properties']; c = (pr.get('categories') or {}); c = c.get('primary', '') if isinstance(c, dict) else ''
-            if 'school' not in str(c) or 'driving' in str(c): continue
-            x, y = T.transform(*q['geometry']['coordinates'][:2]); x, z = x - E0, N0 - y
+            pr = q['properties']; g = q['geometry']['coordinates']
+            if pr.get('class') not in ('school', 'kindergarten') or 'inactiva' in str(pr.get('names')): continue
+            while isinstance(g[0][0], list): g = g[0]
+            x, y = T.transform(*np.array(g)[:, :2].mean(0)); x, z = x - E0, N0 - y
             if m.dentro(x, z) and all(math.dist((x, z), o) > 150 for o in vis): vis.append((x, z)); antes(x, z, 'criancas', 60)
     for q in m.info['pontos']:
         if q['t'] in ('igreja', 'posto'): continue
@@ -506,6 +513,7 @@ def escreve(R):
             corpo += b''.join((v.astype('<f4').tobytes(), np.array(M.n).astype('<f4').tobytes(), np.array(M.u).astype('<f4').tobytes(), np.zeros((M.k, 2), '<f4').tobytes(), np.array(M.c).astype('<f4').tobytes(), np.array(M.i, '<i4').tobytes()))
         k = (np.concatenate(R.col[c]) - (ox, 0, oz)).astype('<f4') if R.col.get(c) else np.zeros((0, 3), '<f4'); h = json.dumps(dict(s=s, col=len(k))).encode(); h += b' ' * (-len(h) % 4); raw = struct.pack('<i', len(h)) + h + corpo + k.tobytes(); z = struct.pack('<i', len(raw)) + gzip.compress(raw, 6, mtime=0); peso += len(z); open(f'{m.pasta}/recheio/{c[0]}_{c[1]}.bin', 'wb').write(z)
     R.A.im.save(m.pasta + '/sinais_rua.png'); json.dump(dict(carros=R.carros, contas=dict(R.S), triangulos=dict(tri)), open(m.pasta + '/rua.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); log('escrito', round(peso / 1e6, 1), 'MB', dict(tri)); log(dict(R.S))
+    if os.environ.get('POVOAR_ONDE'): json.dump(R.onde, open(os.environ['POVOAR_ONDE'], 'w'))
 def faz(pasta):
     global T0
     T0 = time.time(); m = Mapa(pasta); R = Recheio(m); R.A = Atlas([l['n'] for l in m.info['localidades'] if l['c'] in ('village', 'town')]); setas(R); log('setas'); pequenos(R); log('sinais'); curvas(R); contentores(R); log('contentores'); bermas(R); log('bermas'); portoes(R); log('portoes'); casas(R); log('casas'); luzes(m, R.portas); escreve(R); return R.S
