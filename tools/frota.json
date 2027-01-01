@@ -1,0 +1,122 @@
+{
+ "clio": {
+  "nome": "Renault Clio",
+  "massa": 990,
+  "peso": 3
+ },
+ "punto": {
+  "nome": "Fiat Punto",
+  "massa": 1100,
+  "peso": 2.4
+ },
+ "golf": {
+  "nome": "Volkswagen Golf",
+  "massa": 1250,
+  "peso": 3
+ },
+ "corsaa": {
+  "nome": "Opel Corsa",
+  "massa": 830,
+  "peso": 1
+ },
+ "polo": {
+  "nome": "Volkswagen Polo",
+  "massa": 1100,
+  "peso": 2.4
+ },
+ "golf3": {
+  "nome": "Volkswagen Golf 3",
+  "massa": 1120,
+  "peso": 1.4
+ },
+ "serie1": {
+  "nome": "BMW Série 1",
+  "massa": 1375,
+  "peso": 1.6
+ },
+ "f20": {
+  "nome": "BMW Série 1 (F20)",
+  "massa": 1400,
+  "peso": 1.4
+ },
+ "leon": {
+  "nome": "Seat Leon",
+  "massa": 1280,
+  "peso": 2.2,
+  "forro": true
+ },
+ "w176": {
+  "nome": "Mercedes Classe A",
+  "massa": 1390,
+  "peso": 1.8,
+  "forro": true,
+  "tira": []
+ },
+ "mini": {
+  "nome": "Mini Cooper",
+  "massa": 1150,
+  "peso": 1,
+  "forro": true
+ },
+ "berlingo": {
+  "nome": "Citroën Berlingo",
+  "massa": 1150,
+  "peso": 3,
+  "tipo": "carrinha",
+  "cores": "trabalho",
+  "medidas": [
+   2.693,
+   1.42
+  ],
+  "espelho": [
+   0.95,
+   0.45
+  ],
+  "banco": 0.28,
+  "ombros": 1.27
+ },
+ "qashqai": {
+  "nome": "Nissan Qashqai",
+  "massa": 1400,
+  "peso": 2.6,
+  "medidas": [
+   2.63,
+   1.54
+  ],
+  "espelho": [
+   0.95,
+   0.3
+  ],
+  "ombros": 1.16
+ },
+ "megane": {
+  "nome": "Renault Mégane Break",
+  "massa": 1330,
+  "peso": 2.8,
+  "medidas": [
+   2.686,
+   1.515
+  ],
+  "espelho": [
+   0.82,
+   0.3
+  ]
+ },
+ "transit": {
+  "nome": "Ford Transit",
+  "massa": 1950,
+  "peso": 1.4,
+  "tipo": "carrinha",
+  "cores": "trabalho",
+  "medidas": [
+   3.3,
+   1.72
+  ],
+  "espelho": [
+   1.05,
+   0.95
+  ],
+  "banco": 0.9,
+  "ombros": 1.52
+ }
+}
