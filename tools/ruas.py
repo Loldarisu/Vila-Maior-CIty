@@ -88,6 +88,7 @@ def paredes(m, B, ring, y0, eave, p, base):
         r = Ref(a, b, base); (c1, c2, c3), lat, mon = cor_parede(p, k); n = np.array([r.n[0], 0, r.n[1]])
         B['fachada'].quad((b[0], y0, b[1]), (a[0], y0, a[1]), (a[0], eave, a[1]), (b[0], eave, b[1]), n, uv=((L, y0 - base), (0, y0 - base), (0, H), (L, H)), u2=(Lc, H + 100 * (lat + 2 * mon)), col=(c1, c2, c3, (p['sb'] + .25) / 255))
         if p['dist'][k] < 45 and L > 1.2 and m.detalhado(*a): pormenores(m, B, r, Lc, H, p, k, lat, mon)
+def _chao(m, r, us, o, v): return min([v, *(float(m.bil(m.H, x, z)) - y - .08 for x, y, z in (r.p(u, 0, o) for u in us))])      # o degrau e o tubo da chuva chegam ao chao, mesmo onde o terreno desce
 def pormenores(m, B, r, Lc, H, p, k, lat, mon):
     D = B['detalhe']; rr = p['r']; fr = k == p['frente']; nb = vaos(Lc); wid = int(math.floor(Lc * 20 + .5)); s = p['sb']; mat = p['mat']; peito = GRANITO if mat in (0, 1, 2) and sorte(s, 0, 0, 2) < .7 else BRANCO
     if nb and H > 2:
@@ -98,11 +99,11 @@ def pormenores(m, B, r, Lc, H, p, k, lat, mon):
                 if t == 0: caixa(D, r, u - .74, u + .74, v + .875, v + .94, -.02, .075, peito, 0, 'fcb')
                 if t == 4: caixa(D, r, u - .36, u + .36, v + 1.36, v + 1.41, -.02, .06, peito, 0, 'fcb')
                 if t == 1:
-                    caixa(D, r, u - .8, u + .8, -.6, .02, 0, .42, GRANITO, 0, 'fced')
+                    caixa(D, r, u - .8, u + .8, _chao(m, r, (u - .8, u + .8), .42, -.6), .02, 0, .42, GRANITO, 0, 'fced')
                     if p['vn'] == 0 and rr.random() < .55 and not mon: caixa(D, r, u - .95, u + .95, 2.42, 2.54, 0, .85, BRANCO, 0, 'fcbed')
                     caixa(D, r, u + .74, u + .83, 1.82, 1.98, 0, .10, (.30, .30, .30), .2, 'fced')      # candeeiro da porta
     if fr:
-        for u in ((.12,), (r.L - .12,), (.12, r.L - .12))[int(rr.integers(3))]: caixa(D, r, u - .04, u + .04, -.3, H - .1, .01, .09, BRANCO if mat != 5 else (.35, .36, .37), .1, 'fed')
+        for u in ((.12,), (r.L - .12,), (.12, r.L - .12))[int(rr.integers(3))]: caixa(D, r, u - .04, u + .04, _chao(m, r, (u,), .09, -.3), H - .1, .01, .09, BRANCO if mat != 5 else (.35, .36, .37), .1, 'fed')
         if p['vn'] and H > 5: varanda(B, r, Lc / nb * p['v0'] + .25, Lc / nb * (p['v0'] + p['vn']) - .25, PISO, p)
         if mon: toldo(D, r, rr, H)
         elif rr.random() < .6: caixa(D, r, *(lambda u: (u, u + .32))(min(r.L - .6, .5)), 1.1, 1.55, 0, .09, (.62, .63, .62), .1, 'fced')      # contador da luz
