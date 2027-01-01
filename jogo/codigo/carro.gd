@@ -33,6 +33,14 @@ var mats := {}; var interior: Node3D; var volante: Node3D; var farois: Array[Spo
 var ult_impacto := 0.0; var sonda: ReflectionProbe; var mota: Mota      # so existe na mota, que tem fisica e desenho proprios (mota.gd e mota_fisica.gd)
 var _re := false
 
+## carrocaria com os cantos redondos, como nos carros a serio: com uma caixa de arestas vivas bastava tocar 3 cm na esquina de um muro para o carro ficar preso.
+## As pontas tambem sobem um pouco por baixo, para nao raspar em rampas nem em passeios
+static func boleada(t: Vector3) -> ConvexPolygonShape3D:
+	var q := PackedVector3Array(); var x := t.x * .5; var y := t.y * .5; var z := t.z * .5
+	for sx in [-1.0, 1.0]: for sz in [-1.0, 1.0]: for k in [[x, z - .62, 0.0], [x - .07, z - .30, .01], [x - .22, z - .09, .03], [x - .48, z, .04]]:
+		q.append(Vector3(k[0] * sx, -y + k[2], k[1] * sz)); q.append(Vector3(k[0] * sx, y, k[1] * sz))
+	var f := ConvexPolygonShape3D.new(); f.points = q; return f
+
 func v3(k: String, pad: Vector3) -> Vector3: return Vector3(d[k][0], d[k][1], d[k][2]) if d.has(k) else pad
 func preparar(dados: Dictionary, m: Mundo) -> void:
 	mundo = m; d = dados; mass = d.massa + 75.0; comb = d.deposito * .75
@@ -40,8 +48,11 @@ func preparar(dados: Dictionary, m: Mundo) -> void:
 	center_of_mass_mode = CENTER_OF_MASS_MODE_CUSTOM; var a: float = d.eixos * (1.0 - d.peso_frente); center_of_mass = Vector3(0, d.cg_altura + .055, -d.eixos * .5 + a)
 	for i in 2: pre[i] = maxf(0, mass * G * (d.peso_frente if i == 0 else 1.0 - d.peso_frente) * .5 - d.mola[i] * (ASSENTA[i] + d.get("baixa", 0.0)))
 	inertia = Vector3(d.inercia[0], d.inercia[1], d.inercia[2]); linear_damp_mode = DAMP_MODE_REPLACE; angular_damp_mode = DAMP_MODE_REPLACE; linear_damp = 0; angular_damp = 0.02; can_sleep = false; continuous_cd = true
-	collision_layer = 4; collision_mask = 3; contact_monitor = true; max_contacts_reported = 6; var pm := PhysicsMaterial.new(); pm.friction = .35; pm.bounce = .08; physics_material_override = pm
-	for b in d.caixas: var cs := CollisionShape3D.new(); var bs := BoxShape3D.new(); bs.size = Vector3(b[3], b[4], b[5]); cs.shape = bs; cs.position = Vector3(b[0], b[1], b[2]); add_child(cs)
+	collision_layer = 4; collision_mask = 3; contact_monitor = true; max_contacts_reported = 6; var pm := PhysicsMaterial.new(); pm.friction = .35 if dados.get("mota", false) else .16; pm.bounce = .08; physics_material_override = pm
+	for b in d.caixas:
+		var cs := CollisionShape3D.new(); cs.position = Vector3(b[0], b[1], b[2]); add_child(cs); var tam := Vector3(b[3], b[4], b[5])
+		if d.get("mota", false) or b != d.caixas[0]: var bs := BoxShape3D.new(); bs.size = tam; cs.shape = bs
+		else: cs.shape = boleada(tam)
 	var cena: Node3D = load(d.modelo).instantiate(); add_child(cena); malha = cena.find_child("exterior", true, false); malha_orig = malha.mesh; interior = cena.find_child("interior", true, false); volante = cena.find_child("volante", true, false)
 	_materiais(cena); _matriculas(malha); _asa(); if mats.has("capota"): capota = Capota.new(); add_child(capota); capota.preparar(self)
 	var r0: Node3D = cena.find_child("roda", true, false); var t0: Node3D = cena.find_child("travao", true, false)
@@ -110,6 +121,12 @@ var condutor: Condutor      # em todos menos na mota, que tem piloto proprio
 var chapas: Array[Chapa] = []
 func por_matricula(t: String) -> void: for l in chapas: l.escrever(t)
 
+## irregularidades do piso, em metros: no alcatrao, ondas largas e remendos que mal se sentem; em terra, calcada e erva, buracos curtos. O pneu tem largura e nao chega ao fundo
+## dos buracos mais curtos, tanto menos quanto mais depressa se vai: por isso a roda trabalha e a carrocaria abana menos do que o chao
+func _piso(s: int, x: float, z: float, v: float) -> float:
+	var g: float = SUP[s][2]; var salta := 1.0 / (1.0 + v * v / 900.0)
+	if s in [1, 6]: return .0045 * sin(x * .71 + z * .33) * sin(z * .83 - x * .27) + .0016 * salta * sin(x * 2.9 + z * 1.7) * sin(z * 3.3 - x * 1.3)
+	return g * lerpf(1.0, .75, smoothstep(6, 25, v)) * (sin(x * 2.3 + z * 1.1) * sin(z * 2.9 - x * .6) * .8 + (.9 * sin(x * 5.1 + z * 2.3) * sin(z * 6.7 - x * 1.1) + .35 * sin(x * 13.0) * sin(z * 11.0)) * salta)
 ## quanto as molas cedem com o carro parado, a frente e atras; a suspensao fica presa essa diferenca acima, para a roda assentar no sitio do modelo
 const ASSENTA := [.068, .056]
 ## aderencia do piso. Fora do asfalto e da calcada, a borracha macia de um carro desportivo pouco ajuda: os pneus de estrada ficam quase todos iguais.
@@ -194,9 +211,7 @@ func _fisica(s: PhysicsDirectBodyState3D) -> void:
 			if hit and hit.normal.y > .5:
 				var hh := top.distance_to(hit.position)
 				if hh < h: h = hh; r.nrm = hit.normal; r.sup = 1 if hh < h - .4 or hit.position.y - y > .5 else 6
-		if r.sup in [1, 6]: h += .0025 * sin(top.x * .71 + top.z * .33) * sin(top.z * .83 - top.x * .27)      # ondulacao do alcatrao
-		var rug: float = SUP[r.sup][2]
-		if rug > .002: h += rug * (sin(top.x * 5.1 + top.z * 2.3) * sin(top.z * 6.7 - top.x * 1.1) + .5 * sin(top.x * 17.0) * sin(top.z * 15.0))
+		h -= _piso(r.sup, top.x, top.z, absf(vel))
 		r.comp = minf(clampf(alc - h, 0, .24) if h < alc else 0.0, r.comp + 4.5 * dt); r.toca = r.comp > 0; r.contacto = top - b.y * h
 	for r in rodas:
 		var i := 0 if r.frente else 1; var par: Roda = rodas[(0 if r.frente else 2) + (1 if r.esq else 0)]
@@ -221,6 +236,8 @@ func _fisica(s: PhysicsDirectBodyState3D) -> void:
 	esc_act = false; var esc := [0.0, 0.0, 0.0, 0.0]; var gu := av.dot(b.y); var ang: float = -direc * d.viragem_max
 	if solto: bin += b.y * _amparar(gu, escorrega)
 	if guiado and vel > 6 and absf(dirc) > .3: bin += b.y * clampf(-guia_r - gu, -.5, .5) * float(d.inercia[1]) * 3.0 * float((-guia_r - gu) * -guia_r > 0) * (1 - smoothstep(.08, .25, absf(beta)))      # so ajuda a entrar na curva; ja atravessado nao empurra mais
+	# ao largar a direcao o carro para logo de rodar, em vez de ficar a abanar. Em derrapagem isto nao atua
+	if guiado and vel > 6 and mao < .1: bin -= b.y * gu * 4.0 * (1 - smoothstep(.0, .35, absf(dirc))) * float(d.inercia[1]) * (1 - smoothstep(.06, .16, absf(beta))) * (.5 if livre else 1.0)
 	if esc_on and vel > 7 and not (solto and (mao > .1 or folga_t > .08 or absf(beta) > (.1 if acel > .6 else .25))):
 		var pedida: float = -guia_r if guiado else clampf(vel * tan(ang) / (d.eixos * (1 + vel * vel / 900.0)), -8.4 / vel, 8.4 / vel); var er := gu - pedida; er_f = lerpf(er_f, er, 1 - exp(-dt / .035)); er = er_f
 		if absf(er) > .15: esc_act = true; var fb := clampf((absf(er) - .15) * 3800, 0, 1900); var sobre := signf(er) == signf(gu) and absf(gu) > absf(pedida); esc[(1 if er > 0 else 0) if sobre else (2 if er < 0 else 3)] = fb
@@ -274,7 +291,8 @@ func _fisica(s: PhysicsDirectBodyState3D) -> void:
 	if parque: fb_f = maxf(fb_f, tmx * .3); fb_t = maxf(fb_t, tmx * .3)
 	# fora do asfalto, uma roda que perde o chao nao pode ficar com a forca toda: o carro de rali tem os diferenciais presos, nos outros e o controlo de tracao que trava essa roda, so devagar
 	var prende := 0.0
-	if not queima and rr != 0 and mao < .1 and motr.any(func(q): return SUP[q.sup][0] < .7): prende = maxf(1500.0 * float(d.get("terra", 0.0)), 550.0 * float(tc_on) * (1 - smoothstep(6, 12, absf(vel))))
+	var no_ar := absf(vel) < 4 and motr.any(func(q): return q.fz < 300) and motr.any(func(q): return q.fz > 900)      # uma roda no ar em cima de um lancil ou de um muro baixo: a outra continua a puxar
+	if not queima and rr != 0 and mao < .1 and (no_ar or motr.any(func(q): return SUP[q.sup][0] < .7)): prende = maxf(1500.0 * float(d.get("terra", 0.0)), 550.0 * float(tc_on) * (1 - smoothstep(6, 12, absf(vel))))
 	if queima: fb_f = 0.0 if d.traccao == "frente" else tmx * .3; fb_t = tmx * .3 if d.traccao == "frente" else 0.0
 	for _s in sub:
 		var wm := 0.0
@@ -386,7 +404,7 @@ func guiar(s: float, dt: float, analogico: bool) -> void:
 	var v := maxf(absf(vel), 1.0); var depressa := smoothstep(4.5, 9.0, v) if vel > 0 else 0.0
 	if analogico: s = signf(s) * pow(absf(s), 1.4)
 	var volta := absf(s) < absf(dirc) or signf(s) != signf(dirc)      # largar ou trocar de lado e mais rapido do que virar
-	dirc = move_toward(dirc, s, dt * (12.0 if analogico else 6.0 if volta else lerpf(5.0, 3.4, smoothstep(12, 38, v)))); var q := dirc
+	dirc = move_toward(dirc, s, dt * (12.0 if analogico else 7.5 if volta else lerpf(6.4, 4.4, smoothstep(12, 38, v)))); var q := dirc
 	var gu := -angular_velocity.dot(global_basis.y); var ader := float(d.aderencia) * agarra(rodas[0].sup) * G
 	guiado = true; guia_r = q * ader * .93 * _curva() / v                                        # rotacao que da essa forca lateral a esta velocidade
 	var frente: float = d.eixos * (1 - float(d.peso_frente)); var foge := atan2(sin(beta) * v + frente * gu, v) if vel > 3 else 0.0      # sentido em que o eixo da frente anda

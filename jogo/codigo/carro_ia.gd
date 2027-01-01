@@ -10,7 +10,7 @@ signal bateu(forca: float, com: Object)
 
 func corpo(m: float, tam: Vector3) -> void:
 	mass = m; collision_layer = 1; collision_mask = 5; custom_integrator = true; can_sleep = false; contact_monitor = true; max_contacts_reported = 4; center_of_mass_mode = CENTER_OF_MASS_MODE_CUSTOM; center_of_mass = Vector3(0, .52, 0); inertia = INERCIA * m
-	var cs := CollisionShape3D.new(); var b := BoxShape3D.new(); b.size = Vector3(tam.x, tam.y - .3, tam.z); cs.shape = b; cs.position.y = tam.y * .5 + .12; add_child(cs); var pm := PhysicsMaterial.new(); pm.friction = .3; pm.bounce = .1; physics_material_override = pm; casca = Node3D.new(); add_child(casca)
+	var cs := CollisionShape3D.new(); cs.shape = Carro.boleada(Vector3(tam.x, tam.y - .3, tam.z)); cs.position.y = tam.y * .5 + .12; add_child(cs); var pm := PhysicsMaterial.new(); pm.friction = .3; pm.bounce = .1; physics_material_override = pm; casca = Node3D.new(); add_child(casca)
 
 ## percurso de 4 em 4 metros, alisado, com a velocidade que cada curva permite. 'ay' e a aceleracao lateral aceite.
 static func medir(p: PackedVector3Array, ay: float, vmax: PackedFloat32Array, trav: float) -> Dictionary:
@@ -69,6 +69,7 @@ func _a_solta(st: PhysicsDirectBodyState3D, dt: float) -> void:
 		if fundo <= 0: continue
 		enterra = maxf(enterra, fundo)
 		var n := mundo.normal(c.x, c.z); var vc := vl + va.cross(c - cg); var fn := clampf(minf(fundo, .4) * 34.0 - vc.dot(n) * 2.4, 0, 9.0); var vt := vc - n * vc.dot(n); var x := vt.dot(fr); var y := vt - fr * x; var g := n * fn - y.limit_length(1) * fn * .75 - fr * clampf(x, -1, 1) * fn * (.45 if de_pe else .5); f += g; b += (c - cg).cross(g)
+	if f.y < -9.8 and enterra == 0 and forte > 3: f.y -= 7.0      # projetado de uma encosta: cai mais depressa, para nao planar por cima do vale
 	vl += f * dt; va += t.basis * ((t.basis.inverse() * b) / INERCIA) * dt; va *= 1 - dt * .4
 	if enterra > .45: var sobe := enterra - .45; t.origin.y += sobe; st.transform = t; vl.y = maxf(vl.y, 0)      # nunca passa para baixo do chao
 	st.linear_velocity = vl; st.angular_velocity = va; v = maxf(vl.dot(fr), 0); acel_v = 0
