@@ -78,13 +78,13 @@ def exteriores(m, CHAO=None):
     if not feito(m) or _rua(m) is None: return
     import marzido, locais
     G = _lote(m); P = G['muro']; rng = np.random.default_rng(7); n = (A - D_) / 30.; i0 = 4      # os primeiros 4 pontos sao a entrada dos carros
-    def reguas(p, q, h0):
-        D = m.chunks[m.cid(*((p + q) / 2))]['detalhe']; r = Ref(p, q, 0); ya, yb = _y(m, p) + h0, _y(m, q) + h0; murete(m, p, q, min(_y(m, p), _y(m, q)) - .6, ya, yb, BRANCO, .2)
+    def reguas(p, q, h0, Y):
+        D = m.chunks[m.cid(*((p + q) / 2))]['detalhe']; r = Ref(p, q, 0); ya, yb = Y(p) + h0, Y(q) + h0; murete(m, p, q, min(_y(m, p), _y(m, q)) - .6, ya, yb, BRANCO, .2)
         for v in (.16, .42, .68, .94):
             for s in (1, -1): a, b = r.p(0, ya + v, .03 * s), r.p(r.L, yb + v, .03 * s); face(D, [a, b, (b[0], b[1] + .11, b[2]), (a[0], a[1] + .11, a[2])], r.d3(0, 0, s), (*FERRO, .2))
         caixa(D, Ref(p, p + r.t * .07, ya - .1), 0, .07, 0, 1.25, -.04, .04, FERRO, .2, 'ftced')
-    for k in range(i0, len(P) - 1): reguas(P[k], P[k + 1], .55)
-    a, b = P[-1], B_ + (B_ - A) / 25 * .6 + n * 1.; c = np.array(LineString([a, b]).segmentize(3.5).coords); [reguas(p, q, .45) for p, q in zip(c[:-1], c[1:])]
+    Y = m.muros.rua(m, P[i0:]); [reguas(P[k], P[k + 1], .55, Y) for k in range(i0, len(P) - 1)]
+    a, b = P[-1], B_ + (B_ - A) / 25 * .6 + n * 1.; c = np.array(LineString([a, b]).segmentize(3.5).coords); Y = m.muros.rua(m, c); [reguas(p, q, .45, Y) for p, q in zip(c[:-1], c[1:])]
     for p in (P[i0], P[0]): y = _y(m, p); r = Ref(p - [.18, 0], p + [.18, 0], y); caixa(m.chunks[m.cid(*p)]['muro_reboco'], r, 0, .36, -.5, 1.7, -.18, .18, BRANCO, 1, 'ftced')
     # lugares marcados junto a montra e do lado da rua, com alguns carros
     tx = (B_ - A) / math.dist(A, B_); o = A + n * 1.4

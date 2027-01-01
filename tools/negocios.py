@@ -183,15 +183,16 @@ def _ctt(m, B, g):
 def _carro(m, x, z, dx, dz, k): p = X((x, z))[0]; m.props.append(dict(t='carro', x=round(float(p[0]), 2), y=round(_y(m, p) + .05, 2), z=round(float(p[1]), 2), r=round(math.atan2(dx, dz), 3), mod=k % 4))
 def _grade(m, a, b, muro, alto, grade, cor=BR):
     """Muro baixo com grade por cima."""
-    n = max(1, round(math.dist(a, b) / 2.4)); Q = np.linspace(a, b, n + 1)
+    n = max(1, round(math.dist(a, b) / 2.4)); Q = np.linspace(a, b, n + 1); Y = m.muros.rua(m, Q, alto)
     for p, q in zip(Q[:-1], Q[1:]):
-        ya, yb = _y(m, p) + alto, _y(m, q) + alto; murete(m, p, q, min(ya, yb) - alto - .8, ya, yb, muro, .22); r = Ref(p, q, 0); G = m.chunks[m.cid(*((p + q) / 2))]['gradil']; H = lambda u, v: (*(r.a + r.t * u)[:1], ya + (yb - ya) * u / r.L + v, (r.a + r.t * u)[1]); face(G, (H(0, .04), H(r.L, .04), H(r.L, grade), H(0, grade)), r.d3(0, 0, 1), (*cor, 1), ((0, 0), (r.L, 0), (r.L, 1), (0, 1)))
+        ya, yb = Y(p) + alto, Y(q) + alto; murete(m, p, q, min(ya, yb) - alto - .8, ya, yb, muro, .22); r = Ref(p, q, 0); G = m.chunks[m.cid(*((p + q) / 2))]['gradil']; H = lambda u, v: (*(r.a + r.t * u)[:1], ya + (yb - ya) * u / r.L + v, (r.a + r.t * u)[1]); face(G, (H(0, .04), H(r.L, .04), H(r.L, grade), H(0, grade)), r.d3(0, 0, 1), (*cor, 1), ((0, 0), (r.L, 0), (r.L, 1), (0, 1)))
 def _vale(m):
     """Campo do Vale: muro de blocos do lado da rua, bancada em degraus, vedacao a volta, balizas, abrigos, balneario e quatro postes de luz."""
     BL = (.50, .50, .48); lado_ = lambda a, b: zip(np.linspace(a, b, max(2, round(math.dist(a, b) / 5)) + 1)[:-1], np.linspace(a, b, max(2, round(math.dist(a, b) / 5)) + 1)[1:])
     for a, b in ((V(-3, VW + 7), V(VL + 3.6, VW + 7)), (V(-3, VW + 7), V(-3, VW * .6)), (V(VL + 3.6, VW + 7), V(VL + 3.6, VW + 1.5))):
+        Y = m.muros.rua(m, (a, b))
         for p, q in lado_(a, b):
-            if not shapely.union_all([r.g.buffer(r.w / 2 + .3) for r in m.roads if r.g.distance(Point(p)) < 14]).intersects(LineString([p, q])): ya, yb = _y(m, p) + 1.9, _y(m, q) + 1.9; murete(m, p, q, min(ya, yb) - 2.8, ya, yb, BL, .2)
+            if not shapely.union_all([r.g.buffer(r.w / 2 + .3) for r in m.roads if r.g.distance(Point(p)) < 14]).intersects(LineString([p, q])): ya, yb = Y(p) + 1.9, Y(q) + 1.9; murete(m, p, q, min(ya, yb) - 2.8, ya, yb, BL, .2)
     for a, b in ((V(-2, -2), V(VL + 2, -2)), (V(-2, -2), V(-2, VW + 1.6)), (V(VL + 2, -2), V(VL + 2, VW - 7)), (V(-2, VW + 1.6), V(VL + 2, VW + 1.6))): [rede(m.chunks[m.cid(*((p + q) / 2))]['detalhe'], p, q, _y(m, p), _y(m, q), 1.1, (.62, .64, .65)) for p, q in lado_(a, b)]
     for a in np.arange(VL * .3, VL * .7, 6.):       # tres degraus, encostados ao muro
         p, q = V(a, VW + 6.7), V(a + 6., VW + 6.7); y = max(_y(m, p), _y(m, q)); r = lado(p, q, y, V(0, 0) - V(0, 1)); D = m.chunks[m.cid(*((p + q) / 2))]['detalhe']; [caixa(D, r, 0, r.L, -.6, .42 * (3 - i), 0, .9 * (i + 1), (.62, .61, .58), 0, 'fced') for i in range(3)]

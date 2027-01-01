@@ -88,7 +88,7 @@ def exteriores(m, CHAO):
         murete(m, p, q, min(_y(m, p), _y(m, q)) - .8, topo, topo, cor, .22); r = Ref(p, q, topo); D = m.chunks[m.cid(*p)]['detalhe']; caixa(D, r, -.02, r.L + .02, 0, .05, -.15, .15, CAPA, 0, 'fctbed'); _chapa(m, p, q, topo + .05, .9)
     for v in vaos: a, b = pt(v[0]), pt(v[1]); t = (b - a) / math.dist(a, b); _pilar(m, a, t); _pilar(m, b, t); _folhas(m, a, b)
     # vedacao para os vizinhos, sem se ver da rua
-    c = np.array(shapely.ops.substring(l, fim, l.length).segmentize(4.).coords); [murete(m, p, q, min(_y(m, p), _y(m, q)) - .8, _y(m, p) + 1.5, _y(m, q) + 1.5, (.74, .73, .70)) for p, q in zip(c[:-1], c[1:]) if math.dist(p, q) > .3]
+    c = np.array(shapely.ops.substring(l, fim, l.length).segmentize(4.).coords); Y = m.muros.rua(m, c); [murete(m, p, q, min(_y(m, p), _y(m, q)) - .8, Y(p) + 1.5, Y(q) + 1.5, (.74, .73, .70)) for p, q in zip(c[:-1], c[1:]) if math.dist(p, q) > .3]
     entradas.guia(m, LineString(O((430, 100), (900, 480), (880, 600))).buffer(4.5))
     # linha de STOP da Rua de Cimo de Aldeia e piscina
     r = min((r for r in m.roads if r.name.startswith('Rua de Cimo')), key=lambda r: r.g.distance(Point(PONTA)), default=None)

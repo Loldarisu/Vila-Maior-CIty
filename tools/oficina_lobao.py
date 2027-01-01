@@ -57,9 +57,9 @@ def _nave(m, B, g):
     c = _anel(g); hs = [_y(m, p) for p in c]; y = float(np.mean(hs)); m.wall_ring(B, 'nave', c, min(hs) - 1, y + 4.2, (.80, .81, .80), .1, y); m.hip(B, g, y + 4.2, .12, .3, np.array((.80, .80, .79)), .1); K = m.chunks[m.cid(*ABA.centroid.coords[0])]; q = _anel(ABA); yy = _y(m, ABA.centroid.coords[0]) + 3.0; m.bairros._plano(m, K, ABA, yy, (.10, .30, .28)); [tubo(K['mobil'], *p, _y(m, p) - .3, yy, .06, (.35, .37, .38), .4) for p in q]
 def _gradeado(m, a, b, cor, alto, grade=1.25, tabuas=False):
     """Muro baixo com rede rigida branca e pilares por cima; 'tabuas' poe a paliçada verde por tras."""
-    n = max(1, round(math.dist(a, b) / 2.5)); P = np.linspace(a, b, n + 1)
+    n = max(1, round(math.dist(a, b) / 2.5)); P = np.linspace(a, b, n + 1); Y = m.muros.rua(m, P, alto)
     for p, q in zip(P[:-1], P[1:]):
-        D = m.chunks[m.cid(*((p + q) / 2))]['detalhe']; ya, yb = _y(m, p) + alto, _y(m, q) + alto; murete(m, p, q, min(ya, yb) - alto - .8, ya, yb, cor, .22); tubo(D, *p, ya - .1, ya + grade + .06, .035, BRANCO, .3)
+        D = m.chunks[m.cid(*((p + q) / 2))]['detalhe']; ya, yb = Y(p) + alto, Y(q) + alto; murete(m, p, q, min(ya, yb) - alto - .8, ya, yb, cor, .22); tubo(D, *p, ya - .1, ya + grade + .06, .035, BRANCO, .3)
         if not grade: continue
         r = Ref(p, q, 0); H = lambda u, v: ((lambda c: (c[0], ya + (yb - ya) * u / r.L + v, c[1]))(r.a + r.t * u))
         for v in np.arange(.06, grade, .2):

@@ -100,9 +100,10 @@ def exteriores(m, CHAO):
     entradas.guia(m, shapely.union_all([LineString(BORDA_DA).buffer(5), LineString(BORDA_P).buffer(6), *[r.g.buffer(5.5) for r in _av(m)]]))
     # esplanada: murete com guarda branca, guarda-sois brancos, mesas e totem
     b = LineString(BORDA_DA); w = b.parallel_offset(2.25, 'right', join_style=1); w = w if w.distance(PRED) < b.distance(PRED) else b.parallel_offset(2.25, 'left', join_style=1); c = np.array(w.segmentize(2.4).coords); c = c if c[0][1] < c[-1][1] else c[::-1]
+    Y = m.muros.rua(m, c)
     for p, q in zip(c[:-1], c[1:]):
         if math.dist(p, q) < .25 or m.REB.distance(Point((p + q) / 2)) < .4: continue
-        ya, yb = _y(m, p) + .75, _y(m, q) + .75; murete(m, p, q, min(ya, yb) - 1.6, ya, yb, (.66, .65, .62), .26); r = Ref(p, q, 0); D = m.chunks[m.cid(*p)]['detalhe']; caixa(D, r, 0, .05, ya, ya + .55, -.025, .025, BRC, .3, 'fted'); [face(D, [r.p(0, ya + v, s * .02), r.p(r.L, yb + v, s * .02), r.p(r.L, yb + v + .045, s * .02), r.p(0, ya + v + .045, s * .02)], r.d3(0, 0, s), (*BRC, .3)) for v in (.12, .32, .52) for s in (1, -1)]
+        ya, yb = Y(p) + .75, Y(q) + .75; murete(m, p, q, min(ya, yb) - 1.6, ya, yb, (.66, .65, .62), .26); r = Ref(p, q, 0); D = m.chunks[m.cid(*p)]['detalhe']; caixa(D, r, 0, .05, ya, ya + .55, -.025, .025, BRC, .3, 'fted'); [face(D, [r.p(0, ya + v, s * .02), r.p(r.L, yb + v, s * .02), r.p(r.L, yb + v + .045, s * .02), r.p(0, ya + v + .045, s * .02)], r.d3(0, 0, s), (*BRC, .3)) for v in (.12, .32, .52) for s in (1, -1)]
     P = D_((536, 528), (572, 536), (527, 570), (562, 582), (512, 608), (547, 622), (494, 644), (530, 656)); a = math.atan2(*(P[1] - P[0])[::-1]) + math.pi / 4
     for i, p in enumerate(P): _sol_branco(m, p, a); [m.bairros._mesa(m, q, BRC, i * .7 + k) for k, q in enumerate((p + [.75, .3], p - [.8, .5])) if k <= i % 2 and TERR.buffer(-1.15).contains(Point(q))]
     p = D_((566, 640))[0]; y = _y(m, p); r = lado(p - np.array([.5, .35]), p + np.array([.5, .35]), y, D_((640, 560))[0] - p); M = m.chunks[m.cid(*p)]['mobil']; caixa(M, r, 0, r.L, -.4, 4.6, -.16, .16, (.24, .14, .09), .1, 'fcted'); [_placa(m, *r.p(r.L / 2, 3.9 - i * .5, .18 * s), r.n * s, r.L - .1, .34, tx, (.24, .14, .09), (.92, .88, .78)) for s in (1, -1) for i, tx in enumerate(('DOCE', 'ALVORADA'))]
