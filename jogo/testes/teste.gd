@@ -318,7 +318,7 @@ func transito(op) -> void:
 		ok("nao bate no jogador parado e contorna", tq[0] == 0 and pas, "aproximou-se a %.1f m" % mn)
 	c.repor(c.global_position + Vector3(0, .1, 0), 0); ok("sem nos orfaos", Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) <= orf + 2, Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 	# pancada: o jogador bate a 50 km/h num carro do transito
-	for x in tr.carros: if x.visible and x.v > 4 and x.acum[-1] - x.s > 60: v = x; break
+	for x in tr.carros: if x.visible and x.v > 4 and x.solto <= 0 and x.s > 12 and x.acum[-1] - x.s > 60 and x._dir(x.s - 9).dot(x._dir(x.s + 25)) > .98: v = x; break      # numa reta: numa curva o jogador, sem mexer no volante, passava ao lado
 	var d := v._dir(v.s); c.repor(v.caminho(-9) + Vector3(0, .1, 0), atan2(-d.x, -d.z)); c.reparar(); c.linear_velocity = d * (v.v + 13); for r in c.rodas: r.w = (v.v + 13) / c.d.raio
 	var v0 := v.v + 13; c.alvo_trav = 0; await passos(150); ok("pancada credivel por tras", c.dano > 0 and v.pancada >= 0 and c.vel < v0 - 2 and c.vel > -3 and v.global_transform.basis.y.y > .5, "%.0f para %.0f km/h, dano %.2f, outro a %.0f km/h" % [v0 * 3.6, c.vel * 3.6, c.dano, v.linear_velocity.length() * 3.6])
 
@@ -692,6 +692,7 @@ func ficha(_op) -> void: await load("res://testes/teste_hud.gd").new().ficha(sel
 func menusfoto(op) -> void: await load("res://testes/teste_hud.gd").new().menusfoto(self, op)
 func percorre(op) -> void: await load("res://testes/teste_percorre.gd").new().corre(self, op)
 func apertos(op) -> void: await load("res://testes/teste_apertos.gd").new().correr(self, op)
+func cruzamentos(op) -> void: await load("res://testes/teste_cruzamentos.gd").new().correr(self, op)
 func toques(op) -> void: await load("res://testes/teste_toques.gd").new().correr(self, op)
 func motapresa(op) -> void: await load("res://testes/teste_apertos.gd").new().motapresa(self, op)
 func troncos(op) -> void: await load("res://testes/teste_apertos.gd").new().troncos(self, op)
