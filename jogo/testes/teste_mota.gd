@@ -159,6 +159,7 @@ func muros() -> void:
 			var p0 := c.global_position; var saiu := false      # sair dali como quem joga: um pouco para tras e outra vez em frente, a virar
 			for z in 4:
 				for i in 240: c.mudanca = -1; c.alvo_trav = 0; c.alvo_acel = 1; c.guiar(1 if z % 2 else -1, DT, false); await _espera(1)
+				if p0.distance_to(c.global_position) > 2.5: saiu = true; break      # ja se soltou: a seguir em frente voltava ao mesmo sitio e contava como presa
 				c.mudanca = 1
 				for i in 150: c.alvo_acel = .5; c.guiar(-1 if z % 2 else 1, DT, false); await _espera(1)
 				if p0.distance_to(c.global_position) > 2.5: saiu = true; break

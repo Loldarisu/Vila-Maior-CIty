@@ -693,6 +693,7 @@ func menusfoto(op) -> void: await load("res://testes/teste_hud.gd").new().menusf
 func percorre(op) -> void: await load("res://testes/teste_percorre.gd").new().corre(self, op)
 func apertos(op) -> void: await load("res://testes/teste_apertos.gd").new().correr(self, op)
 func toques(op) -> void: await load("res://testes/teste_toques.gd").new().correr(self, op)
+func motapresa(op) -> void: await load("res://testes/teste_apertos.gd").new().motapresa(self, op)
 func troncos(op) -> void: await load("res://testes/teste_apertos.gd").new().troncos(self, op)
 func arvores(op) -> void: await load("res://testes/teste_apertos.gd").new().arvores(self, op)
 func oque(op) -> void: await load("res://testes/teste_apertos.gd").new().oque(self, op)

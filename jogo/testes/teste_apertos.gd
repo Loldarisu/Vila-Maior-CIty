@@ -61,3 +61,13 @@ func troncos(t, op) -> void:
 		for i in r.size() / 6:
 			if int(r[i * 6 + 5]) % 10 < 3 and Vector2(r[i * 6], r[i * 6 + 2]).distance_to(a - org) < .45: v["%.1f,%.1f" % [r[i * 6] + org.x, r[i * 6 + 2] + org.y]] = true
 	for k in v: print("  TRONCO ", k)
+## motapresa X,Z: poe a mota nesse sitio, tenta sair nos oito rumos e conta os contactos
+func motapresa(t, op) -> void:
+	var p = t.principal; var m: Mundo = p.mundo; var c: Carro = p.carro; p.jogar(); p.transito.ligar(false); p.set_process(false); p.set_physics_process(false); var w: PackedStringArray = op[0].split(","); var q := Vector3(float(w[0]), 0, float(w[1])); q.y = m.altura(q.x, q.z); c.repor(q + Vector3(0, .1, 0), 0); await t._carregado(q)
+	for r in 8:
+		c.repor(q + Vector3(0, .1, 0), r * PI / 4); for i in 60: c.guiar(0, 1 / 120.0, false); await t.passos(1)
+		var de := c.global_position; var toca := {}
+		for i in 240: c.mudanca = -1; c.alvo_trav = 0; c.alvo_acel = 1; c.guiar(0, 1 / 120.0, false); await t.passos(1); var st := PhysicsServer3D.body_get_direct_state(c.get_rid()); for k in st.get_contact_count(): var x := st.get_contact_collider_position(k); var l := c.global_transform.affine_inverse() * x; toca["tras (%.1f,%.1f,%.1f) n %.1v" % [l.x, l.y, l.z, st.get_contact_local_normal(k)]] = true
+		var a := de.distance_to(c.global_position); var v1 := c.vel; de = c.global_position; c.mudanca = 1
+		for i in 150: c.alvo_acel = .5; c.guiar(0, 1 / 120.0, false); await t.passos(1); var st := PhysicsServer3D.body_get_direct_state(c.get_rid()); for k in st.get_contact_count(): var x := st.get_contact_collider_position(k); var l := c.global_transform.affine_inverse() * x; toca["frente (%.1f,%.1f,%.1f) n %.1v" % [l.x, l.y, l.z, st.get_contact_local_normal(k)]] = true
+		print("  rumo %d: para tras %.1f m (%.1f m/s), em frente %.1f m, chao %.0f graus, %s" % [r * 45, a, v1, de.distance_to(c.global_position), rad_to_deg(acos(m.normal(q.x, q.z).y)), toca.keys().slice(0, 4)])
