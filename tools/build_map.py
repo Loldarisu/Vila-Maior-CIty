@@ -139,7 +139,6 @@ for g, p in load('segment'):
 if CFG.get('larguras_estimadas', True): fidelidade.larguras(M_, roads); fidelidade.eixos(M_, roads); _sit = locais.limpo().buffer(5) if locais.ativo(M_) else Polygon(); alinha.larguras(M_, roads, _sit)
 if locais.ativo(M_): locais.estradas(M_, roads)
 autoestradas.eixos(M_, roads)
-if CFG.get('larguras_estimadas', True): alinha.eixos(M_, roads, _sit)
 log(len(roads), 'trocos'); 
 key = {}; off = 0; allp = []
 for r in roads:
