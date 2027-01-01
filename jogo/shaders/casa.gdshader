@@ -75,7 +75,13 @@ void fragment() {
 						vec2 z = g + vec2(dot(w, T), w.y) / dn * 0.10; float cort = (t == 0 || t == 3) && k3 > 0.35 ? smoothstep(0.30, 0.52, abs(sin(z.x * 26.0 + k4 * 9.0)) * 0.16 + abs(z.x) / m.x * 0.75) : 0.0;      // cortinas atras do vidro
 						col = mix(vec3(0.010, 0.013, 0.016), vec3(0.30, 0.29, 0.26), cort * 0.55); rr = 0.05; luzv = 1.0;
 						float ac = t == 5 ? step(sorte(s, 0, 0, 15), montras) : step(sorte(s, cel, ifl, 14), serao); if (t == 5) { vec2 zz = g + vec2(dot(w, T), w.y) / dn * 1.2; col = mix(col, vec3(0.16, 0.14, 0.11) * (0.5 + texture(ruido, zz / 1.9 + fs).r), 0.8); }
-						e2 = ac * noite * mix(vec3(1.0, 0.62, 0.30), vec3(0.9, 0.85, 0.75), step(0.75, k2)) * (0.22 + 0.42 * cort) * (t == 5 ? 1.5 : 1.25); col = mix(col, pvc, ca); rr = mix(rr, 0.4, ca); e2 *= 1.0 - ca; luzv *= 1.0 - ca;
+						e2 = ac * noite * mix(vec3(1.0, 0.62, 0.30), vec3(0.9, 0.85, 0.75), step(0.75, k2)) * (0.22 + 0.42 * cort) * 1.5;
+						if (ac > 0.5 && noite > 0.0 && t != 5) {      // sala atras do vidro: uma caixa com paredes, chao, teto e candeeiro, e um movel ao fundo
+							vec2 o = g - c, e = vec2(dot(w, T), w.y) / dn, lim = vec2(e.x > 0.0 ? 1.9 + k4 : -1.9 - k2, e.y > 0.0 ? 1.0 : -1.55), h = (lim - o) / (abs(e) * sign(lim) + sign(lim) * 0.001); float fdo = 2.4 + k3, pf = min(fdo, min(h.x, h.y)); vec3 q = vec3(o + e * pf, pf);
+							float sup = pf >= fdo ? 0.95 : (h.x < h.y ? 0.72 : (e.y > 0.0 ? 1.15 : 0.40)); if (pf >= fdo && q.y < -0.55 + 0.9 * k4 && abs(q.x - k2 + 0.5) < 0.5 + 0.4 * k3) sup = 0.30; vec3 lp = q - vec3(0.0, 0.7, fdo * 0.5);
+							e2 *= mix(sup * (0.55 + 1.5 / (1.0 + 1.1 * dot(lp, lp))), 0.72 + 0.40 * abs(sin(z.x * 26.0 + k4 * 9.0)), cort);
+						}
+						col = mix(col, pvc, ca); rr = mix(rr, 0.4, ca); e2 *= 1.0 - ca; luzv *= 1.0 - ca;
 					}
 					// sombra do vao no caixilho, com o sol verdadeiro
 					float sn = dot(sol, N); float som = 0.0; if (sn > 0.02) { vec2 o = g + vec2(dot(sol, T), sol.y) / sn * fundo; som = smoothstep(-0.015, 0.015, cx(o, c, m)); }

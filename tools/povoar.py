@@ -259,7 +259,7 @@ def casas(R):
             if r.porta:
                 u = (r.porta - .5) * bw; q = r.p(u, 0, .6); y0 = m.y(q[0], q[2]) - r.y; lado = 1 if d(4) < .5 else -1
                 if d(5) < .5: lanterna(R.M(r, 'peq'), R.M(r, 'luz'), r, u - lado * .80, 2.0); R.portas.append((*r.p(u - lado * .8, 0, .6)[::2], .42)); S['luzes de porta'] += 1
-                if d(6) < .14: placa(R.M(r, 'sinal'), r, u + lado * 1.05, 1.75, .02, .42, .42, R.A.cel['azulejo%d' % int(d(7) * 4)]); S['azulejos'] += 1; R.onde['azul'].append((*[round(float(x), 1) for x in r.p(u + lado * 1.05, 0, 0)[::2]], *[round(float(x), 2) for x in r.n]))
+                if d(6) < .14: placa(R.M(r, 'sinal'), r, u + lado * 1.13, 1.75, .02, .40, .40, R.A.cel['azulejo%d' % int(d(7) * 4)]); S['azulejos'] += 1; R.onde['azul'].append((*[round(float(x), 1) for x in r.p(u + lado * 1.05, 0, 0)[::2]], *[round(float(x), 2) for x in r.n]))
                 if abs(y0) < .5:
                     for k, x in enumerate((-1.12, 1.12, -1.55, 1.55)):
                         if d(8) < (.42, .42, .13, .13)[k] + (.2 if d(9) < .5 else 0) and .3 < u + x < r.L - .3 and not (r.gar and abs((r.gar - .5) * bw - u - x) < 1.6) and _so_chao(m, r, u + x, .34): z = Ref(r.a, r.t, _ch(m, r, u + x, .34)); vaso(R.M(r, 'peq'), z, u + x, .34, dado(*r.a, 20 + k), .9 + .3 * d(21 + k)); m.ocupa(*z.p(u + x, 0, .34)[::2], .2); S['vasos'] += 1

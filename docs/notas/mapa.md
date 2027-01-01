@@ -44,6 +44,23 @@ Pedidos em 31/12/2026. `FRENTES` põe montra, letreiro e toldo por cima da pared
 - As 11 imagens que acompanhavam o pedido não chegaram a quem fez isto: os sítios foram vistos no Google Maps e no Street View.
 - A casa do taxista (`casa_taxista.py`) fica na esquina da Rua do Marco com a Rua do Lobel. O dono do projeto confirmou o sítio em 01/01/2027; a da 0.42, mais a poente, estava errada e saiu. `LUGARES` traz o portão e o lugar do táxi.
 
+## Noite, entradas, decoração e objetos na rua (`povoar.py`)
+Feito por cima do mapa pronto, sem mexer em casas, ruas, muros, passeios nem relevo. `build_map.py` chama-o no fim; sozinho demora menos de dois minutos e serve num mapa já gerado:
+
+    python tools/povoar.py jogo/mapas/vila_maior
+    godot --headless --path jogo --import
+
+- **Escreve** `luz_rua.bin`, `recheio/X_Z.bin`, `sinais_rua.png` e `rua.json` na pasta do mapa. Sem esses ficheiros o jogo abre, mas sem a luz ao longe e sem os objetos.
+- **Luz dos candeeiros** (`luzes`): soma-se uma vez, com a sombra das casas, numa imagem de 3 m por ponto que os materiais leem (`luz_da_rua` em `luz_rua.gdshaderinc`). Por isso não custa por candeeiro. As luzes verdadeiras são só 10, as mais próximas, e só iluminam o que se mexe: o que está parado fica na camada `Noite.FIXO`. Material novo que apareça na rua à noite tem de somar `luz_da_rua` na EMISSION, senão fica preto longe do carro.
+- Poste de metal dá luz branca, poste de betão dá luz quente.
+- **Janelas e lojas**: `Noite.janelas(hora)` e `Noite.montras(hora)` dizem que parte está acesa; as lojas com nome seguem `Horarios.luz`. De perto, a janela acesa mostra uma sala desenhada no próprio vidro, sem triângulos.
+- **Recheio**: peças juntas em quadrados de 64 m, uma chamada por material, só até 115 a 290 m (`Recheio.ALCANCE`). Nada assenta em rua, passeio, paragem, sítio de trabalho ou garagem: `Mapa.livre` vê uma grelha de 50 cm e `sitios_do_jogo` lê todas as coordenadas escritas no código. Os contentores junto à berma e os sinais podem encostar ao passeio, sem o tapar.
+- O acaso está preso ao sítio (`dado(x, z, k)`): gerar outra vez dá o mesmo. Mais ou menos de uma peça: a probabilidade está na linha onde é posta.
+- **Carros parados**: 626, nas bermas largas e à frente das casas. Os das casas têm `h` (`dia` ou `noite`) e só trocam a mais de 120 m do jogador.
+- As setas de direção levam só os nomes das localidades do mapa, pelo caminho mais curto por estrada. As escolas vêm do Overture; as lombas, de `lombas.gd`.
+- **Real:** os sítios dos candeeiros que já vinham do mapa, as escolas e as localidades. **Estimado:** os sítios de contentores, vasos, caixas do correio, carros parados e restantes peças.
+- Teste: `noite`. Imagens: `--teste=noite "x,z,altura,olha_x,olha_z,olha_altura,hora"` ou `"carro,x,z,hora"`, para a pasta de `FOTOS`. `POVOAR_ONDE=ficheiro.json` guarda onde ficou cada peça.
+
 ## Experimentar um sítio em menos de dois minutos
 O mapa completo demora 25 a 30 minutos. Copia `mapas/vila_maior.json` para `mapas/ensaio_x.json` (o git ignora-o), muda `centro_lonlat` para o sítio, `tamanho_m` para 512 ou 1024 (múltiplo de 256), `locais_centro_m` para `[-1536 - x, -z]` e `saida`, e tira `faixas`, `cortes` e `detalhe_zona`. Gera, importa e abre com a variável `MAPA=ensaio_x`. As coordenadas ficam relativas ao centro, as medidas da fotografia não entram e, num bloco da ponta, o detalhe pode não se ver (há peças de sítios de fora que vão lá parar).
 Imagens de qualquer ângulo, com ecrã: `--teste=turnos ver PASTA nome,x,z,altura,olha_x,olha_z,olha_altura`.
