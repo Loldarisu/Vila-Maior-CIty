@@ -9,16 +9,16 @@ const DENTRO := -1; const PARAGEM := -2; const LONGE := -3      # o que se faz n
 enum {PARADO, ANDA, SENTA, LEVANTA}
 
 class Sitio:      # porta: no chao, a frente da porta; n: para fora da parede; berma: por onde se chega da rua
-	var nome := ""; var tipo := ""; var porta := Vector3.ZERO; var n := Vector3.BACK; var berma := Vector3.ZERO; var rua := {}; var pronto := false; var mau := false; var parede := true; var cad: Array = []; var volta: Array = []; var morada := Vector2.ZERO; var vagas := 0
+	var nome := ""; var tipo := ""; var porta := Vector3.ZERO; var n := Vector3.BACK; var berma := Vector3.ZERO; var rua := {}; var pronto := false; var mau := false; var parede := true; var cad: Array = []; var volta: Array = []; var morada := Vector2.ZERO; var folha := Transform3D(); var tem_porta := false; var abre := 0.0; var pede := 0.0; var empregado: Senhora
 class Rota:
 	var c := PackedVector3Array(); var larg := PackedFloat32Array(); var lado := PackedFloat32Array(); var q := PackedVector3Array(); var ok := PackedByteArray(); var na_rua := PackedByteArray(); var L := 0.0; var mau := false      # ok: 0 por ver, 1 visto
 class Pessoa:
 	var corpo := 0; var cor := Color(); var pecas := 0; var var_ := 0; var esc := 1.0; var v := 1.3; var k := 0.0; var agenda: Array = []; var seg := -1; var sitio: Sitio; var faz := DENTRO
 	var vivo := false; var est := PARADO; var pos := Vector3.ZERO; var ang := 0.0; var anda := 0.0; var fase := 0.0; var pose := 0; var pose2 := 0; var mist := 0.0; var t := 0.0; var extra := 0
-	var rota: Rota; var tras := false; var ip := 0; var fim: Sitio; var fila := PackedVector3Array(); var fi := 0; var desv := Vector3.ZERO; var susto := 0.0; var espera := 0.0; var cad := -1; var ola := 0.0; var d2 := 0.0; var visto := 0.0
+	var rota: Rota; var tras := false; var ip := 0; var fim: Sitio; var fila := PackedVector3Array(); var fi := 0; var desv := Vector3.ZERO; var susto := 0.0; var espera := 0.0; var cad := -1; var ola := 0.0; var d2 := 0.0; var passa: Sitio
 
 var p; var rede: Rede; var ligado := true; var maximo := 28; var cels := {}; var vivas: Array[Pessoa] = []; var a_atravessar: Array[Vector3] = []; var us := 0; var np := 0
-var _sit := {}; var _mor := {}; var _par := {}; var _rotas := {}; var _mm: Array = []; var _mesas: MultiMesh; var _l_mesas: Array = []; var _t := 0.0; var _h := -1.0; var _q := 0; var _forma: CapsuleShape3D; var _fala_t := 0.0; var _chegadas: Array = []
+var _sit := {}; var _mor := {}; var _par := {}; var _rotas := {}; var _mm: Array = []; var _mesas: MultiMesh; var _vaos: MultiMesh; var _folhas: MultiMesh; var _portas: Array[Sitio] = []; var _emp: Array[Sitio] = []; var _l_mesas: Array = []; var _t := 0.0; var _h := -1.0; var _q := 0; var _forma: CapsuleShape3D; var _fala_t := 0.0; var _chegadas: Array = []
 var _dia := 0
 
 func preparar(principal) -> void:
@@ -28,7 +28,7 @@ func preparar(principal) -> void:
 		for l in 2:
 			var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.use_custom_data = true; mm.mesh = m[g][l]; mm.instance_count = 40; mm.visible_instance_count = 0; var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; mi.custom_aabb = AABB(Vector3(-9000, -200, -9000), Vector3(18000, 900, 18000)); mi.visible = false; add_child(mi); par.append([mm, mi, 0])
 		_mm.append(par)
-	_mesas = MultiMesh.new(); _mesas.transform_format = MultiMesh.TRANSFORM_3D; _mesas.mesh = _malha_mesa(); var mi := MultiMeshInstance3D.new(); mi.multimesh = _mesas; mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; add_child(mi)
+	_mesas = MultiMesh.new(); _mesas.transform_format = MultiMesh.TRANSFORM_3D; _mesas.mesh = _malha_mesa(); var mi := MultiMeshInstance3D.new(); mi.multimesh = _mesas; mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; add_child(mi); _vaos = _varias(_malha_vao()); _folhas = _varias(_malha_folha()); for v in [_vaos, _folhas]: v.visible_instance_count = 0
 	_indice()
 func _cel(x: float, z: float) -> Vector2i: return Vector2i(floori(x / CEL), floori(z / CEL))
 ## letreiros, casas e paragens do mapa por quadrado. Dois letreiros da mesma loja contam uma vez; os paineis dos campos de futebol (2,55 m, costas com costas) nao sao lojas
@@ -51,7 +51,9 @@ func _livre(q: Vector3) -> bool:
 	var x := PhysicsShapeQueryParameters3D.new(); x.shape = _forma; x.collision_mask = 2; x.transform.origin = q + Vector3.UP * (.40 + _forma.height / 2); return get_world_3d().direct_space_state.intersect_shape(x, 1).is_empty()
 func _reto(a: Vector3, b: Vector3) -> bool:      # anda-se a direito de a ate b, sem paredes nem degraus altos?
 	var n := int(a.distance_to(b) / .4) + 1; var y := a.y
-	for i in n + 1: var q := a.lerp(b, float(i) / n); q.y = y; q.y = _solo(q); if absf(q.y - y) > .36 or not _livre(q): return false; y = q.y
+	for i in n + 1:
+		var q := a.lerp(b, float(i) / n); q.y = y; q.y = _solo(q); if absf(q.y - y) > .36 or not _livre(q): return false
+		y = q.y
 	return true
 static func _plano(v: Vector3) -> Vector3: return Vector3(v.x, 0, v.z).normalized()
 static func rumo(d: Vector3) -> float: return atan2(-d.x, -d.z)
@@ -60,11 +62,12 @@ func _ver_sitio(s: Sitio) -> void:      # procura a porta e o caminho ate a berm
 	s.pronto = true; var r := rede.perto(s.porta if s.morada == Vector2.ZERO else Vector3(s.morada.x, p.mundo.altura(s.morada.x, s.morada.y), s.morada.y), 1)
 	if r.is_empty() or Vector2(r.p.x - s.porta.x, r.p.z - s.porta.z).length() > 45: s.mau = true; return
 	s.rua = r; var w := float(p.mundo.estradas[r.i].w) * .5; var dr := _plano(r.dir).cross(Vector3.UP)
+	if s.tipo == "longe": s.berma = r.p - s.n * (w + .7); s.berma.y = _solo(s.berma); s.porta = s.berma; return
 	if s.morada != Vector2.ZERO:      # casa: a fachada que se ve da rua. Com um muro alto a frente, fica-se pelo portao
 		var c := Vector3(s.morada.x, 0, s.morada.y); var lado := signf((c - r.p).dot(dr)); var b: Vector3 = r.p + dr * lado * (w + .7); b.y = _solo(b); s.berma = b; var d := _plano(c - b); var h1 := _raio(b + Vector3.UP * 1.0, b + Vector3.UP + d * 22); var h2 := _raio(b + Vector3.UP * 2.5, b + Vector3.UP * 2.5 + d * 22)
 		if h1 and h2 and h1.position.distance_to(b) > 1.0 and absf(h1.position.distance_to(b) - h2.position.distance_to(b)) < 1.7:
 			var f: Vector3 = h1.position - d * .42; f.y = b.y; f.y = _solo(f)
-			if absf(h1.normal.y) < .2 and _reto(b, f): s.porta = f; s.n = _plano(h1.normal if h1.normal.dot(d) < 0 else -h1.normal); return
+			if absf(h1.normal.y) < .2 and _reto(b, f): s.porta = f; s.n = _plano(h1.normal if h1.normal.dot(d) < 0 else -h1.normal); s.porta = h1.position + s.n * .42; s.porta.y = f.y; _por_porta(s, h1.position); return
 		s.porta = b; s.parede = false; s.n = -d; return
 	var y: float = p.mundo.altura(s.porta.x, s.porta.z); var a := Vector3(s.porta.x, maxf(y, s.porta.y - 4.2), s.porta.z) + s.n * 1.6; a.y = _solo(a); var h := _raio(a + Vector3.UP * 1.1, a + Vector3.UP * 1.1 - s.n * 4.5)
 	if h.is_empty(): s.mau = true; return
@@ -74,13 +77,16 @@ func _ver_sitio(s: Sitio) -> void:      # procura a porta e o caminho ate a berm
 		if b.distance_to(s.porta) < 32 and _reto(s.porta + s.n * .5, b): s.berma = b; melhor = true; break
 	if not melhor: s.mau = true; return
 	if s.tipo in ["cafe", "bar", "restaurante", "padaria"]: _esplanada(s)
+	if s.empregado == null: _por_porta(s, h.position)
 ## lugares sentados: os das tres esplanadas onde o jogador se senta ou, se nao houver, uma ou duas mesas postas a porta onde houver espaco fora da estrada
 func _esplanada(s: Sitio) -> void:
 	if p.esplanada.existe:
 		for i in p.esplanada.sitios.size():
 			var e: Dictionary = p.esplanada.sitios[i]; if e.o0.distance_to(s.porta) > 22 or Vector3(s.porta - e.o0).dot(e.en) > 14: continue
 			if not Horarios.tipo(s.nome) == "cafe": continue
-			for j in e.cad.size(): var c: Dictionary = e.cad[j]; var d: Vector3 = e.eu * c.d.x + e.en * c.d.y; s.cad.append({p = e.o0 + e.eu * c.u + e.en * c.o + Vector3.UP * (c.y + .02), f = -d, m = Vector2(c.m), quem = null, dele = Vector2i(i, j)})
+			for j in e.cad.size(): var c: Dictionary = e.cad[j]; var d: Vector3 = e.eu * c.d.x + e.en * c.d.y; s.cad.append({p = e.o0 + e.eu * c.u + e.en * c.o + Vector3.UP * (c.y + .02), f = -d, m = Vector2(c.m), quem = null, dele = Vector2i(i, j), z = signf((e.eu * (e.meio.x - c.u) + e.en * (e.meio.y - c.o)).dot((-d).cross(Vector3.UP)))})
+			s.empregado = p.esplanada.gente[i] if i < p.esplanada.gente.size() else null
+			if s.empregado: _emp.append(s)
 			if e.n == "Jardim Bar": for g in [[24.2, 5.0], [23.4, 3.65], [20.1, 3.2]]: var q: Vector3 = e.o0 + e.eu * g[0] + e.en * g[1]; q.y = maxf(_solo(q), e.chao + .02) if g[0] < 24 else _solo(q); s.volta.append(q)
 			return
 	var l := s.n.cross(Vector3.UP); var n := 0
@@ -90,9 +96,36 @@ func _esplanada(s: Sitio) -> void:
 			var w: Vector3 = c + l * q.x + s.n * q.y; w.y = _solo(w); var r: Dictionary = p.mundo.estrada_proxima(w, 30)
 			if absf(w.y - c.y) > .07 or not _livre(w) or r.size() and Vector2(r.p.x - w.x, r.p.z - w.z).length() < float(p.mundo.estradas[r.i].w) * .5 + .5: bom = false; break
 		if not bom or p.locais.casas.any(func(x): return x.global_position.distance_to(c) < 7) or p.trab.lojas.any(func(x): return x.paragens[0].p.distance_to(c) < 3.2): continue
-		for g in [-1.0, 1.0]: s.cad.append({p = c + l * g * .62, f = -l * g, m = Vector2(c.x, c.z), quem = null, dele = Vector2i(-1, -1)})
+		for g in [-1.0, 1.0]: s.cad.append({p = c + l * g * .62, f = -l * g, m = Vector2(c.x, c.z), quem = null, dele = Vector2i(-1, -1), z = signf(s.n.dot((-l * g).cross(Vector3.UP)))})
 		_l_mesas.append(Transform3D(Basis(l, Vector3.UP, l.cross(Vector3.UP)), c)); n += 1; if n >= 2: break
 	if n: _mesas.instance_count = _l_mesas.size(); for i in _l_mesas.size(): _mesas.set_instance_transform(i, _l_mesas[i])
+func _varias(m: Mesh) -> MultiMesh:
+	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.mesh = m; mm.instance_count = 160; var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.custom_aabb = AABB(Vector3(-9000, -200, -9000), Vector3(18000, 900, 18000)); add_child(mi); return mm
+func _vertices(st: SurfaceTool, rug := .55) -> Mesh: var m := st.commit(); var mt := StandardMaterial3D.new(); mt.vertex_color_use_as_albedo = true; mt.roughness = rug; m.surface_set_material(0, mt); return m
+## a porta de cada loja e de cada casa por onde alguem passa: vao escuro com caixilho e uma folha que se abre para fora
+func _malha_vao() -> Mesh:
+	var w: Mundo = p.mundo; var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); w._prim(st, w._cx(Vector3(.94, 2.06, .02)), Transform3D(Basis(), Vector3(0, 1.03, 0)), Color(.03, .03, .03)); w._prim(st, w._cx(Vector3(1.06, .07, .09)), Transform3D(Basis(), Vector3(0, 2.09, .03)), Color.WHITE)
+	for k in [-1.0, 1.0]: w._prim(st, w._cx(Vector3(.06, 2.06, .09)), Transform3D(Basis(), Vector3(k * .5, 1.03, .03)), Color.WHITE)
+	return _vertices(st)
+func _malha_folha() -> Mesh:
+	var w: Mundo = p.mundo; var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var v := Color(.16, .19, .21)
+	for k in [.045, .895]: w._prim(st, w._cx(Vector3(.09, 2.04, .04)), Transform3D(Basis(), Vector3(k, 1.02, 0)), Color.WHITE)
+	for k in [[.16, .32], [1.02, .10], [1.99, .10]]: w._prim(st, w._cx(Vector3(.78, k[1], .04)), Transform3D(Basis(), Vector3(.47, k[0], 0)), Color.WHITE)
+	for k in [[.645, .65], [1.505, .87]]: w._prim(st, w._cx(Vector3(.78, k[1], .015)), Transform3D(Basis(), Vector3(.47, k[0], 0)), v)
+	w._prim(st, w._cx(Vector3(.03, .14, .09)), Transform3D(Basis(), Vector3(.86, 1.02, 0)), Color(.6, .6, .6)); return _vertices(st, .35)
+const MADEIRAS := [Color(.34, .20, .12), Color(.80, .80, .78), Color(.20, .28, .22), Color(.45, .28, .16), Color(.30, .31, .33)]
+func _por_porta(s: Sitio, parede: Vector3) -> void:
+	if _portas.size() >= 160: return
+	var x := Vector3.UP.cross(s.n).normalized(); s.folha = Transform3D(Basis(x, Vector3.UP, s.n), Vector3(parede.x, s.porta.y, parede.z) + s.n * .015); s.tem_porta = true; _portas.append(s); _todas_portas()
+func _todas_portas() -> void:
+	_vaos.visible_instance_count = _portas.size(); _folhas.visible_instance_count = _portas.size()
+	for i in _portas.size(): var s := _portas[i]; var c: Color = MADEIRAS[hash(s.morada) % 5] if s.tipo == "casa" else Color(.72, .73, .74); _vaos.set_instance_transform(i, s.folha); _vaos.set_instance_color(i, c); _folhas.set_instance_color(i, c); _folha(i)
+func _folha(i: int) -> void: var s := _portas[i]; _folhas.set_instance_transform(i, s.folha * Transform3D(Basis(Vector3.UP, -1.5 * smoothstep(0, 1, s.abre)), Vector3(-.47, 0, .05)))
+func _passo_portas(dt: float) -> void:
+	for s in _emp: if s.pede > -2: s.pede -= dt; if not p.esplanada.ativa(): s.empregado._fitas(dt)
+	for i in _portas.size():
+		var s := _portas[i]; if s.pede <= 0 and s.abre <= 0: continue
+		s.abre = move_toward(s.abre, float(s.pede > 0), dt * 1.8); s.pede -= dt; _folha(i)
 func _malha_mesa() -> Mesh:
 	var w: Mundo = p.mundo; var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var br := Color(.74, .74, .72); var mt := StandardMaterial3D.new(); mt.vertex_color_use_as_albedo = true; mt.roughness = .5
 	w._prim(st, w._cil(.33, .33, .03, 14), Transform3D(Basis(), Vector3(0, .72, 0)), br); w._prim(st, w._cil(.03, .03, .70, 6), Transform3D(Basis(), Vector3(0, .36, 0)), Color(.3, .3, .31)); w._prim(st, w._cil(.20, .17, .03, 10), Transform3D(Basis(), Vector3(0, .015, 0)), Color(.3, .3, .31))
@@ -102,7 +135,7 @@ func _malha_mesa() -> Mesh:
 	var m := st.commit(); m.surface_set_material(0, mt); return m
 
 # ------------------------------------------------------------------ quem mora e trabalha em cada quadrado
-const CLIENTES := {cafe = 6, bar = 4, restaurante = 4, padaria = 5, mercado = 6, talho = 2, farmacia = 3, cabeleireiro = 2, moda = 2, florista = 1, servicos = 2, oficina = 1, pecas = 1, stand = 1, posto = 1, ctt = 3, saude = 4, escola = 4, desporto = 3, social = 3}
+const CLIENTES := {cafe = 26, bar = 14, restaurante = 16, padaria = 18, mercado = 22, talho = 8, farmacia = 9, cabeleireiro = 6, moda = 8, florista = 4, servicos = 6, oficina = 3, pecas = 3, stand = 3, posto = 2, ctt = 9, saude = 12, escola = 12, desporto = 10, social = 10}
 func _nova(r: RandomNumberGenerator, idade := -1) -> Pessoa:
 	var x := Pessoa.new(); var velho := r.randf() < .36 if idade < 0 else idade == 1; x.corpo = (2 if velho else 0) + int(r.randf() < .5); x.k = r.randf(); x.v = r.randf_range(.85, 1.08) if velho else r.randf_range(1.15, 1.5); x.esc = r.randf_range(.95, 1.05)
 	x.var_ = r.randi() % 8; x.cor = Color([0, 0, 1, 1, 2, 3, 3, 4, 5][r.randi() % 9] + 8 * ((r.randi() % 4) if not velho else 4 + r.randi() % 2), r.randi() % 20, r.randi() % 10)
@@ -110,8 +143,12 @@ func _nova(r: RandomNumberGenerator, idade := -1) -> Pessoa:
 	return x
 func _casa(c: Vector2i, r: RandomNumberGenerator, perto_de: Vector3) -> Sitio:
 	var l := []
-	for dx in range(-1, 2): for dz in range(-1, 2): for m in _mor.get(c + Vector2i(dx, dz), []): var d: float = m.distance_to(Vector2(perto_de.x, perto_de.z)); if d > 28 and d < 150: l.append(m)
-	if l.is_empty(): return null
+	for dx in range(-1, 2): for dz in range(-1, 2): for m in _mor.get(c + Vector2i(dx, dz), []): var d: float = m.distance_to(Vector2(perto_de.x, perto_de.z)); if d > 24 and d < 105: l.append(m)
+	if l.is_empty():      # sem casas por perto: vem do fundo da rua
+		for i in 6:
+			var q := perto_de + Vector3.RIGHT.rotated(Vector3.UP, r.randf() * TAU) * r.randf_range(85, 130); var e := rede.perto(q, 1)
+			if e.size() and e.p.distance_to(perto_de) > 60: var f := Sitio.new(); f.tipo = "longe"; f.parede = false; f.porta = e.p; f.n = _plano(e.dir).cross(Vector3.UP) * (1.0 if r.randf() < .5 else -1.0); return f
+		return null
 	var s := Sitio.new(); s.tipo = "casa"; s.morada = l[r.randi() % l.size()]; s.porta = Vector3(s.morada.x, p.mundo.altura(s.morada.x, s.morada.y), s.morada.y); return s
 func _criar(c: Vector2i) -> void:
 	var r := RandomNumberGenerator.new(); r.seed = hash([c, "gente"]); var gente: Array[Pessoa] = []; var sitios: Array[Sitio] = []; cels[c] = {gente = gente, sitios = sitios}
@@ -135,12 +172,12 @@ func _criar(c: Vector2i) -> void:
 				x.corpo = r.randi() % 2; x.esc = r.randf_range(.66, .76); x.pecas = Gente.P_CRIANCA; x.v = 1.15; ag = [[a + .55 + r.randf() * .4, s, DENTRO], [16.6 + r.randf() * .9, casa, DENTRO]]; _agenda(x, ag); gente.append(x); continue
 			for j in vezes:
 				var q: float = a + (f - a) * clampf((j + r.randf()) / vezes, .02, .90) if s.tipo != "restaurante" else [12.2, 19.6][r.randi() % 2] + r.randf() * .9; if s.tipo in ["cafe", "padaria"] and r.randf() < .45: q = a + .2 + r.randf() * 2.6
-				var dura := r.randf_range(.5, 1.3) if s.tipo in ["cafe", "bar", "restaurante"] else r.randf_range(.15, .4); var o_que := Gente.SENTADO_BEBE if s.tipo in ["cafe", "bar", "padaria"] and r.randf() < .8 else DENTRO
+				var dura := r.randf_range(1.3, 2.9) if s.tipo in ["cafe", "bar", "restaurante"] else r.randf_range(.15, .4); var o_que := Gente.SENTADO_BEBE if s.tipo in ["cafe", "bar", "padaria"] and r.randf() < .8 else DENTRO
 				if par and r.randf() < .4 and j == 0 and par.agenda.size() > 1: q = par.agenda[0][0] + .04; o_que = Gente.CONVERSA; var o: Array = par.agenda[0]; o[2] = Gente.CONVERSA
 				ag.append([q, s, o_que]); ag.append([q + dura, casa, DENTRO, Gente.P_SACO if saco else 0])
 			_agenda(x, ag); gente.append(x); par = x if par == null else null
 	# passeios, hortas e paragens: gente das casas do proprio quadrado
-	var mor: Array = _mor.get(c, []); var n := mini(ceili(mor.size() / 9.0), 6) if mor.size() > 2 else 0
+	var mor: Array = _mor.get(c, []); var n := mini(ceili(mor.size() / 2.5), 16) if mor.size() > 2 else 0
 	for i in n:
 		var x := _nova(r); var casa := Sitio.new(); casa.tipo = "casa"; casa.morada = mor[r.randi() % mor.size()]; casa.porta = Vector3(casa.morada.x, p.mundo.altura(casa.morada.x, casa.morada.y), casa.morada.y); var ag := []; var q := r.randf_range(7.0, 11.0)
 		if x.corpo == 2 and r.randf() < .35: x.pecas |= Gente.P_BENGALA
@@ -148,10 +185,14 @@ func _criar(c: Vector2i) -> void:
 		if par.size() and r.randf() < .5 and x.corpo < 2:      # vai apanhar a camioneta e volta nela ao fim do dia
 			var a: Dictionary = par[r.randi() % par.size()]; var s := Sitio.new(); s.tipo = "paragem"; s.porta = Vector3(a.x, a.y, a.z); s.n = Vector3(sin(a.r), 0, cos(a.r)); ag = [[7.0 + r.randf() * 1.6, s, PARAGEM], [8.9, s, LONGE], [17.4 + r.randf() * 1.6, casa, DENTRO]]
 		else:
-			while q < 20.5: var d := _casa(c, r, casa.porta); if d == null: break; d.parede = false; d.tipo = "passeio"; ag.append([q, d, Gente.DE_PE]); ag.append([q + r.randf_range(.9, 1.5), casa, DENTRO if r.randf() < .8 else Gente.VARRE]); q += r.randf_range(2.8, 5.5)
+			while q < 20.5:
+				var d := _casa(c, r, casa.porta); if d == null: break
+				d.parede = false; d.tipo = "passeio"; ag.append([q, d, Gente.DE_PE]); ag.append([q + r.randf_range(.9, 1.5), casa, DENTRO if r.randf() < .8 else Gente.VARRE]); q += r.randf_range(2.8, 5.5)
 		if ag.size(): _agenda(x, ag); gente.append(x)
 	sitios.append_array([])
-func _agenda(x: Pessoa, ag: Array) -> void: for e in ag: e[0] = fposmod(e[0], 24); ag.sort_custom(func(a, b): return a[0] < b[0]); x.agenda = ag
+func _agenda(x: Pessoa, ag: Array) -> void:
+	for e in ag: e[0] = fposmod(e[0], 24)
+	ag.sort_custom(func(a, b): return a[0] < b[0]); x.agenda = ag
 func _seg(x: Pessoa) -> int:
 	var i := x.agenda.size() - 1; var h: float = p.hora; while i >= 0 and x.agenda[i][0] > h: i -= 1
 	return i if i >= 0 else x.agenda.size() - 1
@@ -184,17 +225,22 @@ func _ponto(r: Rota, i: int) -> Vector3:
 # ------------------------------------------------------------------ cada pessoa
 func _surge(x: Pessoa, calmo: bool) -> void:      # poe-na onde a hora manda. 'calmo': o jogador pode estar a ver, por isso ninguem aparece do nada perto dele
 	var i := _seg(x); var s: Sitio = x.agenda[i][1]; var antes: Array = x.agenda[i - 1]; var t := fposmod(p.hora - x.agenda[i][0], 24) * H
-	if not s.pronto: if not _mapa_pronto(s.porta): return; _ver_sitio(s)
+	if x.agenda[i][2] < 0 and x.agenda[i][2] != PARAGEM and (antes[1] == s or t * x.v > 430): return      # ja la esta dentro: nada para ver
+	if not s.pronto:
+		if not _mapa_pronto(s.porta): return
+		_ver_sitio(s)
 	if s.mau: return
 	x.seg = i; x.fim = s; x.extra = x.agenda[i][3] if x.agenda[i].size() > 3 else 0; var a: Sitio = antes[1]; x.est = PARADO; x.desv = Vector3.ZERO; x.susto = 0; x.espera = 0; x.anda = 0; x.mist = 0; x.fila = PackedVector3Array()
 	if a != s:
-		if not a.pronto: if not _mapa_pronto(a.porta): return; _ver_sitio(a)
+		if not a.pronto:
+			if not _mapa_pronto(a.porta): return
+			_ver_sitio(a)
 		if not a.mau and a.tipo != "passeio" or a.tipo == "passeio" and not a.mau:
 			var r := _rota(a, s); var m := t * x.v
 			if not r.mau and antes[2] != LONGE and m < r.L + 6:
 				if m < 2 and calmo and not a.parede and _a_vista(a.porta): return
 				x.rota = r; x.ip = clampi(int(m / PASSO), 0, r.c.size() - 1); var q := r.c[x.ip]
-				if m < 4: _sair(x, a); x.pos = a.porta - (a.n * .9 if a.parede else Vector3.ZERO); _vive(x); return
+				if m < 4: x.pos = a.porta - (a.n * .95 if a.parede else Vector3.ZERO); x.ang = rumo(a.n); _sair(x, a); _vive(x); return
 				if Vector2(q.x - p.carro.global_position.x, q.z - p.carro.global_position.z).length() > ALCANCE or not _mapa_pronto(q) or calmo and _a_vista(q): return
 				x.pos = _ponto(r, x.ip); x.est = ANDA; x.fi = 0; x.ang = rumo(r.c[mini(x.ip + 1, r.c.size() - 1)] - r.c[maxi(x.ip - 1, 0)]); _vive(x); return
 	x.sitio = s; x.faz = x.agenda[i][2]
@@ -202,7 +248,7 @@ func _surge(x: Pessoa, calmo: bool) -> void:      # poe-na onde a hora manda. 'c
 	x.pos = s.porta; _chega(x); if x.est == SENTA and x.fila.size(): x.pos = x.fila[-1]; x.fi = x.fila.size(); _acomoda(x)
 	elif x.fila.size(): x.pos = x.fila[-1]; x.fila = PackedVector3Array(); x.est = PARADO; _para(x)
 	_vive(x)
-func _vive(x: Pessoa) -> void: x.vivo = true; x.t = 0; x.visto = 0; vivas.append(x)
+func _vive(x: Pessoa) -> void: x.vivo = true; x.t = 0; vivas.append(x)
 func _morre(x: Pessoa) -> void: x.vivo = false; _larga(x); vivas.erase(x); x.seg = -1
 func _larga(x: Pessoa) -> void:
 	if x.cad >= 0 and x.sitio and x.cad < x.sitio.cad.size(): x.sitio.cad[x.cad].quem = null
@@ -212,10 +258,11 @@ func _a_vista(q: Vector3) -> bool: var d := q.distance_to(p.cam.global_position)
 func _sair(x: Pessoa, s: Sitio) -> void:
 	x.fila = PackedVector3Array(); if s.parede: x.fila.append(s.porta)
 	if x.cad >= 0 and s.volta.size(): x.fila = PackedVector3Array(); for i in range(s.volta.size() - 1, -1, -1): x.fila.append(s.volta[i])
-	x.fila.append(s.berma); x.fi = 0; x.est = ANDA
+	x.fila.append(s.berma); x.fi = 0; x.est = ANDA; x.passa = s if s.parede and x.cad < 0 and x.pos.distance_to(s.porta) > .6 and (x.pos - s.porta).dot(s.n) < 0 else null
 func _parte(x: Pessoa, i: int) -> void:      # comeca a parte seguinte da agenda
 	var s: Sitio = x.agenda[i][1]; var era := x.sitio; x.seg = i; x.extra = x.agenda[i][3] if x.agenda[i].size() > 3 else 0
-	if s == era: var sentada := x.cad >= 0; x.faz = x.agenda[i][2]; _larga(x); _chega(x); if sentada and x.est != SENTA: _pose(x, Gente.DE_PE)
+	if s == era:
+		x.faz = x.agenda[i][2]; _larga(x); _chega(x); _pose(x, Gente.DE_PE)
 	else:
 		if not s.pronto: if _mapa_pronto(s.porta): _ver_sitio(s)
 		if x.agenda[i][2] == LONGE: x.faz = LONGE; return
@@ -224,24 +271,34 @@ func _parte(x: Pessoa, i: int) -> void:      # comeca a parte seguinte da agenda
 		var r := _rota(era, s); if r.mau: x.faz = LONGE; return
 		x.fim = s; x.rota = r; x.ip = 0; _sair(x, era); _larga(x); _pose(x, Gente.DE_PE); x.sitio = null
 func _chega(x: Pessoa) -> void:      # esta a porta de x.sitio: o que vai fazer ali
-	var s := x.sitio; var l := s.n.cross(Vector3.UP); x.est = ANDA; x.fi = 0
-	if x.faz == DENTRO or x.faz == LONGE: x.fila = PackedVector3Array([s.porta, s.porta - s.n * .95]) if s.parede else PackedVector3Array([s.porta]); return
+	var s := x.sitio; var l := s.n.cross(Vector3.UP); x.est = ANDA; x.fi = 0; x.passa = null
+	if x.faz == DENTRO or x.faz == LONGE: x.fila = PackedVector3Array([s.porta, s.porta - s.n * .95]) if s.parede else PackedVector3Array([s.porta]); x.passa = s if s.parede else null; return
 	if x.faz in [Gente.SENTADO_BEBE, Gente.LE, Gente.SENTADO]:
 		if x.pos.distance_to(s.porta) > 3 and s.volta.is_empty(): x.fila = PackedVector3Array([s.porta]) 
-		var livres := range(s.cad.size()).filter(func(i): return s.cad[i].quem == null and not _do_jogador(s.cad[i]) and (i % 4 != 3 or s.cad.size() < 5))
-		if livres.size():
-			var ac := livres.filter(func(i): return s.cad.any(func(c): return c.quem != null and c.m == s.cad[i].m)); x.cad = (ac if ac.size() and x.k < .6 else livres)[int(x.k * 997) % (ac.size() if ac.size() and x.k < .6 else livres.size())]; var c: Dictionary = s.cad[x.cad]; c.quem = x; var z: Vector3 = c.f.cross(Vector3.UP); if z.dot(s.porta - c.p) < 0: z = -z
-			x.fila = PackedVector3Array(s.volta); x.fila.append(c.p + z * .55 - c.f * .1); x.est = SENTA; return
-		x.faz = DENTRO; x.fila = PackedVector3Array([s.porta, s.porta - s.n * .95]); return
+		x.cad = _lugar(s, x.k)
+		if x.cad >= 0:
+			var c: Dictionary = s.cad[x.cad]; c.quem = x; var z: Vector3 = c.f.cross(Vector3.UP) * (c.z if c.z != 0 else 1.0)
+			for v in s.volta: x.fila.append(v)
+			x.fila.append(c.p + z * .55 - c.f * .1); x.est = SENTA; return
+		x.faz = DENTRO; x.passa = s; x.fila = PackedVector3Array([s.porta, s.porta - s.n * .95]); return
 	var q := s.porta + s.n * .45
 	if x.faz == Gente.CONVERSA: var par := _par_de(x); q += l * (1.7 if par == null else 1.7 + .85)
 	elif x.faz == PARAGEM: q = s.porta - s.n * (.9 + .5 * x.k) + l * (x.k * 2.4 - 1.2)
 	elif s.tipo != "passeio": q += l * (1.2 if x.k < .5 else -1.2) * (1 + x.k * .4)
 	q.y = _solo(Vector3(q.x, s.porta.y, q.z)); if not _livre(q) or absf(q.y - s.porta.y) > .5: q = s.porta
 	x.fila = PackedVector3Array([q])
+## escolhe cadeira: ao lado de quem ja la esta ou numa mesa vazia. Nas esplanadas onde o jogador se senta fica sempre pelo menos uma mesa livre
+func _lugar(s: Sitio, k: float) -> int:
+	var mesas := {}; for c in s.cad: var g: Array = mesas.get_or_add(c.m, [0, c.dele.x >= 0]); g[0] += int(c.quem != null or _do_jogador(c)) * (1 if c.quem != null else 9)
+	var vazias := mesas.values().filter(func(g): return g[0] == 0).size(); var junto := []; var novas := []
+	for i in s.cad.size():
+		var c: Dictionary = s.cad[i]; var g: Array = mesas[c.m]; if c.quem != null or g[0] >= 9: continue
+		if g[0] > 0: junto.append(i)
+		elif not g[1] or vazias > 1: novas.append(i)
+	var l := junto if junto.size() and (k < .5 or novas.is_empty()) else novas; return l[int(k * 997) % l.size()] if l.size() else -1
 func _do_jogador(c: Dictionary) -> bool: return c.dele.x >= 0 and p.esplanada.ativa() and p.esplanada.qual == c.dele.x and p.esplanada.estado == "sentado" and Vector2(p.esplanada.cadeiras[p.esplanada.lugar].m) == c.m
-## ha alguem sentado na cadeira j da esplanada i? O jogador nao se senta ao colo de ninguem
-func ocupada(i: int, j: int) -> bool: return vivas.any(func(x): return x.cad >= 0 and x.sitio and x.sitio.cad[x.cad].dele == Vector2i(i, j))
+## ha alguem na mesa da cadeira j da esplanada i? O jogador nao se senta ao colo de ninguem
+func ocupada(i: int, j: int) -> bool: var m: Vector2 = p.esplanada.sitios[i].cad[j].m; return vivas.any(func(x): return x.cad >= 0 and x.sitio and x.sitio.cad[x.cad].dele.x == i and x.sitio.cad[x.cad].m == m)
 func _par_de(x: Pessoa) -> Pessoa:
 	for y in vivas: if y != x and y.sitio == x.sitio and y.faz == Gente.CONVERSA: return y
 	return null
@@ -256,6 +313,7 @@ func _para(x: Pessoa) -> void:      # chegou ao sitio onde fica de pe
 	var s := x.sitio
 	match x.faz:
 		PARAGEM: _pose(x, [Gente.TELEMOVEL, Gente.BOLSOS, Gente.DE_PE, Gente.BRACOS][int(x.k * 40) % 4]); x.ang = rumo(s.n)
+		LONGE: _pose(x, Gente.TELEMOVEL)
 		Gente.CONVERSA:
 			var y := _par_de(x); _pose(x, Gente.CONVERSA if y else Gente.TELEMOVEL); if y: x.ang = rumo(y.pos - x.pos); if y.est == PARADO: y.ang = rumo(x.pos - y.pos); _pose(y, Gente.CONVERSA)
 		_: _pose(x, x.faz if x.faz >= 0 else Gente.DE_PE); x.ang = rumo(s.n) + (x.k - .5)
@@ -273,12 +331,19 @@ func _passo(x: Pessoa, dt: float) -> void:
 			if not nx.pronto or nx.mau: x.faz = LONGE; x.est = PARADO
 			else: x.sitio = nx; x.seg = _seg(x) if x.agenda[_seg(x)][1] == nx else x.seg; x.faz = x.agenda[x.seg][2]; _chega(x); return
 		if x.sitio and x.fi >= x.fila.size() and x.est == ANDA:
-			if x.faz == DENTRO: if x.sitio.parede or not _a_vista(x.pos): _morre(x); return
+			if x.faz == DENTRO:
+				if x.sitio.parede or not _a_vista(x.pos): _morre(x); return
+				x.faz = LONGE
 			x.est = PARADO; _para(x)
+		if x.passa:      # primeiro abre a porta, depois passa
+			var f := (x.pos - x.passa.porta).dot(x.passa.n); var pt := x.passa; if x.pos.distance_to(pt.porta) < 1.5: pt.pede = .5; if pt.empregado: pt.empregado.segura()
+			if x.sitio == null and f > .2: x.passa = null
+			elif pt.tem_porta and pt.abre < .75 and (x.fi > 0 or x.sitio == null) and absf(f) < 1.3: anda = false
 		if anda:
 			x.espera = 0.0 if not x.rota or x.sitio or not x.rota.na_rua[mini(x.ip, x.rota.c.size() - 1)] else x.espera; var d := alvo - x.pos; var dh := Vector2(d.x, d.z).length(); vel = x.v * (2.2 if x.susto > 0 else 1.0)
 			if dh < .30 or dh < vel * dt * 1.5:
-				if tem and (x.sitio != null or x.ip == 0): x.fi += 1; if x.est == SENTA and x.fi >= x.fila.size(): _acomoda(x); return
+				if tem and (x.sitio != null or x.ip == 0):
+					x.fi += 1; if x.est == SENTA and x.fi >= x.fila.size(): _acomoda(x); return
 				else: x.ip += 1
 			else:
 				x.ang = rotate_toward(x.ang, rumo(d), dt * 5.0); var vira := absf(angle_difference(x.ang, rumo(d))); vel *= clampf(1.3 - vira, .15, 1); var q := x.pos + Vector3(d.x, 0, d.z).limit_length(vel * dt); q.y = lerpf(x.pos.y, alvo.y, clampf(vel * dt / maxf(dh, .05), 0, 1)); x.pos = q
@@ -300,14 +365,19 @@ func _desvia(x: Pessoa, dt: float) -> void:
 		var lado := signf(q.x) if absf(q.x) > .05 else (1.0 if x.k > .5 else -1.0); var fora := t.basis.x * lado; fora.y = 0
 		if vl > 2.5:
 			var d := x.pos + x.desv - c.global_position; d.y = 0; var ao := d.dot(v / vl); var longe := (d - v / vl * ao).length()
-			if ao > -1 and ao / vl < 1.5 and longe < 2.0: quer = x.desv + fora * 2.4; if x.susto <= 0: _assusta(x); x.susto = 1.4
+			if ao > -1 and ao / vl < 1.5 and longe < 2.0: quer = x.desv + fora * 2.4; _assusta(x); x.susto = 1.4
 		if absf(q.x) < 1.35 and absf(q.z) < 2.75: quer = x.desv + fora * (1.4 - absf(q.x)); if absf(q.x) < 1.0: x.desv += fora * (1.02 - absf(q.x))      # nunca fica dentro do carro
+	elif x.cad < 0 and x.passa == null:      # da passagem a quem vem de frente ou anda colado
+		for y in vivas:
+			if y == x or y.cad >= 0: continue
+			var s := x.pos + x.desv - y.pos - y.desv; s.y = 0; if s.length_squared() < .42: quer = x.desv + (s.normalized() if s.length() > .05 else Vector3.RIGHT.rotated(Vector3.UP, x.k * TAU)) * .25
 	if quer != Vector3.ZERO: x.desv = x.desv.move_toward(quer.limit_length(4), dt * (4.5 if x.susto > 0 else 1.6))
 	elif x.susto <= 0 and x.desv != Vector3.ZERO: x.desv = x.desv.move_toward(Vector3.ZERO, dt * 1.1); var g := t.affine_inverse() * (x.pos + x.desv); if absf(g.x) < 1.35 and absf(g.z) < 2.75 and absf(g.y) < 3: x.desv += t.basis.x * signf(g.x) * .02
 	if c.buzina and x.ola <= 0 and x.cad < 0 and x.d2 < 400 and vl < 14 and x.pose2 != Gente.VARRE and x.pose2 != Gente.BENGALA: x.ola = 1.8; _pose(x, Gente.ACENA); if x.est == PARADO: x.ang = rumo(c.global_position - x.pos)
 const SUSTOS := ["Cuidado, homem de Deus!", "Olhe por onde anda!", "Ó amigo, isto é um passeio!", "Ia-me levando os sapatos!", "Mais devagar, que há gente!", "Ai, Jesus!"]
 func _assusta(x: Pessoa) -> void:
-	if x.cad >= 0: _larga(x); x.est = PARADO
+	if x.susto > 0: return
+	if x.cad >= 0: _larga(x); x.faz = DENTRO; _chega(x)
 	_pose(x, Gente.DE_PE); if _fala_t <= 0 and x.d2 < 500: _fala_t = 25; p.dizer("“%s”" % SUSTOS.pick_random())
 
 # ------------------------------------------------------------------ ciclo
@@ -321,8 +391,9 @@ func repovoar() -> void: limpar(); _h = -1
 func passo(dt: float) -> void:
 	if not ligado or dt <= 0: return
 	var t0 := Time.get_ticks_usec(); np += 1; dt = minf(dt, .1); var o: Vector3 = p.carro.global_position; var salto := _h < 0 or absf(angle_difference(p.hora / 24 * TAU, _h / 24 * TAU)) > .02 or _chegou_de_longe(o); _h = p.hora; _t -= dt; _fala_t -= dt
-	if salto: for x in vivas.duplicate(): _morre(x)
-	if _t <= 0 or salto: _t = .25; _escolher(o, salto)
+	if salto: _solto = 1.5; _volta.clear(); for x in vivas.duplicate(): _morre(x)
+	_solto = maxf(0, _solto - dt)
+	if _t <= 0 or _solto > 0: _t = .25; _escolher(o, _solto > 0)
 	var par := np % 2; a_atravessar.clear()
 	for i in range(vivas.size() - 1, -1, -1):
 		var x := vivas[i]; x.d2 = x.pos.distance_squared_to(p.cam.global_position); var longe := x.d2 > 3600
@@ -330,22 +401,24 @@ func passo(dt: float) -> void:
 		_passo(x, dt * (2 if longe else 1)); if not x.vivo: continue
 		if x.d2 < 1600 or x.desv != Vector3.ZERO: _desvia(x, dt * (2 if longe else 1))
 		if x.est == ANDA and x.rota and x.sitio == null and x.ip < x.rota.c.size() and x.rota.na_rua[x.ip] and x.anda > .1: a_atravessar.append(x.pos + x.desv)
-	_desenha(); us += Time.get_ticks_usec() - t0
+	_passo_portas(dt); _desenha(); us += Time.get_ticks_usec() - t0
 var _ult := Vector3.INF
 func _chegou_de_longe(o: Vector3) -> bool: var r := _ult != Vector3.INF and _ult.distance_to(o) > 60; _ult = o; return r
-var _volta: Array = []
+var _volta: Array = []; var _solto := 0.0      # depois de um salto, pouco mais de um segundo em que as pessoas podem aparecer a vista, umas poucas por imagem
+var medo := {}
+func _med(k: String, t0: int) -> void: var v := Time.get_ticks_usec() - t0; var q: Array = medo.get_or_add(k, [0, 0, 0]); q[0] += 1; q[1] += v; q[2] = maxi(q[2], v)
 func _escolher(o: Vector3, tudo: bool) -> void:
 	for i in range(vivas.size() - 1, -1, -1): var x := vivas[i]; if Vector2(x.pos.x - o.x, x.pos.z - o.z).length() > ALCANCE + 25 or x.pos.y < o.y - 300: _morre(x)
-	if _volta.is_empty() or tudo:
+	if _volta.is_empty():
 		_volta = []; var c := _cel(o.x, o.z)
 		for k in cels.keys(): if maxi(absi(k.x - c.x), absi(k.y - c.y)) > 4: _esquece(k)
 		for dx in range(-2, 3): for dz in range(-2, 3):
 			var k := c + Vector2i(dx, dz); var m := Vector2((k.x + .5) * CEL - o.x, (k.y + .5) * CEL - o.z).length(); if m > ALCANCE + 90 or not p.mundo.no_mapa((k.x + .5) * CEL, (k.y + .5) * CEL, 0): continue
-			if not cels.has(k): _criar(k); if not tudo: return      # um quadrado novo de cada vez
+			if not cels.has(k): var t1 := Time.get_ticks_usec(); _criar(k); _med("criar", t1); return      # um quadrado novo de cada vez
 			_volta.append_array(cels[k].gente.filter(func(x): return not x.vivo))
 		_volta.sort_custom(func(a, b): return _longe(a, o) > _longe(b, o))
 	var t0 := Time.get_ticks_usec(); var cheio := ceili(maximo * lerpf(.35, 1.0, Horarios.movimento(p.hora)))
-	while _volta.size() and vivas.size() < cheio and (tudo or Time.get_ticks_usec() - t0 < 450): var x: Pessoa = _volta.pop_back(); if not x.vivo: _surge(x, not tudo)
+	while _volta.size() and vivas.size() < cheio and Time.get_ticks_usec() - t0 < (2500 if tudo else 400): var x: Pessoa = _volta.pop_back(); if not x.vivo: var t1 := Time.get_ticks_usec(); _surge(x, not tudo); _med("surge", t1)
 	if vivas.size() >= cheio: _volta.clear()
 func _longe(x: Pessoa, o: Vector3) -> float: var s: Sitio = x.agenda[_seg(x)][1]; return s.porta.distance_squared_to(o)
 func _esquece(k: Vector2i) -> void:
@@ -353,6 +426,8 @@ func _esquece(k: Vector2i) -> void:
 	var ids := {}; for x in cels[k].gente: for e in x.agenda: ids[e[1].get_instance_id()] = true
 	for r in _rotas.keys(): if ids.has(r[0]) or ids.has(r[1]): _rotas.erase(r)
 	var antes := _l_mesas.size(); for s in cels[k].sitios: for c in s.cad: if c.dele.x < 0: _l_mesas = _l_mesas.filter(func(t): return Vector2(t.origin.x, t.origin.z).distance_to(c.m) > .05)
+	var np_ := _portas.size(); _portas = _portas.filter(func(t): return not ids.has(t.get_instance_id()) and t not in cels[k].sitios); if _portas.size() != np_: _todas_portas()
+	_emp = _emp.filter(func(t): return t not in cels[k].sitios)
 	if _l_mesas.size() != antes: _mesas.instance_count = _l_mesas.size(); for i in _l_mesas.size(): _mesas.set_instance_transform(i, _l_mesas[i])
 	cels.erase(k)
 func _desenha() -> void:

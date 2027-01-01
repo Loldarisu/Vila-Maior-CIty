@@ -22,6 +22,7 @@ func preparar(esplanada) -> void:
 	e._malha(func(st): e._torno(st, [Vector2(0, .004), Vector2(.150, .004), Vector2(.163, .018), Vector2(.168, .018), Vector2(.155, 0), Vector2(0, 0)], prato), e._louca, bandeja)
 	_porta()
 func _pecas() -> Array: return ["saia", "tronco", "cabeca", "braco", "braco", "antebraco", "antebraco", "perna", "perna"]
+func segura() -> void: pass      # um cliente vai a passar na porta (pessoas.gd)
 ## a porta: vao escuro com caixilho, degrau e fitas de plastico, encostada a parede por baixo do letreiro. Fica fora da esplanada para se ver sempre da rua
 func _porta() -> void:
 	porta = Node3D.new(); e.p.add_child(porta); porta.global_transform = Transform3D(Basis(e.eu, Vector3.UP, e.en), e.g(PORTA, .035, .02)); var w: Mundo = e.p.mundo
