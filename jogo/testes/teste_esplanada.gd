@@ -2,7 +2,7 @@ extends RefCounted
 ## Pausa no Jardim Bar. --teste=esplanada   (com ecra: --teste=esplanada fotos PASTA)
 var t; var p; var e: Esplanada; var c: Carro
 func correr(teste, op) -> void:
-	t = teste; p = t.principal; e = p.esplanada; c = p.carro; p.jogar(); p.transito.ligar(false); p.trab.dinheiro = 50
+	t = teste; p = t.principal; e = p.esplanada; c = p.carro; p.jogar(); p.transito.ligar(false); p.pessoas.ligar(false); p.trab.dinheiro = 50
 	t.ok("o mapa tem a placa do Jardim Bar", e.existe)
 	if not e.existe: return
 	await estacionar()
