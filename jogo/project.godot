@@ -44,6 +44,22 @@ noite={
 "type": "float",
 "value": 0.0
 }
+serao={
+"type": "float",
+"value": 0.3
+}
+montras={
+"type": "float",
+"value": 1.0
+}
+luz_rua={
+"type": "sampler2D",
+"value": ""
+}
+luz_rua_caixa={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 1)
+}
 alturas={
 "type": "sampler2D",
 "value": ""

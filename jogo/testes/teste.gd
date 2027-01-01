@@ -1425,3 +1425,4 @@ func volta(op) -> void:
 	p.jogar(); var r: Dictionary = v.ruas.filter(func(x): return x.c in ["primary", "secondary"] and x.cores[0].a > .99 and absf(x.v[0].x) < 3700)[0]; var a: Vector2 = r.v[0]; var d: Vector2 = (r.v[mini(2, r.v.size() - 1)] - a).normalized(); a -= d * 70
 	p.carro.freeze = true; p.carro.global_transform = Transform3D(Basis(Vector3.UP, atan2(-d.x, -d.y)), Vector3(a.x, p.mundo.altura(a.x, a.y) + 1, a.y)); p.carro.reset_physics_interpolation(); for k in 8: await get_tree().process_frame
 	await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(op[0] + "/volta_mini.png"); p.carro.freeze = false; get_viewport().disable_3d = false
+func noite(op) -> void: await load("res://testes/teste_noite.gd").new().correr(self, op)
