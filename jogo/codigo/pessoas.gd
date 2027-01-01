@@ -3,7 +3,7 @@ class_name Pessoas extends Node3D
 ## Ninguem e guardado nem simulado longe: a vila esta dividida em quadrados de CEL metros e as pessoas de cada um nascem sempre iguais, da mesma semente. So as MAXIMO mais perto se mexem e se desenham.
 ## Lojas e cafes vem dos letreiros do mapa (Horarios.tipo), as casas das moradas; portas, passeios e esplanadas procuram-se com as colisoes quando o jogador se aproxima. Nao ha nada escrito no mapa.
 ## Andam pela berma ou pelo passeio, olham antes de atravessar e fogem do carro. Nao tem corpo fisico. 'a_atravessar' diz ao transito quem esta na faixa de rodagem.
-const CEL := 128.0; const ALCANCE := 125.0; const PERTO := 24.0; const MAXIMO := [10, 18, 28, 36]; const H := 120.0      # H: segundos a serio numa hora do jogo (principal.ritmo = 30)
+const CEL := 128.0; const ALCANCE := 125.0; const PERTO := 14.0; const MEIO := 38.0; const SOMBRA := 60.0; const MAXIMO := [10, 18, 28, 36]; const H := 120.0      # H: segundos a serio numa hora do jogo (principal.ritmo = 30)
 const PASSO := 3.0; const POR_M := 4.8      # metros entre pontos de um percurso; fase do passo por metro
 const DENTRO := -1; const PARAGEM := -2; const LONGE := -3      # o que se faz num sitio, alem das poses de Gente
 enum {PARADO, ANDA, SENTA, LEVANTA}
@@ -25,8 +25,8 @@ func preparar(principal) -> void:
 	p = principal; rede = p.trab.rede; physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; _forma = CapsuleShape3D.new(); _forma.radius = .22; _forma.height = 1.2; var m := Gente.malhas()
 	for g in 4:
 		var par := []
-		for l in 3:      # de perto, de longe e so a sombra das de perto, feita com a malha de longe
-			var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.use_custom_data = true; mm.mesh = m[g][mini(l, 1)]; mm.instance_count = 40; mm.visible_instance_count = 0; var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; mi.cast_shadow = [GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, GeometryInstance3D.SHADOW_CASTING_SETTING_ON, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY][l]; mi.visible = false; add_child(mi); par.append([mm, mi, 0, AABB()])
+		for l in 4:      # de perto, a meia distancia, de longe e so a sombra, feita com a malha de longe
+			var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.use_custom_data = true; mm.mesh = m[g][mini(l, 2)]; mm.instance_count = 40; mm.visible_instance_count = 0; var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if l < 3 else GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY; mi.visible = false; add_child(mi); par.append([mm, mi, 0, AABB()])
 		_mm.append(par)
 	_mesas = MultiMesh.new(); _mesas.transform_format = MultiMesh.TRANSFORM_3D; _mesas.mesh = _malha_mesa(); var mi := MultiMeshInstance3D.new(); mi.multimesh = _mesas; mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; add_child(mi); _vaos = _varias(_malha_vao()); _folhas = _varias(_malha_folha()); for v in [_vaos, _folhas]: v.visible_instance_count = 0
 	_indice()
@@ -551,14 +551,14 @@ func _esquece(k: Vector2i) -> void:
 func _desenha() -> void:
 	for g in _mm: for l in g: l[2] = 0
 	for x in vivas:
-		var l: Array = _mm[x.corpo][int(x.d2 > PERTO * PERTO)]; var i: int = l[2]; if i >= 40: continue
+		var l: Array = _mm[x.corpo][int(x.d2 > PERTO * PERTO) + int(x.d2 > MEIO * MEIO)]; var i: int = l[2]; if i >= 40: continue
 		if x.d2 > 900 and not p.cam.is_position_in_frustum(x.pos + Vector3.UP): continue      # atras de quem ve, so as de perto: a sombra ainda se pode ver
 		var b := Basis(Vector3.UP, x.ang); if x.susto > 0 and x.desv.length() > .3: b = Basis(Vector3.UP, rumo(x.desv))
 		var pose := x.pose2 if x.mist > .5 else x.pose; var pc: int = x.pecas | x.extra | (OBJETO.get(pose, 0) if x.est != ANDA or pose == Gente.TELEMOVEL else 0); if pc & Gente.P_BENGALA and (x.cad >= 0 or pose == Gente.ACENA): pc &= ~Gente.P_BENGALA
 		if x.susto > 0: pc &= ~(Gente.P_VASSOURA | Gente.P_JORNAL | Gente.P_CHAVENA)
 		var q0 := x.pose; if pc & Gente.P_BENGALA and q0 == Gente.DE_PE: q0 = Gente.BENGALA
 		var tf := Transform3D(b.scaled(Vector3.ONE * x.esc), x.pos + x.desv); var dados := Color(q0 + 32 * x.pose2, smoothstep(0, 1, x.mist), x.fase, x.anda); var cor := Color(x.cor.r, x.cor.g, x.cor.b, pc + 4096 * x.var_)
-		for o in ([l, _mm[x.corpo][2]] if x.d2 <= PERTO * PERTO else [l]):
+		for o in ([l, _mm[x.corpo][3]] if x.d2 <= SOMBRA * SOMBRA else [l]):
 			var k: int = o[2]; if k >= 40: continue
 			o[0].set_instance_transform(k, tf); o[0].set_instance_custom_data(k, dados); o[0].set_instance_color(k, cor); o[2] = k + 1; var cx := AABB(tf.origin - Vector3(1.2, .3, 1.2), Vector3(2.4, 2.6, 2.4)); o[3] = cx if k == 0 else o[3].merge(cx)
 	for g in _mm: for l in g:

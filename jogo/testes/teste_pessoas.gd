@@ -21,6 +21,8 @@ func horas() -> void:
 				vistos += 1; var q: Vector3 = x.pos + x.desv
 				if not g._livre(q) or absf(g._solo(q) - q.y) > .35: mau.append("%s %s %.2f est %d faz %d ponto %d de %d livre %s" % [q.snappedf(.1), x.sitio.tipo if x.sitio else "rua", g._solo(q) - q.y, x.est, x.faz, x.ip, x.rota.c.size() if x.rota else 0, g._livre(q)])
 		n[h] = g.vivas.size(); custo = maxf(custo, float(g.us) / g.np)
+	var casas: Array = g._casas.values().filter(func(s): return s.pronto and not s.mau and s.parede); var novas: Array = casas.filter(func(s): return s.medida == Vector2(1.0, 2.1) and s.irma == null and g._portas_perto(Vector2(s.porta.x, s.porta.z), 6).size()); t.ok("entram pela porta que a casa ja tem", casas.size() >= 10 and novas.is_empty(), "%d casas, %d com porta a mais" % [casas.size(), novas.size()])
+	t.ok("lojas com a entrada ja procurada", g._entradas.size() >= 120, g._entradas.size())
 	t.ok("de madrugada ha muito menos gente do que de manha", n[3.0] * 2 < n[8.5] and n[8.5] >= 10, n); t.ok("ninguem dentro de paredes nem no ar", mau.size() <= vistos * .03, "%d de %d %s" % [mau.size(), vistos, mau.slice(0, 9)]); t.ok("ninguem parado sem nada para fazer", parados.is_empty(), parados.slice(0, 3)); t.ok("custa pouco ao processador", custo < 1500, "%.0f us por imagem" % custo); t.ok("nunca passa do limite", g.vivas.size() <= g.maximo, g.vivas.size())
 func fechado() -> void:
 	t.ok("horas certas", not Horarios.aberto("Docinho", 3) and Horarios.aberto("Docinho", 9) and Horarios.aberto("Jardim Bar", 1) and not Horarios.aberto("Ritual", 5)); await vai(cafe("Docinho"), 3.5); t.ok("cafe fechado, ninguem sentado", not g.vivas.any(func(x): return x.est == Pessoas.SENTA and x.sitio.tipo == "cafe"))
