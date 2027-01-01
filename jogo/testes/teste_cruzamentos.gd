@@ -6,6 +6,8 @@ const SITIOS := [[-195, 80], [-1615, 1990], [634, 552], [1500, 270], [-300, -900
 func correr(t, op) -> void:
 	var p = t.principal; var tr: Transito = p.transito; var c: Carro = p.carro; tr.maximo = 20; p.hora = 17.5; p.jogar()
 	if OS.has_environment("SEMENTE"): tr.rng.seed = int(OS.get_environment("SEMENTE"))
+	if op.size() > 1 and op[1] == "acidente": for s in SITIOS: c.repor(Vector3(s[0] + 30, p.mundo.altura(s[0] + 30, s[1] + 30), s[1] + 30), 0); await _casos(t, p, tr, c, ["contornam um carro acidentado"])
+	if op.size() > 1: return
 	var novo := "nos_cruz" in tr; var nos := {}      # calculados aqui, para o teste tambem correr em versoes antigas
 	for n in tr.saidas:
 		var k := 0; var larg := 0.0
@@ -59,7 +61,8 @@ func correr(t, op) -> void:
 			for x in tr.carros: for y in x.cruz: if not v and x.visible and y.stop and y.s - x.s > 25 and y.s - x.s < 160: v = x; k = y
 			if not v: await t.passos(2); continue
 			var mn := 99.0; var seg := 0.0
-			while seg < 50 and v.visible and v.solto <= 0 and v.s < k.s: await t.passos(12); seg += .1; if k.s - v.s < 14: mn = minf(mn, v.v)
+			while seg < 50 and v.visible and v.solto <= 0 and v.s < k.s and v.cruz.has(k): await t.passos(12); seg += .1; if k.s - v.s < 14: mn = minf(mn, v.v)
+			if not v.cruz.has(k): continue      # foi reciclado: ja faz outro percurso
 			if v.visible and v.s >= k.s: passou += 1; parou += int(mn < .5); print("  STOP em %s: minimo %.1f m/s" % [k.p.round(), mn])
 			elif v.visible: print("  STOP em %s: nao passou, faltam %.1f m, v %.1f alvo %.1f folga %.1f cede %.1f esp %s obst %s" % [k.p.round(), k.s - v.s, v.v, v.alvo_v, v.folga, v.cede, v.espera, v.obst])
 			break
@@ -70,7 +73,9 @@ func correr(t, op) -> void:
 	t.ok("mais carros nas pontas, quase nenhuns de madrugada", n[0] <= 3 and n[1] >= 19 and n[4] >= 19 and n[2] < n[1] and n[6] < n[5] and n[5] < n[4], ", ".join(l))
 	p.hora = 17.5
 	# um carro acidentado na faixa: quem vem atras contorna
-	for caso in ["contornam um carro acidentado", "param para quem atravessa a rua"]:
+	await _casos(t, p, tr, c, ["contornam um carro acidentado", "param para quem atravessa a rua"])
+func _casos(t, p, tr: Transito, c: Carro, casos: Array) -> void:
+	for caso in casos:
 		var v; var a; c.repor(c.global_position, 0)
 		for tenta in 60:
 			if tenta % 6 == 0: tr.repovoar()
