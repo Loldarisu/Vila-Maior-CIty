@@ -16,7 +16,9 @@ Pedidas pelo dono do projeto em 31/12/2026. No início as cinco oficinas com nom
 
 ## Os quatro trabalhos (`turnos.gd`)
 Taxista, refeições (Uber Eats), encomendas (Amazon Prime) e cartas (CTT). Substituem os trabalhos simples, e as missões das oficinas substituem o "levar peças". Podem repetir-se: há sempre um de cada e ao acabar nasce outro. As missões das oficinas são as especiais, feitas uma só vez. Os quatro avisam no telemóvel; as refeições são três pedidos, cada um do seu restaurante quando há outros perto.
-- Horas em `HORAS`: táxi e encomendas 07-20, refeições 19-02 (passa da meia-noite), cartas 08-17. A hora só conta para começar: quem já começou acaba o turno.
+- Horas em `HORAS`: táxi a qualquer hora, todos os dias (pedido do dono do projeto), encomendas 07-20, refeições 19-02 (passa da meia-noite), cartas 08-17. A hora só conta para começar: quem já começou acaba o turno.
+- De noite (20:30 às 6:30) o táxi tem outros clientes: `NOITE` em vez de `VIAGENS`. `_troca_clientes` muda o turno oferecido quando o período muda e nunca mexe no que está em curso.
+- O táxi parado em casa do Jorge é o W176 do jogo com `taxi.gdshader` (preto, tejadilho verde) e uma lanterna que acende à noite. Não se conduz: o turno faz-se com o carro do jogador, por decisão do dono do projeto.
 - O táxi começa em casa do Jorge e as cartas no Ponto CTT. As refeições e as encomendas chegam por mensagem e aceitam-se no telemóvel (página `servico`) ou à porta da loja.
 - Cada paragem traz `passo` (objetivo no ecrã), `quem`, `fala`, `tempo` e, se conta como entrega, `fecha`. `Trabalhos.iniciar_trabalho` e `_passo_trabalho` servem os turnos e as missões das oficinas.
 - Nas falas `{o}` passa a "o" ou "a" conforme o nome (`HOMENS`). Clientes inventados, só nome próprio.
@@ -40,11 +42,13 @@ Pedida pelo dono do projeto: sair do carro, entrar a pé na esplanada, sentar, e
 - As mesas e a guarda não têm colisão no mapa: são os retângulos `tapos`. O resto vem das colisões do mapa.
 - `principal._estado(false)` acaba sempre a pausa, para nenhum salto de sítio deixar a câmara na esplanada.
 - A senhora que traz o café (`senhora.gd`, modelo de `tools/build_senhora.py`) foi pedida pelo dono do projeto. É inventada e não tem nome. Sai pela porta de fitas, que é feita em `senhora.gd` e não está no mapa, e anda por pontos fixos entre as cadeiras (`caminho`). Se mudares as mesas, corre o teste.
+- No Ritual serve a Graça e no Docinho o Fernando Chivinha (`empregado.gd`, que estende `senhora.gd`; modelos de `tools/build_empregados.py`). Medidas, falas e porta de cada um em `GENTE`. A porta é feita no jogo por cima do vidro do mapa. O caminho procura-se em cada pedido, à volta das mesas e do que estiver estacionado; se não houver, a bebida aparece na mesa como antes.
+- Um café novo precisa também de quem sirva: uma entrada em `GENTE` com o mesmo nome do sítio.
 - O fino (`fino.gd`, `cerveja.gdshader`, `copo.gdshader`) volta à base de cartão depois de cada gole: pedido do dono do projeto. O shader corta a cerveja por um plano horizontal, por isso ela fica direita com o copo inclinado. A espuma baixa com o tempo e deixa restos no vidro.
 - Sentado: F café, E fino, R levanta. Um pedido novo só sai quando a senhora volta a entrar, e ela leva o vazio do mesmo tipo.
 - `carro.esvaziar()` esconde o condutor ou o piloto enquanto se anda a pé. `principal.comando` diz se o último aparelho usado foi o comando; `principal.dica()` troca "F para" por "X para".
 - Uma tecla nova entra em `_teclas()` (`principal.gd`), nunca lida à parte: assim o telemóvel cala-a quando se escreve e o teste `teclas` vê repetições.
-- Sons: `tools/build_cafe.py`, sintetizados, sem pacotes. Teste: `esplanada`; imagens com ecrã: `--teste=esplanada fotos PASTA`.
+- Sons: `tools/build_cafe.py`, sintetizados, sem pacotes. Teste: `esplanada`; imagens com ecrã: `--teste=esplanada fotos PASTA` e, para a Graça e o Fernando, `fotos_gente PASTA`.
 
 ## Bombas
 Uma bomba nova é uma linha em `BOMBAS` (`locais.gd`); sem `desenho` conta com a que o mapa já tem. As da Avenida do Eleito Local são `po_eleito`, debaixo da cobertura de `_posto` em `tools/eleito.py`.

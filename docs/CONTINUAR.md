@@ -62,6 +62,7 @@ Não são precisos conectores, chaves nem contas pagas.
 O código tem linhas compridas e poucos comentários, em português. Segue o estilo do ficheiro.
 
 ## 4. Ponto de situação
+**Depois da 0.42 (01/01/2027, por juntar numa versão):** a casa do taxista passou para a esquina da Rua do Marco com a Rua do Lobel, com um táxi dentro do portão; o trabalho de taxista faz-se a qualquer hora, com clientes próprios da noite; a Graça serve no Ritual e o Fernando Chivinha no Docinho. **Obriga a gerar o mapa** (a casa mudou de sítio).
 **A 0.42 (31/12/2026)** traz as missões das oficinas, quatro trabalhos novos, nomes das bombas, stands e oficinas, dois radares noutro sítio, o Civic com pintura à escolha, o BMW 118d F20, muitos sítios refeitos, o Jardim Bar com finos e operação stop, e passeios e entradas ligados à rua (`tools/assenta.py`). **O mapa é novo** e está na pasta `0.42` do ramo `dados-do-mapa`; o da `0.41` não serve. Pormenores no topo de `docs/TESTES_E_LIMITACOES.md`.
 A 0.41 traz o Canidio como Honda Civic EG6, gravações reais no motor de doze veículos, o travão de estacionamento, o fumo dos Golf, o café no Ritual e no Docinho, as bombas da Avenida do Eleito Local, as autoestradas com as faixas certas e divisória de betão, as grades azuis nas pontes, a zona da rotunda do barco com a Doce Alvorada, a ligação entre estrada, passeio e entradas, e a terra fora das pontes. O mapa é novo e está na pasta `0.41` do ramo `dados-do-mapa`; o da `0.40` não serve.
 A 0.40.1 junta à 0.40 a pausa no Jardim Bar (pedido 7) e arruma as teclas; o mapa é o da 0.40.

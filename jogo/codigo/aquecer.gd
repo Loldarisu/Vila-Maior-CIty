@@ -34,7 +34,7 @@ func _mostrar(p) -> void:
 	_por(_amostra(p.efeitos.malha.mesh, Fantasma.material(), GeometryInstance3D.GI_MODE_DISABLED), i); i += 1
 	_por(_amostra(p.efeitos.chapa_solta(), null, GeometryInstance3D.GI_MODE_DISABLED), i)      # a carrocaria amolgada tem outro formato
 	for k in ["preto", "cor0", "cor1", "cor2"]: var am := ArrayMesh.new(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, Pecas.amostra()); i += 1; _por(_amostra(am, Pecas.material(k, p.carro), GeometryInstance3D.GI_MODE_DISABLED), i)      # pecas da garagem
-	i += 1; _por(Condutor.amostra(), i)
+	i += 1; _por(_amostra(w.malha_cand, Turnos._pintura(), GeometryInstance3D.GI_MODE_DISABLED), i); i += 1; _por(Condutor.amostra(), i)
 	for f in p.efeitos.fumo: f.emitting = true; f.global_position = global_position
 	var pr: GPUParticles3D = p.efeitos.preto; var bola := pr.draw_pass_1; pr.draw_pass_1 = p.efeitos.bola[1]; pr.emitting = true; pr.global_position = global_position      # a do Golf IV; a normal e igual a dos pneus
 	for l in get_tree().get_nodes_in_group("luz_loja"): l.visible = true

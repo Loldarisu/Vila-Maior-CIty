@@ -36,7 +36,7 @@ const LOJAS := [
 	{id = "co_lili", n = "Lilistore", tipo = "compras", txt = "Loja de roupa", p = [-1560.0, 30.0, 0.0]},
 	{id = "co_super", n = "Intermarché de Canedo", tipo = "compras", txt = "Supermercado", p = [-80.0, 350.0, 0.0]},
 	{id = "co_asia", n = "Ásia Shopping", tipo = "compras", txt = "Um pouco de tudo", p = [-892.0, 690.0, 0.0]},
-	{id = "tx_jorge", n = "Casa do Jorge Taxista", tipo = "taxi", txt = "Aqui começa o turno de táxi", p = [-2070.0, -1425.0, 0.0], carro = [-2064.0, -1428.0, 0.0]},
+	{id = "tx_jorge", n = "Casa do Jorge Taxista", tipo = "taxi", txt = "Aqui começa o turno de táxi", p = [-1817.9, -1221.0, 2.752], carro = [-1828.5, -1221.9, -0.849]},
 	{id = "ct_canedo", n = "Ponto CTT de Canedo", tipo = "ctt", txt = "Aqui começa a volta das cartas", p = [74.0, 130.0, 0.0]}]
 const RAIO := 6.0      # a que distancia do centro do lugar ja se e atendido
 const CASA := 6.0; const FUNDO := 5.6      # a garagem fica a esta distancia a frente do carro

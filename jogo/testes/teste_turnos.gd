@@ -28,13 +28,14 @@ func textos() -> void:
 		for g in Encomendas.GRUPOS[of].grupos: ab.append_array(g.abre)
 		ab.sort(); var f2 := faz.duplicate(); f2.sort(); t.ok(of + ": as missoes abrem tudo o que a oficina faz", ab == f2, [ab, f2])
 	t.ok("Vila Maior faz o mesmo que Lobao, e Canedo ja nao tem pecas", _serv("of_vm").f.faz == _serv("of_lobao").f.faz and not "pecas" in _serv("of_fonte").f.faz)
-	for q in Turnos.VIAGENS: t.ok("viagem com destino que existe", (q.de == "" or Turnos.SITIOS.has(q.de)) and (q.para == "" or Turnos.SITIOS.has(q.para)) and (q.de != "" or q.para != ""), q.pede.left(30))
+	for q in Turnos.VIAGENS + Turnos.NOITE: t.ok("viagem com destino que existe", (q.de == "" or Turnos.SITIOS.has(q.de)) and (q.para == "" or Turnos.SITIOS.has(q.para)) and (q.de != "" or q.para != ""), q.pede.left(30))
 	for id in Turnos.PRATOS.keys() + Turnos.LOJAS.keys() + ["tx_jorge", "ct_canedo"]: t.ok("loja no mapa: " + id, tr.lojas.any(func(l): return l.id == id))
 	t.ok("nas falas ha masculino e feminino", Turnos.fala("Obrigad{o}!", "Rui") == "Obrigado!" and Turnos.fala("Obrigad{o}!", "Rosa") == "Obrigada!")
 
 func horarios() -> void:
-	for q in [["refeicao", 18.9, false], ["refeicao", 19.0, true], ["refeicao", 23.99, true], ["refeicao", 0.0, true], ["refeicao", 1.99, true], ["refeicao", 2.0, false], ["ctt", 7.9, false], ["ctt", 8.0, true], ["ctt", 16.9, true], ["ctt", 17.0, false], ["encomenda", 6.9, false], ["encomenda", 7.0, true], ["encomenda", 20.0, false], ["taxi", 12.0, true], ["taxi", 22.0, false]]:
+	for q in [["refeicao", 18.9, false], ["refeicao", 19.0, true], ["refeicao", 23.99, true], ["refeicao", 0.0, true], ["refeicao", 1.99, true], ["refeicao", 2.0, false], ["ctt", 7.9, false], ["ctt", 8.0, true], ["ctt", 16.9, true], ["ctt", 17.0, false], ["encomenda", 6.9, false], ["encomenda", 7.0, true], ["encomenda", 20.0, false], ["taxi", 12.0, true], ["taxi", 22.0, true], ["taxi", 23.99, true], ["taxi", 0.0, true], ["taxi", 3.0, true], ["taxi", 6.9, true]]:
 		p.hora = q[1]; var m := tu.oferta(q[0]); t.ok("%s as %.2f" % [q[0], q[1]], m.size() > 0 and tr.aberto(m) == q[2] and (tr.marcas().has(m)) == q[2] and (tu.impede(m) == "") == q[2], tu.impede(m))
+	t.ok("taxi: 24 horas por dia, todos os dias", Turnos.horario("taxi").contains("24 horas") and range(1, 15).all(func(d): return range(24).all(func(h): return Turnos.aberto("taxi", h))), Turnos.horario("taxi"))
 	p.hora = 20.0; var c := tu.oferta("ctt"); await _ir(c.paragens[0].p); tr.aceitar(); t.ok("fora de horas os CTT nao comecam", tr.ativo.is_empty() or tr.ativo.t != "ctt"); _parar()
 
 func oficinas() -> void:
@@ -67,7 +68,15 @@ func trabalhos() -> void:
 		var casas := {}; for q in m.paragens.slice(1): if q.get("fecha", false): casas[q.p.round()] = 1
 		t.ok(k + ": entregas em sitios diferentes", casas.size() == {taxi = 4, refeicao = 3, encomenda = 3, ctt = 8}[k], casas.size())
 		var n := await _fazer(); t.ok(k + " de ponta a ponta", n == m.paragens.size() - 1 and tr.dinheiro > d0 and p.gar.xp > x0 and tr.resultado.size() > 0, "%d paragens, +%d €" % [n, tr.dinheiro - d0]); tr.resultado = {}; t.ok(k + ": nasce outro a seguir", tu.oferta(k).size() > 0 and tu.oferta(k).id != id)
-	p.hora = 10.0; var tx := tu.oferta("taxi"); tr.iniciar_trabalho(tx); tr.resta = -500; tr.brusco = 50; p.carro.dano = .3; tr.dano0 = 0; await _fazer(); t.ok("atrasado e batido paga menos, sem ficar a dever", tr.resultado.total >= 0 and tr.resultado.total < tx.pag, tr.resultado); tr.resultado = {}; p.carro.reparar()
+	for h in [10.0, 23.0, 3.0, 5.5]: await _taxi_as(h)
+	p.hora = 10.0; await t.passos(5); var tx := tu.oferta("taxi"); tr.iniciar_trabalho(tx); tr.resta = -500; tr.brusco = 50; p.carro.dano = .3; tr.dano0 = 0; await _fazer(); t.ok("atrasado e batido paga menos, sem ficar a dever", tr.resultado.total >= 0 and tr.resultado.total < tx.pag, tr.resultado); tr.resultado = {}; p.carro.reparar()
+
+## um turno inteiro do taxi aquela hora, a comecar no portao do Jorge, com os clientes do dia ou da noite
+func _taxi_as(h: float) -> void:
+	p.hora = h; tu._troca_clientes(); var m := tu.oferta("taxi"); var noite := Turnos.de_noite(h); var lista: Array = Turnos.NOITE if noite else Turnos.VIAGENS; var falas: Array = lista.map(func(v): return v.pede); var ouve := []; for q in m.paragens: for k in q: if q[k] is String and q[k] in falas: ouve.append(q[k])
+	t.ok("taxi as %02d h: clientes %s" % [int(h), "da noite" if noite else "do dia"], m.noite == noite and ouve.size() == 4, ouve.size()); await _ir(m.paragens[0].p); t.ok("taxi as %02d h: aparece no portao" % int(h), tr.perto().get("t", "") == "taxi", tr.perto().get("titulo", "")); tr.aceitar(); var d0 := tr.dinheiro; t.ok("taxi as %02d h: comeca" % int(h), tr.ativo.get("t", "") == "taxi")
+	var id: String = tr.ativo.id; p.hora = 12.0 if noite else 22.0; tu._troca_clientes(); t.ok("taxi as %02d h: a hora muda e o turno em curso fica" % int(h), tr.ativo.id == id and tu.oferta("taxi").id == id); p.hora = h
+	var n := await _fazer(); t.ok("taxi as %02d h: 4 clientes entregues e pago" % int(h), n == 8 and tr.dinheiro > d0 and tr.resultado.size() > 0, "%d paragens, +%d €" % [n, tr.dinheiro - d0]); tr.resultado = {}
 
 func gravar() -> void:
 	e.ler({}); e.feitas["of_vm/tudo"] = 2
@@ -88,11 +97,11 @@ func antigo() -> void:
 
 func telemovel() -> void:
 	var te := tr.tele; _parar(); tr.resultado = {}; tr.dia = 3; tr.novo_dia(); te.mensagens = []; p.hora = 21.5; tu._t = 5.99; tu.passo(.1); t.ok("a Uber Eats escreve depois das 19", te.mensagens.size() == 1 and te.mensagens[0].de == "Uber Eats" and te.mensagens[0].texto.contains("3 entregas") and te.mensagens[0].texto.contains(tu.oferta("refeicao").paragens[0].nome), te.mensagens)
-	tu._t = 7; tu.passo(.1); t.ok("so uma vez", te.mensagens.size() == 1); te.abrir(true); await t.passos(5)
+	tu._t = 7; tu.passo(.1); t.ok("so uma vez, e o Jorge tambem escreve de noite", te.mensagens.map(func(m): return m.de) == ["Jorge Taxista", "Uber Eats"], te.mensagens.map(func(m): return m.de)); te.mensagens.pop_front(); te.abrir(true); await t.passos(5)
 	te._da_mensagem(te.mensagens[0]); te._refazer(); t.ok("a mensagem abre o servico", te.pagina == "servico" and te._linhas.any(func(l): return l.get("t") == "Aceitar"), te._linhas.map(func(l): return l.get("t"))); te._linhas.filter(func(l): return l.get("t") == "Aceitar")[0].f.call(); t.ok("e aceita-se ali", tr.ativo.get("t") == "refeicao" and not te.aberto)
 	te.abrir(true); await t.passos(5); te.ir("trabalhos"); t.ok("a meio mostra as paragens", te._linhas.filter(func(l): return l.k == "e").size() == 6); te.fechar_ja(); _parar(); te.mensagens = []; p.hora = 9.0; tu._t = 7; tu.passo(.1); t.ok("de dia escreve a Amazon Prime", te.mensagens.size() == 1 and te.mensagens[0].de == "Amazon Prime", te.mensagens.map(func(m): return m.de))
 	te.abrir(true); await t.passos(5); te.ir("trabalhos"); te.fechar_ja(); te.mensagens = []; for k in 2: tu._t = 7; tu.passo(.1)
-	t.ok("o Jorge e os CTT tambem avisam", te.mensagens.map(func(m): return m.de) == ["Ponto CTT Canedo", "Jorge Taxista"], te.mensagens.map(func(m): return m.de)); te.abrir(true); await t.passos(5); te.ir("trabalhos"); t.ok("quatro trabalhos na lista", te._linhas.size() == 4); te.fechar_ja()
+	t.ok("os CTT tambem avisam, e o Jorge nao repete", te.mensagens.map(func(m): return m.de) == ["Ponto CTT Canedo"], te.mensagens.map(func(m): return m.de)); te.abrir(true); await t.passos(5); te.ir("trabalhos"); t.ok("quatro trabalhos na lista", te._linhas.size() == 4); te.fechar_ja()
 
 func civic() -> void:
 	var g: Garagem = p.gar; g.ler({}); p.atualizar_carro(); var c: Carro = p.carro; tr.dinheiro = 5000; var lar: Color = c.mats.pintura_laranja.albedo_color
@@ -108,11 +117,13 @@ func _foto(pasta: String, n: String) -> void:
 	await RenderingServer.frame_post_draw; t.get_viewport().get_texture().get_image().save_jpg(pasta + "/" + n + ".jpg", .9)
 ## camara livre, com ecra: --teste=turnos ver PASTA nome,x,z,altura,olha_x,olha_z,olha_altura ... (alturas acima do chao). Serve para as imagens de antes e depois do mesmo angulo
 func ver(pasta: String, l: Array) -> void:
-	p.hora = 11.0; p.hud.visible = false; var m: Mundo = p.mundo
+	RenderingServer.render_loop_enabled = true; p.hora = float(OS.get_environment("HORA")) if OS.has_environment("HORA") else 11.0; p.hud.visible = false; var m: Mundo = p.mundo; var vp: Viewport = p.get_viewport()
+	t.ceu_simples()
 	for s in l:
 		var a: PackedStringArray = s.split(","); var v := Array(a.slice(1)).map(func(x): return float(x)); var q := Vector3(v[3], m.altura(v[3], v[4]), v[4]); var ed: Dictionary = m.estrada_proxima(q, 90.0); await t._carregado(ed.p if ed.size() else q); p.carro.repor((ed.p if ed.size() else q) + Vector3(0, .3, 0), 0); p.carro.visible = false
-		p.set_process(false); var o := Vector3(v[0], m.altura(v[0], v[1]) + v[2], v[1]); var alvo := q + Vector3(0, v[5], 0); p.cam.global_position = o; p.cam.look_at(alvo, Vector3.FORWARD if Vector2(o.x - alvo.x, o.z - alvo.z).length() < 1 else Vector3.UP); p.cam.fov = 62; p.cam.h_offset = 0
+		vp.disable_3d = true; p.set_process(false); var o := Vector3(v[0], m.altura(v[0], v[1]) + v[2], v[1]); var alvo := q + Vector3(0, v[5], 0); p.cam.global_position = o; p.cam.look_at(alvo, Vector3.FORWARD if Vector2(o.x - alvo.x, o.z - alvo.z).length() < 1 else Vector3.UP); p.cam.fov = 62; p.cam.h_offset = 0
 		for i in 300:
 			m.actualizar(q, true); m.adiantar(); await t.get_tree().process_frame
 			if m.pedidos.is_empty() and i > 90: break
-		await _foto(pasta, a[0]); p.set_process(true); p.carro.visible = true
+		p._ceu(); vp.disable_3d = false; for i in 6: await RenderingServer.frame_post_draw      # so se desenha em 3D no fim: sem placa grafica poupa minutos
+		vp.get_texture().get_image().save_jpg("%s/%s.jpg" % [pasta, a[0]], .9); p.set_process(true); p.carro.visible = true

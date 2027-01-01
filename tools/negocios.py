@@ -1,12 +1,12 @@
 """Lojas, restaurantes, postos e oficinas pedidos pelo dono do projeto a 31/12/2026 (alteracoes para a 0.42). Chamado por bairros.py.
 Real (OpenStreetMap e Microsoft, por Overture): plantas e ruas. Visto no Google Maps e no Street View de 2025 e 2026, so para saber como e e sem copiar nada: cores, coberturas, montras, muros, portoes e o que dizem os letreiros (so texto, sem logotipos).
-Estimado: alturas, tamanho dos letreiros, numero de mesas e de carros, patios. A casa da Rua do Marco 324 segue a descricao do dono do projeto (amarela, dois pisos, escada por fora, muro baixo com grade branca): no Street View so ha uma vista de 2009, ainda em obra.
-FRENTES poe montra, letreiro e toldo por cima da parede que ja existe. O resto e feito de raiz: Cepsa de Sao Vicente, BP de Guisande, casa da Rua do Marco, Ponto CTT, Cardoso, Jaimito, oficina da Zona Industrial e campo do Vale."""
+Estimado: alturas, tamanho dos letreiros, numero de mesas e de carros, patios. A casa do taxista (Rua do Marco 324, na esquina com a Rua do Lobel) esta em casa_taxista.py.
+FRENTES poe montra, letreiro e toldo por cima da parede que ja existe. O resto e feito de raiz: Cepsa de Sao Vicente, BP de Guisande, Ponto CTT, Cardoso, Jaimito, oficina da Zona Industrial e campo do Vale."""
 import math
 import numpy as np, shapely
 from shapely.geometry import Polygon, LineString, Point
 from shapely.geometry.polygon import orient
-import ruas
+import ruas, casa_taxista as taxista
 from ruas import Ref
 from referencias import X, _placa, dentro
 from gassamar import lado, murete, rede
@@ -43,24 +43,23 @@ CEP_L = P((566, 3203), (571, 3194), (590, 3186.2), (597.5, 3199), (594, 3212), (
 CARD_L = P((-1175.6, 1274.6), (-1201.8, 1301.4), (-1196.4, 1306.0), (-1170.6, 1279.6)); JAI_L = P((-862, -137.6), (-833.5, -130.6), (-826.6, -134.6), (-825, -126), (-834, -124.5), (-852, -124.6), (-864, -128.5)); OFI_L = P((-813.4, -83), (-818, -66), (-823.6, -67.5), (-819, -84.6))
 CEN_L = P((-850.2, -80.6), (-855.4, -66.4), (-859.6, -53), (-845.8, -48.8), (-838.6, -76.4)); CTT_L = P((78.2, 127), (76.6, 134.6), (71.8, 133.6), (73.6, 126)); MOS_L = P((258.6, -253), (232.4, -268), (229.8, -271.6), (237.6, -277), (249, -270.6), (262, -260))
 ASIA_L = P((-899, 694), (-928, 691), (-943, 689), (-944, 668), (-966, 650), (-961, 644.5), (-938, 660), (-902, 664)); REF_L = P((598.5, 3199), (607.5, 3197), (609.5, 3216), (603, 3217.6), (600.6, 3208)); TER_L = P((-1611, 1965), (-1602.4, 1959.6), (-1598.4, 1966), (-1605.6, 1978.6), (-1614.4, 1975.4))
-EST_L = P((-899.6, 508.6), (-903.8, 522), (-911.4, 521), (-907.4, 506.6)); CASAL_L = P((-1210, 1101), (-1204.4, 1110.6), (-1190.4, 1104.6), (-1197.6, 1092.6)); MAR_E = P((-2072.6, -1423.4), (-2068.4, -1414.6), (-2081, -1410.6), (-2086, -1419.4)); CV_L = P((-1661, 1973.6), (-1643.6, 1984.6), (-1639, 1977.6), (-1655.6, 1967.4))
-PATIOS = [(CEP_L, 1), (BP_L, 1), (CARD_L, 1), (JAI_L, 1), (OFI_L, 1), (CEN_L, 1), (CTT_L, 2), (MOS_L, 2), (ASIA_L, 1), (REF_L, 2), (TER_L, 2), (EST_L, 2), (CASAL_L, 2), (CV_L, 2), (MAR_E, 2)]
+EST_L = P((-899.6, 508.6), (-903.8, 522), (-911.4, 521), (-907.4, 506.6)); CASAL_L = P((-1210, 1101), (-1204.4, 1110.6), (-1190.4, 1104.6), (-1197.6, 1092.6)); CV_L = P((-1661, 1973.6), (-1643.6, 1984.6), (-1639, 1977.6), (-1655.6, 1967.4))
+PATIOS = [(CEP_L, 1), (BP_L, 1), (CARD_L, 1), (JAI_L, 1), (OFI_L, 1), (CEN_L, 1), (CTT_L, 2), (MOS_L, 2), (ASIA_L, 1), (REF_L, 2), (TER_L, 2), (EST_L, 2), (CASAL_L, 2), (CV_L, 2)]
 # ---- Cepsa de Sao Vicente e BP de Guisande: cobertura e loja, da planta em L da fonte
 CEP_C, CEP_S = X((572, 3202), (588, 3195), (592, 3203), (576, 3210)), P((576, 3210), (584, 3206.4), (586.6, 3212.2), (578.4, 3216.2))
 BP_C, BP_S = X((-1385, 3417), (-1382, 3408), (-1366, 3413.4), (-1369, 3422.4)), P((-1366, 3413.4), (-1369, 3422.4), (-1369.9, 3424.7), (-1359, 3427.2), (-1357.2, 3420), (-1359.1, 3417), (-1357.8, 3410.6), (-1360, 3406.1), (-1362.6, 3402.9), (-1365.8, 3400.7), (-1364, 3406))      # a loja da BP foi aparada pela rua de servico, que lhe passava por dentro
-# ---- casa da Rua do Marco 324 e Ponto CTT
-MARCO = P((-2063.6, -1438.4), (-2046.4, -1427), (-2039.4, -1437.4), (-2056.6, -1448.8)); M_LOTE = P((-2078.4, -1424.6), (-2052, -1403.4), (-2034, -1420.4), (-2026, -1436), (-2055, -1464), (-2074, -1444)); M_PATIO = P((-2076.6, -1424), (-2066, -1415.4), (-2052.6, -1424.6), (-2057, -1430.8), (-2064.4, -1437), (-2071.6, -1433.6))
+# ---- Ponto CTT
 CTT = P((80.2, 126), (77, 140), (92, 144), (96, 130))
 # ---- campo de jogos do Vale: P0 e o canto poente; T ao longo, E atravessado (para a rua)
 V0, V1, V2, V3 = X((1890.1, 2378), (1949.8, 2471.4), (2008.7, 2434), (1949, 2340.6)); VT, VE = (V1 - V0) / math.dist(V0, V1), (V3 - V0) / math.dist(V0, V3); VL, VW = math.dist(V0, V1), math.dist(V0, V3)
 V = lambda a, b: V0 + VT * a + VE * b
 VALE = Polygon([V(-4, -4), V(VL + 4, -4), V(VL + 4, VW + 8), V(-4, VW + 8)]); V_LARGO = Polygon([V(VL + 4.6, VW - 26), V(VL + 21, VW - 22), V(VL + 17, VW + 8), V(VL + 4.6, VW + 8)])
-NOMES = ('ng_cepsa', 'ng_bp', 'ng_marco', 'ng_ctt'); CASAS = ((CEP_S, 'ng_cepsa', (205, 205, 203), Polygon([*CEP_C]).union(CEP_S).buffer(.5)), (BP_S, 'ng_bp', (175, 176, 176), Polygon([*BP_C]).union(BP_S).buffer(.5)), (MARCO, 'ng_marco', (178, 92, 62), MARCO.buffer(1.5)), (CTT, 'ng_ctt', (176, 92, 70), CTT.buffer(.5)))
+NOMES = ('ng_cepsa', 'ng_bp', 'ng_marco', 'ng_ctt'); CASAS = ((CEP_S, 'ng_cepsa', (205, 205, 203), Polygon([*CEP_C]).union(CEP_S).buffer(.5)), (BP_S, 'ng_bp', (175, 176, 176), Polygon([*BP_C]).union(BP_S).buffer(.5)), (taxista.CASA, 'ng_marco', taxista.TELHA, taxista.LOTE), (CTT, 'ng_ctt', (176, 92, 70), CTT.buffer(.5)))
 def _lugares():
     a = lambda d: tuple(d); c = CEP_C; t = u_(*(c[1] - c[0])); n = u_(*(c[3] - c[0])); b = BP_C; tb = u_(*(b[3] - b[0])); nb = u_(*(b[1] - b[0])); p = lambda x, z: X((x, z))[0]
     return [('po_vicente', (c[0] + c[1]) / 2 + n * 2.05, a(t)), ('po_fornos', (b[0] + b[3]) / 2 + nb * 2.35, a(tb)), ('of_giao', p(-1192, 1291), (0.696, -0.718)), ('pj_jaimito', p(-842, -129.6), (-.97, -.24)), ('rep_industrial', p(-820.2, -74), (.27, -.96)),
         ('lo_centrauto', p(-846.6, -66), (.29, -.96)), ('lo_oma', p(398, -201), (.61, .79)), ('lo_quebra', p(-1181, 2177), (-.755, -.655)), ('re_rampinha', p(-213, 350), (-.88, .47)), ('re_mosteiro', p(240, -272.6), (-.87, -.5)), ('re_casal', p(-1199, 1102), (.5, .86)), ('re_casavelha', p(-1650, 1976.4), (-.84, -.54)), ('re_terraco', p(-1612, 1971.5), (0.555, -0.832)), ('re_refugio', p(606, 3204.5), (0.600, 0.800)),
-        ('ch_mourinho', p(-859.5, 555), (-0.998, -0.067)), ('ch_estrela', p(-905.6, 514.6), (.28, -.96)), ('ch_churrasco', p(204.5, 80.5), (.95, -.31)), ('co_lili', p(-1677.5, 55.5), (.902, -.431)), ('co_super', p(-80, 350), (-.28, -.96)), ('co_asia', p(-922, 678), (.98, .1)), ('tx_jorge', p(-2069.6, -1424.4), (.80, -.60)), ('tx_carro', p(-2060.6, -1424.4), (-.80, .60)), ('ct_canedo', p(75, 130.4), (.22, -.97))]
+        ('ch_mourinho', p(-859.5, 555), (-0.998, -0.067)), ('ch_estrela', p(-905.6, 514.6), (.28, -.96)), ('ch_churrasco', p(204.5, 80.5), (.95, -.31)), ('co_lili', p(-1677.5, 55.5), (.902, -.431)), ('co_super', p(-80, 350), (-.28, -.96)), ('co_asia', p(-922, 678), (.98, .1)), *taxista.LUGARES, ('ct_canedo', p(75, 130.4), (.22, -.97))]
 LUGARES = _lugares()
 # oficinas antigas onde os muros sorteados podiam cair em cima do lugar ou da entrada: (lugar, ponto da rua)
 ENTRADAS = [((-1005.2, 290.6), (-1011.0, 303.8)), ((-2520, 2922.5), (-2526.2, 2926.1)), ((1629, -3536), (1622.9, -3534.8))]
@@ -71,21 +70,22 @@ def estradas(m, roads): pass
 def pavimento(m):
     for g, k in PATIOS:
         if dentro(m, g): m.RU[k] = shapely.union_all([m.RU[k], g.difference(shapely.union_all([m.RU[j] for j in (1, 2, 3) if j != k]))]).buffer(0)
-    if dentro(m, M_PATIO): m.RU[2] = shapely.union_all([m.RU[2], M_PATIO.difference(MARCO)]).buffer(0)
+    if dentro(m, taxista.LOTE): m.RU[2] = shapely.union_all([m.RU[2], taxista.PATIO, taxista.ENTRA.difference(m.RU[1])]).buffer(0)
     if dentro(m, V_LARGO): m.RU[3] = shapely.union_all([m.RU[3], V_LARGO]).difference(shapely.union_all([m.RU[1], m.RU[2]])).buffer(0)
 def passeios(m): return Polygon()
-def limpo(): return shapely.union_all([*[g.buffer(1.4) for g, _ in PATIOS], M_LOTE.buffer(1.), CTT.buffer(5), VALE.buffer(1.5), V_LARGO.buffer(1), *[g for a, b in ENTRADAS for g in (Point(X(a)[0]).buffer(4.6), LineString(X(a, b)).buffer(2.4, cap_style=2))]])
+def limpo(): return shapely.union_all([*[g.buffer(1.4) for g, _ in PATIOS], taxista.LOTE.buffer(.8), taxista.ENTRA.buffer(.6), CTT.buffer(5), VALE.buffer(1.5), V_LARGO.buffer(1), *[g for a, b in ENTRADAS for g in (Point(X(a)[0]).buffer(4.6), LineString(X(a, b)).buffer(2.4, cap_style=2))]])
 def edificios(m, bld):
     for g, k, c, z in CASAS:
         if dentro(m, z): m.centro.troca(m, bld, z, ((g, k, c),))
 def relevo(m):
     """Patios quase planos, a altura da rua do lado da entrada; o campo do Vale fica direito."""
-    for g, zona in ((CEP_L, CEP_L), (BP_L, BP_L), (CARD_L, CARD_L), (JAI_L, JAI_L), (OFI_L, OFI_L), (CEN_L, CEN_L), (M_PATIO, M_PATIO.union(MARCO)), (REF_L, REF_L), (TER_L, TER_L), (MOS_L, MOS_L), (CV_L, CV_L), (CASAL_L, CASAL_L), (EST_L, EST_L)):
+    for g, zona in ((CEP_L, CEP_L), (BP_L, BP_L), (CARD_L, CARD_L), (JAI_L, JAI_L), (OFI_L, OFI_L), (CEN_L, CEN_L), (taxista.LOTE, taxista.LOTE), (REF_L, REF_L), (TER_L, TER_L), (MOS_L, MOS_L), (CV_L, CV_L), (CASAL_L, CASAL_L), (EST_L, EST_L)):
         if not dentro(m, g): continue
         x0, z0, x1, z1 = zona.buffer(8).bounds; s = np.s_[int((z0 - m.Z0) // m.G):int((z1 - m.Z0) // m.G) + 2, int((x0 - m.X0) // m.G):int((x1 - m.X0) // m.G) + 2]; x, z, h = m.X[s], m.Z[s], m.H[s]
         vias = [r.g.buffer(r.w / 2) for r in m.roads if r.g.distance(g) < 22 and r.surf < 3]; vias = shapely.union_all(vias) if vias else Polygon(); b = np.array([p for p in g.exterior.segmentize(1.).coords if not vias.is_empty and vias.distance(Point(p)) < 3.2] or g.exterior.segmentize(2.).coords); y = np.array([_y(m, p) for p in b]); c = np.zeros(2)
         if len(b) > 4: c = np.linalg.lstsq(np.c_[b - b.mean(0), np.ones(len(b))], y, rcond=None)[0][:2]; c = c * min(1, .045 / max(np.hypot(*c), 1e-6))
         alvo = y.mean() + (x - b[:, 0].mean()) * c[0] + (z - b[:, 1].mean()) * c[1]; p = shapely.points(x, z); d = shapely.distance(zona, p); e = shapely.distance(vias, p) if not vias.is_empty else np.full(x.shape, 99.); w = np.clip(1 - d / 6, 0, 1) * np.clip((e - .6) / 3., 0, 1); w = w * w * (3 - 2 * w); h += (alvo - h) * w
+    if dentro(m, taxista.LOTE): taxista.relevo(m)
     if dentro(m, VALE):
         i = shapely.contains_xy(Polygon([V(-1, -1), V(VL + 1, -1), V(VL + 1, VW + 1), V(-1, VW + 1)]), m.X, m.Z); n = float(np.median(m.H[i]))
         x0, z0, x1, z1 = VALE.buffer(10).bounds; s = np.s_[int((z0 - m.Z0) // m.G):int((z1 - m.Z0) // m.G) + 2, int((x0 - m.X0) // m.G):int((x1 - m.X0) // m.G) + 2]; p = shapely.points(m.X[s], m.Z[s]); d = shapely.distance(Polygon([V(-1.5, -1.5), V(VL + 1.5, -1.5), V(VL + 1.5, VW + 1.5), V(-1.5, VW + 1.5)]), p); vias = shapely.union_all([r.g.buffer(r.w / 2) for r in m.roads if r.g.distance(VALE) < 30]); e = shapely.distance(vias, p) if not vias.is_empty else 99.; w = np.clip(1 - d / 8, 0, 1) * np.clip((e - .6) / 3., 0, 1); m.H[s] += (n - m.H[s]) * w
@@ -166,27 +166,12 @@ def _loja_posto(m, B, g, y, alto, parede, nome, cor, frente):
     r = max((r for r in R), key=lambda r: (r.n @ u_(*frente) > .5) * r.L); _placa(m, *r.p(r.L / 2, alto - .2, .15), r.n, min(r.L - .4, 3.2), .38, nome, lin(cor), lin(BR)); return R
 # ---------------------------------------------------------------- casas feitas de raiz
 def casa(m, g, qual):
-    B = m.chunks[m.cid(g.centroid.x, g.centroid.y)]; {'ng_cepsa': _cepsa, 'ng_bp': _bp, 'ng_marco': _marco, 'ng_ctt': _ctt}[qual](m, B, orient(g, -1))
+    B = m.chunks[m.cid(g.centroid.x, g.centroid.y)]; {'ng_cepsa': _cepsa, 'ng_bp': _bp, 'ng_marco': taxista.casa, 'ng_ctt': _ctt}[qual](m, B, orient(g, -1))
 def _cepsa(m, B, g): _loja_posto(m, B, g, max(_y(m, p) for p in _anel(g)) + .08, 3.3, (.86, .86, .85), 'LOJA', VERM, (.45, -.9))
 def _bp(m, B, g):
     y = max(_y(m, p) for p in _anel(g)) + .08; R = _loja_posto(m, B, g, y, 6.2, (.46, .48, .48), 'LOJA', VD, (-.95, -.2)); D = B['detalhe']      # dois pisos envidracados
     for r in R:
         if r.L > 3: caixa(D, r, .3, r.L - .3, 3.1, 5.4, .02, .05, (.30, .32, .33), .3, 'fced'); n = max(2, round(r.L / 1.5)); [caixa(D, r, .3 + (r.L - .6) * k / n + .05, .3 + (r.L - .6) * (k + 1) / n - .05, 3.16, 5.34, .05, .06, VIDRO, .9, 'f') for k in range(n)]
-def _marco(m, B, g):
-    """Casa amarela de dois pisos, com escada por fora ate a varanda do primeiro andar."""
-    D = B['detalhe']; AM = (.90, .74, .36); c = _anel(g); y = max(_y(m, p) for p in c) + .15; m.wall_ring(B, 'muro_reboco', c, min(_y(m, p) for p in c) - 1, y + 6.1, AM, .1, y); m.hip(B, g, y + 6.1, .32, .75, np.array((.64, .30, .18)), .3)
-    k = X((-2063.6, -1438.4), (-2046.4, -1427), (-2056.6, -1448.8)); f = lado(k[0], k[1], y, k[0] - k[2]); L = f.L; e = f.t @ (k[1] - k[0]) > 0; U = lambda a, w=0.: a if e else L - a - w      # frente, virada ao patio
-    caixa(D, f, 0, L, -.5, .5, 0, .05, (.60, .55, .47), 0, 'fc'); caixa(D, f, 0, L, 2.95, 3.15, 0, .07, BR, .1, 'fcb')
-    for a, w in ((.8, 3.0), (4.4, 3.0)): _portao(D, f, U(a, w), w, 2.4, False)
-    caixa(D, f, U(8.4, 1.1) - .1, U(8.4, 1.1) + 1.2, 0, 2.3, 0, .05, BR, .1, 'fced'); caixa(D, f, U(8.4, 1.1), U(8.4, 1.1) + 1.1, .02, 2.2, .05, .06, (.24, .12, .06), .2, 'f'); [_jan(D, f, U(a, 1.4), 1., 1.4, 1.2, BR) for a in (10.6, 13.)]
-    caixa(D, f, U(5., 8.6), U(5., 8.6) + 8.6, 3.0, 3.18, 0, 1.5, (.72, .70, .66), .1, 'fcbed'); [caixa(D, f, a, a + .03, 3.18, 4.12, 1.42, 1.45, BR, .3, 'fted') for a in np.arange(U(5., 8.6) + .05, U(5., 8.6) + 8.6, .16)]; caixa(D, f, U(5., 8.6), U(5., 8.6) + 8.6, 4.1, 4.16, 1.40, 1.48, BR, .3, 'ftcb')
-    for a, w, v, h in ((1.2, 1.4, 4., 1.3), (6.2, 1.6, 3.2, 2.2), (9.4, 1.6, 3.2, 2.2), (15.2, 1.4, 4., 1.3)): _jan(D, f, U(a, w), v, w, h, BR, 2, .35)
-    n = 17; h = 3.18 / n      # escada encostada a frente, a subir para a varanda
-    for i in range(n): a = U(13.7 + (n - 1 - i) * .29, .29); caixa(D, f, a, a + .29, -.5, (i + 1) * h, .05, 1.25, (.70, .68, .64), .1, 'fced'); i % 2 == 0 and caixa(D, f, a + .13, a + .16, (i + 1) * h, (i + 1) * h + .95, 1.18, 1.21, BR, .3, 'fted')
-    a0, a1 = U(13.7, 0) if e else U(13.7, 0), U(13.7 + n * .29, 0); A, Z = f.p(a0, 3.18 + .95, 1.2), f.p(a1, h + .95, 1.2); [face(D, [A, Z, (Z[0], Z[1] + .06, Z[2]), (A[0], A[1] + .06, A[2])], f.d3(0, 0, s), (*BR, .3)) for s in (1, -1)]
-    for i in range(len(c)):
-        r = lado(c[i], c[(i + 1) % len(c)], y, Ref(c[i], c[(i + 1) % len(c)], 0).n)
-        if r.n @ f.n < .5: [_jan(D, r, a, v, 1.3, 1.25, BR, 2, .3) for a in np.arange(1.6, r.L - 2.4, 3.8) for v in (.95, 4.)]
 def _ctt(m, B, g):
     """Moradia branca com telhado de telha, corpo alto a esquerda, entrada entre pilares de tijolo e o sinal vermelho junto ao muro."""
     D = B['detalhe']; c = _anel(g); k = X((80.2, 126), (77, 140), (96, 130)); y = float(np.mean([_y(m, k[0]), _y(m, k[1])])) + .7; m.wall_ring(B, 'muro_reboco', c, min(_y(m, p) for p in c) - 1, y + 3.5, BR, .1, y); m.hip(B, g, y + 3.5, .30, .5, np.array((.66, .34, .24)), .3); f = lado(k[0], k[1], y, k[0] - k[2]); L = f.L; e = f.t @ (k[1] - k[0]) > 0; U = lambda a, w=0.: a if e else L - a - w; T = (.50, .16, .09)
@@ -230,7 +215,7 @@ def exteriores(m, CHAO):
         _carro(m, -853.6, -127.4, .97, .24, 1)
     if dentro(m, OFI_L): _carro(m, -816.6, -81.2, .27, -.96, 3)
     if dentro(m, CEN_L): _carro(m, -851.6, -57.6, .95, .3, 3); _carro(m, -850.6, -61, .95, .3, 0)
-    if dentro(m, M_LOTE): _marco_lote(m)
+    if dentro(m, taxista.LOTE): taxista.lote(m)
     if dentro(m, CTT_L):
         a, b, c, d = X((71.6, 137.6), (72.6, 133.8), (74.0, 126.6), (75.2, 121.6)); [murete(m, p, q, min(_y(m, p), _y(m, q)) - .8, _y(m, p) + 1.05, _y(m, q) + 1.05, BR, .22) for p, q in ((a, b),)]; p = X((76.4, 135.6))[0]; y = _y(m, p); D = m.chunks[m.cid(*p)]['detalhe']; _haste(m, p, 2.9, (.55, .56, .57), .05); r = lado(p - (.05, .45), p + (.05, .45), y, (-1, -.1)); caixa(D, r, 0, .9, 1.9, 2.8, -.05, .05, (.80, .06, .05), .3, 'fctbed'); [_placa(m, *r.p(.45, 2.35, .08 * s), r.n * s, .8, .4, 'CTT', lin((.80, .06, .05)), lin(BR)) for s in (1, -1)]; q = X((75.4, 136.4))[0]; tubo(D, *q, _y(m, q), _y(m, q) + 1.35, .24, (.78, .05, .04), .4, 12)      # marco do correio
     if dentro(m, ASIA_L): [_carro(m, x, 686.4 - (x + 936) * .02, .1, -.99, k) for k, x in enumerate((-937, -934, -928))]
@@ -246,17 +231,7 @@ def _cardoso(m):
         else: _portao(D, f, u + .75, w - 1.5, 3.0, i != 3)
         _placa(m, *f.p(u + w / 2, 3.42, .14), f.n, min(w - .6, .22 * len(tx) + .4), .3, tx, lin((.80, .81, .80)), lin(AZ))
     for k, (u, o) in enumerate(((w + .1, .9), (w + .1, 1.65), (2 * w - .1, .9), (4 * w, .9), (4 * w, 1.65))): _pneus(m, f.p(U(u), 0, o)[::2], 5 - k % 3)
-def _marco_lote(m):
-    vias = shapely.union_all([r.g.buffer(r.w / 2 + .5) for r in m.roads if r.g.distance(M_LOTE) < 25]); c = np.array(orient(M_LOTE, -1).exterior.coords); por = X((-2070.6, -1418.4))[0]
-    for a, b in zip(c[:-1], c[1:]):
-        for p, q in zip(*(lambda k: (k[:-1], k[1:]))(np.linspace(a, b, max(2, round(math.dist(a, b) / 2.6)) + 1))):
-            k = LineString([p, q])
-            if k.distance(Point(por)) < 2.7 or vias.intersects(k): continue
-            _grade(m, p, q, (.86, .74, .44), .75, .8)
-    a, b = c[np.argsort(np.hypot(*(c[:-1] - por).T))[:2]]; t = u_(*(b - a)); o = a + t * ((por - a) @ t)
-    for s in (-1, 1): p = o + t * s * 2.9; y = _y(m, p); D = m.chunks[m.cid(*p)]['detalhe']; r = Ref(p - t * .2, p + t * .2, y); caixa(D, r, 0, .4, -.6, 2., -.2, .2, (.86, .74, .44), 0, 'fcted'); d = np.array(MARCO.centroid.coords[0]) - o; n = np.array([-t[1], t[0]]); n = n if n @ d > 0 else -n; q = p + n * 2.5; z = Ref(p, q, y); face(m.chunks[m.cid(*p)]['gradil'], (z.p(.1, .1, 0), z.p(2.4, .1, 0), z.p(2.4, 1.6, 0), z.p(.1, 1.6, 0)), z.d3(0, 0, 1), (*BR, 1), ((0, 0), (2.3, 0), (2.3, 1), (0, 1)))      # portao aberto
-    p = o + t * 3.4; y = _y(m, p); r = Ref(p - t * .3, p + t * .3, y); r = r if r.n @ (np.array(MARCO.centroid.coords[0]) - o) < 0 else Ref(p + t * .3, p - t * .3, y); _placa(m, *r.p(.3, 1.35, .15), r.n, .5, .24, '324', lin(BR), lin(ESC))
 def relvados(m): return []
 RAMP_ARV = ((-212.6, 353.4, 2, .62), (-208., 351.6, 4, .55), (-203.8, 348.6, 2, .72))      # arvores do patio da Rampinha: a do meio tem a folha escura
-def arvores(m): return [(*X((x, z))[0], k, e) for x, z, k, e in RAMP_ARV if dentro(m, Point(X((x, z))[0]).buffer(3))]
+def arvores(m): return [(*X((x, z))[0], k, e) for x, z, k, e in RAMP_ARV + taxista.ARVORES if dentro(m, Point(X((x, z))[0]).buffer(3))]
 def mato(m): return []
