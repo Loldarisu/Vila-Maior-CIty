@@ -7,7 +7,7 @@
 - O trabalho de taxista faz-se a qualquer hora, todos os dias. De noite há outros 12 clientes.
 - No Ritual serve a Graça e no Docinho o Fernando Chivinha, com porta, bandeja, falas próprias e recolha dos vazios. Antes a bebida aparecia na mesa. Preços, teclas e o Jardim Bar ficam iguais.
 
-**Testado em Linux, sem placa gráfica:** RESULTADO
+**Testado em Linux, sem placa gráfica:** 32 de 32 testes que não dependem do mapa e, num mapa completo, 95 de 98. Dos três que falharam, `locais` e `jogo` foram corrigidos; `estadio` falha (74 de 77 m) desde a 0.40.1. A frente da casa recuou depois disso: no mapa completo gerado de novo repetiram-se só os 17 testes que mudam com ela, todos certos, incluindo turnos inteiros de táxi às 10 h, 23 h, 3 h e 5 h e o carro a entrar pelo portão. A saída de marcha atrás não foi conduzida pelo teste. Missões não testadas.
 
 **Por ver no PC:** FPS junto à casa e nas duas esplanadas, e a cor da casa com a luz do jogo.
 
