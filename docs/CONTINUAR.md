@@ -93,7 +93,7 @@ A 0.35 refez a casa 74 e a Travessa do Larvão e trouxe as matrículas no telem�
 ## 5. O que o dono do projeto quer
 **Ordem de prioridades do jogo:** fidelidade do mapa, gráficos, condução, desempenho, trabalhos e economia, corridas noturnas, personalização, expansão do mapa, extras.
 
-**Agora:** jogabilidade e qualidade do mapa. Trânsito, pessoas na rua e as missões antigas (`missoes.gd`) ficam para o fim: nesses só se corrigem erros que estraguem o jogo. Exceções pedidas por ele, que se fazem e testam: o telemóvel e as entregas do dealer (28/12/2026), as missões das oficinas e os quatro trabalhos (31/12/2026).
+**Agora:** jogabilidade e qualidade do mapa. Desde 01/01/2027 também as pessoas com rotinas, o trânsito, os trabalhos e a noite. As missões antigas (`missoes.gd`) ficam para o fim: nessas só se corrigem erros que estraguem o jogo. Exceções pedidas por ele, que se fazem e testam: o telemóvel e as entregas do dealer (28/12/2026), as missões das oficinas e os quatro trabalhos (31/12/2026).
 
 **Já decidido, não voltes a propor:**
 - O mapa fica com 7 x 7 km, sem crescer nem mudar de sítio. O que fica logo a seguir ao limite entra em faixas estreitas coladas (`tools/faixas.py`), aprovadas uma a uma pelo dono do projeto. Melhora-se Vila Maior e, desde 28/12/2026, também Canedo.
@@ -110,7 +110,7 @@ A 0.35 refez a casa 74 e a Travessa do Larvão e trouxe as matrículas no telem�
 
 **Forma de trabalhar:** versões pequenas e frequentes, que se possam jogar, e respostas curtas.
 
-**Ideias em aberto:** peões e trânsito mais vivo, compra de garagens pelo mapa, rivais com jantes variadas, mais relevo (precisa do LiDAR da DGT, grátis, com registo pessoal em cdd.dgterritorio.gov.pt).
+**Ideias em aberto:** compra de garagens pelo mapa, rivais com jantes variadas, mais relevo (precisa do LiDAR da DGT, grátis, com registo pessoal em cdd.dgterritorio.gov.pt).
 
 ## 6. Trabalhar
 ### Uma alteração

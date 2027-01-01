@@ -68,7 +68,6 @@ func conta(_op) -> void:
 			for k in g.cels: for s2 in g.cels[k].sitios: if s2.cad.size(): var d: Array = g.cels[k].gente.filter(func(x): return x.agenda[g._seg(x)][1] == s2 and x.agenda[g._seg(x)][2] >= 4); print("      %s: %d deviam estar sentados, %d a vista, %d sentados, mau %s" % [s2.nome, d.size(), d.filter(func(x): return x.vivo).size(), s2.cad.filter(func(c): return c.quem != null).size(), s2.mau])
 		var tipos := {}; for k in g.cels: for s2 in g.cels[k].sitios: var q: Array = tipos.get_or_add(s2.tipo, [0, 0, 0, 0]); q[0] += 1; q[1] += int(s2.pronto); q[2] += int(s2.mau); q[3] += s2.cad.size()
 		print("   sitios [total, vistos, maus, cadeiras]: ", tipos); var rm := 0; for r in g._rotas.values(): rm += int(r.mau)
-		print(g.medo)
 		print("   rotas %d, mas %d; gente %d" % [g._rotas.size(), rm, g.cels.values().reduce(func(a, k): return a + k.gente.size(), 0)])
 ## fotos PASTA sitio hora [dist altura angulo]: com ecra, a olhar para o sitio. Com o nome de um tipo ("cafe") usa o sitio desse tipo mais perto
 func fotos(op) -> void:
@@ -86,5 +85,12 @@ func fotos(op) -> void:
 		for a in [0.0, .8, -.8, 1.6, -1.6, 2.6]: var w: Vector3 = x.pos + f.rotated(Vector3.UP, a) * 6.5; w.y = g._solo(w); if absf(w.y - x.pos.y) < 1.5 and g._raio(w + Vector3.UP * 1.9, x.pos + Vector3.UP * 1.3).is_empty(): q = w; break
 		p.cam.global_position = q + Vector3.UP * 1.9; p.cam.look_at(x.pos + Vector3.UP * .9); p.cam.fov = 60; p.amb.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; p.amb.environment.ambient_light_color = Color(.55, .62, .72); p.amb.environment.ambient_light_energy = .5 if h > 7 and h < 19 else .1; p.mundo.actualizar(p.cam.global_position, true); for z in g.vivas: z.d2 = z.pos.distance_squared_to(p.cam.global_position)
 		g._desenha(); RenderingServer.render_loop_enabled = true; for n in 4: await t.get_tree().process_frame
-		t.get_viewport().get_texture().get_image().save_png("%s/%s_%s_%d.png" % [op[0], nome.replace(" ", ""), op[2], k]); print("foto ", k, " ", x.sitio.tipo if x.sitio else "rua", " ", x.pos); RenderingServer.render_loop_enabled = false; v = v.filter(func(z): return z.pos.distance_to(x.pos) > 12)
+		t.get_viewport().get_texture().get_image().save_png("%s/%s_%s_%s%d.png" % [op[0], nome.replace(" ", ""), op[2], op[4] if op.size() > 4 else "", k]); print("foto ", k, " ", x.sitio.tipo if x.sitio else "rua", " ", x.pos); RenderingServer.render_loop_enabled = false; v = v.filter(func(z): return z.pos.distance_to(x.pos) > 12)
 		if v.is_empty(): break
+## peso PASTA sitio hora: triangulos e chamadas de desenho com e sem pessoas, do mesmo ponto
+func peso(op) -> void:
+	await vai(cafe(op[1]), float(op[2])); await t.passos(240); p.set_process(false); p.set_physics_process(false); var r := {}; p.cam.global_position = p.carro.global_position + Vector3(0, 2.2, 0) + p.carro.global_transform.basis.z * 5; p.cam.look_at(p.carro.global_position + Vector3.UP); RenderingServer.render_loop_enabled = true
+	for com in [true, false]:
+		g.visible = com; for n in 2: await t.get_tree().process_frame
+		r[com] = [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)]
+	print("foto peso %d pessoas, com %s, sem %s (triangulos, chamadas)" % [g.vivas.size(), r[true], r[false]])

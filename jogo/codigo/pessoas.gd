@@ -25,8 +25,8 @@ func preparar(principal) -> void:
 	p = principal; rede = p.trab.rede; physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; _forma = CapsuleShape3D.new(); _forma.radius = .22; _forma.height = 1.2; var m := Gente.malhas()
 	for g in 4:
 		var par := []
-		for l in 2:
-			var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.use_custom_data = true; mm.mesh = m[g][l]; mm.instance_count = 40; mm.visible_instance_count = 0; var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; mi.custom_aabb = AABB(Vector3(-9000, -200, -9000), Vector3(18000, 900, 18000)); mi.visible = false; add_child(mi); par.append([mm, mi, 0])
+		for l in 3:      # de perto, de longe e so a sombra das de perto, feita com a malha de longe
+			var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.use_custom_data = true; mm.mesh = m[g][mini(l, 1)]; mm.instance_count = 40; mm.visible_instance_count = 0; var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; mi.cast_shadow = [GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, GeometryInstance3D.SHADOW_CASTING_SETTING_ON, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY][l]; mi.visible = false; add_child(mi); par.append([mm, mi, 0, AABB()])
 		_mm.append(par)
 	_mesas = MultiMesh.new(); _mesas.transform_format = MultiMesh.TRANSFORM_3D; _mesas.mesh = _malha_mesa(); var mi := MultiMeshInstance3D.new(); mi.multimesh = _mesas; mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; add_child(mi); _vaos = _varias(_malha_vao()); _folhas = _varias(_malha_folha()); for v in [_vaos, _folhas]: v.visible_instance_count = 0
 	_indice()
@@ -350,10 +350,10 @@ func _chega(x: Pessoa) -> void:      # esta a porta de x.sitio: o que vai fazer 
 			x.fila.append(c.p + z * .55 - c.f * .1); x.est = SENTA; return
 		x.faz = DENTRO; x.passa = _pt(s); x.fila = PackedVector3Array([s.porta, s.porta - s.n * .95]); return
 	var q := s.porta + s.n * .45
-	if x.faz == Gente.CONVERSA: var par := _par_de(x); q += l * (1.7 if par == null else 1.7 + .85)
+	if x.faz == Gente.CONVERSA: var par := _par_de(x); q += l * (1.7 if par == null else 1.7 + 1.1)
 	elif x.faz == PARAGEM: q = s.porta - s.n * (.9 + .5 * x.k) + l * (x.k * 2.4 - 1.2)
 	elif s.tipo != "passeio": q += l * (1.2 if x.k < .5 else -1.2) * (1 + x.k * .4)
-	q.y = _solo(Vector3(q.x, s.porta.y, q.z)); if not _livre(q) or absf(q.y - s.porta.y) > .5: q = s.porta
+	q.y = _solo(Vector3(q.x, s.porta.y, q.z)); if not _livre(q) or absf(q.y - s.porta.y) > .5 or not _passa(s.porta, q): q = s.porta if s.tipo != "paragem" else s.porta + (s.berma - s.porta).normalized() * .7
 	x.fila = PackedVector3Array([q])
 ## escolhe cadeira: ao lado de quem ja la esta ou numa mesa vazia. Nas esplanadas onde o jogador se senta fica sempre pelo menos uma mesa livre
 func _lugar(s: Sitio, k: float) -> int:
@@ -372,7 +372,7 @@ func _par_de(x: Pessoa) -> Pessoa:
 	return null
 func _acomoda(x: Pessoa) -> void:      # senta-se
 	var c: Dictionary = x.sitio.cad[x.cad]; var outro: bool = x.sitio.cad.any(func(o): return o.quem != null and o.quem != x and o.m == c.m); x.est = SENTA; x.ang = rumo(c.f); x.pos = c.p
-	_pose(x, Gente.SENTADO_CONVERSA if outro and x.k < .5 else Gente.LE if not outro and x.k < .35 else Gente.SENTADO_BEBE)
+	_pose(x, Gente.SENTADO_CONVERSA if outro and x.k < .5 else Gente.LE if not outro and x.k < .35 and p.mundo.noite < .3 else Gente.SENTADO_BEBE)
 const OBJETO := {Gente.BEBE: Gente.P_CHAVENA, Gente.SENTADO_BEBE: Gente.P_CHAVENA, Gente.TELEMOVEL: Gente.P_TELEMOVEL, Gente.VARRE: Gente.P_VASSOURA, Gente.CAVA: Gente.P_ENXADA, Gente.LE: Gente.P_JORNAL}
 func _pose(x: Pessoa, q: int) -> void:
 	if x.mist > .5: x.pose = x.pose2
@@ -474,8 +474,6 @@ func passo(dt: float) -> void:
 var _ult := Vector3.INF
 func _chegou_de_longe(o: Vector3) -> bool: var r := _ult != Vector3.INF and _ult.distance_to(o) > 60; _ult = o; return r
 var _volta: Array = []; var _solto := 0.0; var _gasto := 0      # depois de um salto, pouco mais de um segundo em que as pessoas podem aparecer a vista, umas poucas por imagem
-var medo := {}
-func _med(k: String, t0: int) -> void: var v := Time.get_ticks_usec() - t0; var q: Array = medo.get_or_add(k, [0, 0, 0]); q[0] += 1; q[1] += v; q[2] = maxi(q[2], v)
 func _escolher(o: Vector3, tudo: bool) -> void:
 	for i in range(vivas.size() - 1, -1, -1): var x := vivas[i]; if Vector2(x.pos.x - o.x, x.pos.z - o.z).length() > ALCANCE + 25 or x.pos.y < o.y - 300: _morre(x)
 	if _volta.is_empty():
@@ -483,13 +481,13 @@ func _escolher(o: Vector3, tudo: bool) -> void:
 		for k in cels.keys(): if maxi(absi(k.x - c.x), absi(k.y - c.y)) > 4: _esquece(k)
 		for dx in range(-2, 3): for dz in range(-2, 3):
 			var k := c + Vector2i(dx, dz); var m := Vector2((k.x + .5) * CEL - o.x, (k.y + .5) * CEL - o.z).length(); if m > ALCANCE + 90 or not p.mundo.no_mapa((k.x + .5) * CEL, (k.y + .5) * CEL, 0): continue
-			if not cels.has(k): var t1 := Time.get_ticks_usec(); _criar(k); _med("criar", t1); return      # um quadrado novo de cada vez
+			if not cels.has(k): _criar(k); return      # um quadrado novo de cada vez
 			_volta.append_array(cels[k].gente.filter(func(x): return not x.vivo))
 		_volta.sort_custom(func(a, b): return _longe(a, o) > _longe(b, o))
 	var t0 := Time.get_ticks_usec(); var cheio := ceili(maximo * lerpf(.35, 1.0, Horarios.movimento(p.hora)))
 	while _volta.size() and vivas.size() < cheio and Time.get_ticks_usec() - t0 < (2500 if tudo else 400): 
 		var x: Pessoa = _volta.pop_back(); var g0 := _gasto
-		if not x.vivo: var t1 := Time.get_ticks_usec(); _surge(x, not tudo); _med("surge", t1)
+		if not x.vivo: _surge(x, not tudo)
 		if _gasto > g0: _volta.append(x); if not tudo: break      # procurou uma porta ou um caminho: continua na proxima vez
 	if vivas.size() >= cheio: _volta.clear()
 func _longe(x: Pessoa, o: Vector3) -> float: var s: Sitio = x.agenda[_seg(x)][1]; return s.porta.distance_squared_to(o)
@@ -513,5 +511,10 @@ func _desenha() -> void:
 		var pose := x.pose2 if x.mist > .5 else x.pose; var pc: int = x.pecas | x.extra | (OBJETO.get(pose, 0) if x.est != ANDA or pose == Gente.TELEMOVEL else 0); if pc & Gente.P_BENGALA and (x.cad >= 0 or pose == Gente.ACENA): pc &= ~Gente.P_BENGALA
 		if x.susto > 0: pc &= ~(Gente.P_VASSOURA | Gente.P_JORNAL | Gente.P_CHAVENA)
 		var q0 := x.pose; if pc & Gente.P_BENGALA and q0 == Gente.DE_PE: q0 = Gente.BENGALA
-		var mm: MultiMesh = l[0]; mm.set_instance_transform(i, Transform3D(b.scaled(Vector3.ONE * x.esc), x.pos + x.desv)); mm.set_instance_custom_data(i, Color(q0 + 32 * x.pose2, smoothstep(0, 1, x.mist), x.fase, x.anda)); mm.set_instance_color(i, Color(x.cor.r, x.cor.g, x.cor.b, pc + 4096 * x.var_)); l[2] = i + 1
-	for g in _mm: for l in g: if l[0].visible_instance_count != l[2]: l[0].visible_instance_count = l[2]; l[1].visible = l[2] > 0
+		var tf := Transform3D(b.scaled(Vector3.ONE * x.esc), x.pos + x.desv); var dados := Color(q0 + 32 * x.pose2, smoothstep(0, 1, x.mist), x.fase, x.anda); var cor := Color(x.cor.r, x.cor.g, x.cor.b, pc + 4096 * x.var_)
+		for o in ([l, _mm[x.corpo][2]] if x.d2 <= PERTO * PERTO else [l]):
+			var k: int = o[2]; if k >= 40: continue
+			o[0].set_instance_transform(k, tf); o[0].set_instance_custom_data(k, dados); o[0].set_instance_color(k, cor); o[2] = k + 1; var cx := AABB(tf.origin - Vector3(1.2, .3, 1.2), Vector3(2.4, 2.6, 2.4)); o[3] = cx if k == 0 else o[3].merge(cx)
+	for g in _mm: for l in g:
+		if l[2] > 0: l[1].custom_aabb = l[3]
+		if l[0].visible_instance_count != l[2]: l[0].visible_instance_count = l[2]; l[1].visible = l[2] > 0

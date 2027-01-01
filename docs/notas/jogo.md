@@ -7,6 +7,20 @@ Decidido: não se altera o carro no meio da estrada, cada oficina tem a sua espe
 - A gasolina gasta 4 vezes mais do que na realidade; o reboque custa 40 € mais 10 €/km, a crédito se faltar dinheiro.
 - As posições em `locais_jogo` do `mapa.json` ganham às da tabela de `locais.gd`. `locais lista` diz se um lugar ficou tapado; `locais procura` propõe outros. Vê sempre uma imagem de cima: um lugar livre pode ser um quintal.
 
+## Horários (`horarios.gd`)
+- Único sítio com horas de abertura e com o movimento de pessoas por hora. Luzes, pessoas, cafés e trabalhos leem daqui: `Horarios.aberto(nome, hora)`, `texto`, `luz`, `movimento`. Um sítio novo só precisa de uma palavra em `PALAVRAS` ou de horas próprias em `PROPRIAS`.
+- As oficinas, garagens e stands continuam a servir o jogador a qualquer hora. Nos três cafés onde ele se senta, fechado quer dizer fechado.
+
+## Pessoas (`pessoas.gd`, `gente.gd`, `tools/build_gente.py`)
+Pedidas pelo dono do projeto em 01/01/2027: rotinas diárias, lojas e cafés com clientes e trabalhadores, ninguém parado sem função.
+- Nada é guardado nem escrito no mapa. Cada quadrado de 128 m gera sempre as mesmas pessoas (semente), com casa e agenda do dia; a hora diz onde estão. Só se mexem e desenham as mais próximas: 10, 18, 28 ou 36 conforme a qualidade, e menos nas horas mortas.
+- Lojas vêm dos letreiros, casas das moradas. A porta procura-se com as colisões quando o jogador se aproxima; uma loja sem parede ou caminho até à rua fica sem pessoas. Quantos clientes: `CLIENTES`.
+- Uma hora do jogo são dois minutos: a pé fazem-se cerca de 160 m, por isso casa, café e trabalho ficam a menos de 105 m uns dos outros.
+- Nas esplanadas onde o jogador se senta fica sempre uma mesa livre. Não têm corpo físico: fogem do carro e são empurradas para fora dele. `a_atravessar` diz ao trânsito quem está na estrada.
+- Modelos próprios, feitos por `python tools/build_gente.py` (precisa de numpy, scikit-image e fast-simplification); a animação é toda em `gente.gdshader`, com um desenho por corpo. Material novo entra em `Pessoas.amostras()`.
+- Peso medido na nuvem, OpenGL sem placa gráfica, centro de Vila Maior às 8:36 com 18 pessoas: mais 110 mil triângulos (5,5 %) e 16 chamadas de desenho; 0,3 a 0,6 ms de processador por imagem. FPS no PC por medir.
+- Ver: `--teste=pessoas fotos PASTA Ritual 10.5 2 senta` (com ecrã); contar: `--teste=pessoas conta Docinho`.
+
 ## Missões das oficinas (`encomendas.gd`)
 Pedidas pelo dono do projeto em 31/12/2026. No início as cinco oficinas com nome só reparam; o resto abre com missões: ir buscar uma peça à loja mais próxima por estrada e trazê-la.
 - Missões e falas em `GRUPOS`: Simão e Socipais 4 no total (a 3.ª abre as pinturas e a 4.ª as peças, em `etapas`), Carlos 3, Tino 5, Zé 5. O segundo pedido do dono do projeto (documento de 31/12/2026) substitui o "3 + 4" do primeiro. As de uma oficina não contam para outra e, depois de feitas, não voltam. São escritas uma a uma e saem sempre pela mesma ordem; não as sorteies nem repitas textos.
