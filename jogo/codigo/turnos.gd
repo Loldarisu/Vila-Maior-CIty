@@ -1,10 +1,10 @@
 class_name Turnos extends Node3D
 ## Os quatro trabalhos do dia a dia, pedidos pelo dono do projeto em 31/12/2026: taxista, refeicoes, encomendas e cartas. Escolhem-se os clientes e as moradas; o dinheiro, o GPS e o trabalho em curso (tr.ativo) ficam no Trabalhos.
 ## Clientes inventados, so com o nome proprio. As moradas sao as do mapa. Cada paragem traz o que se faz la: passo (o objetivo no ecra), quem e fala (o que dizem quando se chega) e tempo (segundos para la chegar com gorjeta).
-const HORAS := {taxi = Vector2(7, 20), refeicao = Vector2(19, 2), encomenda = Vector2(7, 20), ctt = Vector2(8, 17)}
+const HORAS := {taxi = Vector2(0, 24), refeicao = Vector2(19, 2), encomenda = Vector2(7, 20), ctt = Vector2(8, 17)}
 const TITULO := {taxi = "Turno de táxi", refeicao = "Uber Eats: 3 entregas", encomenda = "Amazon Prime", ctt = "Volta dos CTT"}
 const REMETENTE := {taxi = "Jorge Taxista", refeicao = "Uber Eats", encomenda = "Amazon Prime", ctt = "Ponto CTT Canedo"}
-const REGRA := {taxi = "Começa em casa do Jorge, em Vila Maior. Vai buscar cada cliente e leva-o ao destino, com calma. O turno acaba ao fim de 4.", refeicao = "São três pedidos. Vai buscar cada um ao restaurante e entrega-o antes que arrefeça.", encomenda = "Vai buscar as encomendas à loja e entrega-as em três casas.", ctt = "Começa no Ponto CTT de Canedo. São 8 cartas para 8 casas."}
+const REGRA := {taxi = "Começa em casa do Jorge, em Vila Maior, a qualquer hora. Vai buscar cada cliente e leva-o ao destino, com calma. O turno acaba ao fim de 4.", refeicao = "São três pedidos. Vai buscar cada um ao restaurante e entrega-o antes que arrefeça.", encomenda = "Vai buscar as encomendas à loja e entrega-as em três casas.", ctt = "Começa no Ponto CTT de Canedo. São 8 cartas para 8 casas."}
 const CLIENTES := 4; const CARTAS := 8; const REFEICOES := 3; const ENCOMENDAS := 3; const PERTO := 9.0
 const NOMES := ["Amélia", "Rosa", "Joaquim", "Fernanda", "Beatriz", "Alberto", "Lurdes", "Rui", "Sónia", "Manuel", "Teresa", "Diogo", "Conceição", "Hélder", "Inês", "Abílio", "Graça", "Tomás", "Celeste", "Vítor", "Márcia", "Armindo", "Patrícia", "Nuno", "Olinda", "Filipe", "Daniela", "Américo"]
 const HOMENS := ["Joaquim", "Alberto", "Rui", "Manuel", "Diogo", "Hélder", "Abílio", "Tomás", "Vítor", "Armindo", "Nuno", "Filipe", "Américo"]      # nas falas, {o} passa a "o" ou "a" conforme quem fala
@@ -27,6 +27,21 @@ const VIAGENS := [
 	{de = "", para = "papillon", pede = "Café Papillon. Combinei uma sueca a quatro e os outros três não sabem contar trunfos.", fim = "Hoje ganho eu. Ou pago eu, já se vê."},
 	{de = "", para = "campo", pede = "Para o campo de futebol. Treino os miúdos e tenho as bolas todas neste saco.", fim = "Já os ouço daqui. Até logo!"},
 	{de = "igreja_vm", para = "", pede = "Acabou a missa e a boleia foi-se embora sem mim. Leva-me a casa, por amor de Deus?", fim = "Vou ter uma conversa com a boleia."}]
+## de noite ha outros clientes: nem missas, nem escola, nem hidroginastica
+const NOITE := [
+	{de = "bar", para = "", pede = "Bebi dois finos e não pego no carro. Leva-me a casa?", fim = "Melhor dinheiro gasto da noite. Boa noite!"},
+	{de = "industrial", para = "", pede = "Acabou agora o meu turno na fábrica. Para casa, devagarinho, que vou de olhos fechados.", fim = "Já? Nem dei pelas curvas. Até amanhã."},
+	{de = "", para = "industrial", pede = "Entro no turno da noite e o meu carro não pegou. Zona Industrial, se faz favor!", fim = "Ainda vou a tempo de picar o ponto. Obrigad{o}!"},
+	{de = "casal", para = "", pede = "O jantar esticou-se e já não há autocarro. Leva-me a casa?", fim = "Não diga a que horas cheguei, está bem?"},
+	{de = "", para = "gnr", pede = "Para o posto da GNR. O meu filho esqueceu-se de encher o depósito e ficou lá à espera.", fim = "Lá está ele, com cara de caso. Obrigad{o}."},
+	{de = "papillon", para = "", pede = "O café fechou e a sueca ficou a meio. Para casa, antes que peçam a desforra.", fim = "Ganhei três euros e gastei-os no táxi. Valeu a pena."},
+	{de = "", para = "centro", pede = "Faço a noite no centro social. Vá pela rua mais iluminada, por favor.", fim = "Agora começa o meu dia. Boa noite para si!"},
+	{de = "estadio_l", para = "", pede = "O treino acabou tarde e a boleia já foi. Cheiro a balneário, peço desculpa.", fim = "Abra os vidros no caminho de volta. Obrigad{o}!"},
+	{de = "", para = "bar", pede = "Deixei as chaves de casa em cima da mesa do Jardim Bar. Depressa, antes que apaguem a luz!", fim = "Ainda há luz! Salvou-me a noite."},
+	{de = "igreja_l", para = "", pede = "O ensaio do coro acabou agora. Se me ouvir cantar baixinho, não ligue.", fim = "Afinei a viagem toda. Boa noite!"},
+	{de = "campo", para = "", pede = "O jogo dos casados contra os solteiros foi até às tantas. Perdi, e dói-me tudo.", fim = "Amanhã ninguém me levanta. Obrigad{o}."},
+	{de = "", para = "casal", pede = "Lavo a loiça no Restaurante Casal e hoje há um casamento. Vou a pé e chego amanhã.", fim = "Ouve-se a música daqui. Vai ser uma noite comprida."}]
+static func de_noite(h: float) -> bool: return h >= 20.5 or h < 6.5
 ## refeicoes: o prato vem de um restaurante a serio do mapa, por isso cada um tem os seus
 const PRATOS := {re_rampinha = ["duas doses de cozido", "bacalhau para dois", "uma travessa de rojões", "sopa e um bife da casa"], re_mosteiro = ["polvo à lagareiro", "uma francesinha com ovo", "posta com batata a murro", "dois bacalhaus com natas"], re_casal = ["vitela assada", "arroz de cabidela", "duas francesinhas", "lulas grelhadas"], re_casavelha = ["picanha para três", "bacalhau à casa", "bife à portuguesa", "arroz de marisco"], re_terraco = ["duas pizas", "três hambúrgueres", "tostas mistas e uma salada", "uma tábua de petiscos"], re_refugio = ["francesinha especial", "dois pregos no pão", "um bitoque com ovo", "asinhas e batatas"], ch_mourinho = ["um frango com piripíri", "frango e batata frita", "meio frango e arroz", "dois frangos para a família"], ch_estrela = ["um frango sem picante", "costelinhas grelhadas", "frango e salada", "dois frangos e um saco de batatas"], ch_churrasco = ["um frango bem tostado", "entremeada e arroz", "frango com molho à parte", "dois frangos para um aniversário"]}
 const COMER := ["Que cheirinho! Ainda vem quente.", "Mesmo a tempo: a mesa já está posta.", "Boa noite! Os miúdos já rondavam o frigorífico.", "Hoje ninguém cozinha nesta casa. Obrigad{o}!", "Chegou antes da novela. Impecável.", "Deixe cá ver... não falta nada. Bom trabalho!", "Estava quase a fazer uma sandes. Obrigad{o}!", "Entornou? Não? Então cinco estrelas."]
@@ -40,14 +55,14 @@ var p; var tr: Trabalhos; var feitos := {}; var _avisado := {}; var _t := 0.0; v
 
 func preparar(principal, trab: Trabalhos) -> void: p = principal; tr = trab; _moradas = p.mundo.info.moradas.filter(func(m): return p.mundo.no_mapa(m[0], m[1], 60)); _montar_taxi()
 static func aberto(t: String, h: float) -> bool: var q: Vector2 = HORAS[t]; return h >= q.x and h < q.y if q.x < q.y else h >= q.x or h < q.y      # as refeicoes passam da meia-noite
-static func horario(t: String) -> String: var q: Vector2 = HORAS[t]; return "%02d:00 às %02d:00" % [int(q.x), int(q.y)]
+static func horario(t: String) -> String: var q: Vector2 = HORAS[t]; return "24 horas por dia" if q.y - q.x >= 24 else "%02d:00 às %02d:00" % [int(q.x), int(q.y)]
 
 # ------------------------------------------------------------------ geracao: a mesma para o mesmo dia e para o mesmo numero de turnos ja feitos
 func gerar(t: String) -> Dictionary:
 	var n := int(feitos.get(t, 0))
 	for k in 12:
-		var r := RandomNumberGenerator.new(); r.seed = hash([t, tr.dia, n, k]); var m: Dictionary = call("_gerar_" + t, r); if m.is_empty(): continue
-		m.t = t; m.id = "%s-%d-%d" % [t, tr.dia, n]; m.dist = 0.0; m.titulo = m.get("titulo", TITULO[t])
+		var r := RandomNumberGenerator.new(); r.seed = hash([t, tr.dia, n, k] + (["noite"] if t == "taxi" and de_noite(p.hora) else [])); var m: Dictionary = call("_gerar_" + t, r); if m.is_empty(): continue
+		m.t = t; m.noite = de_noite(p.hora); m.id = "%s-%d-%d" % [t, tr.dia, n]; m.dist = 0.0; m.titulo = m.get("titulo", TITULO[t])
 		for i in range(1, m.paragens.size()):
 			var q: Dictionary = m.paragens[i]; var v := tr.rede.tracar(m.paragens[i - 1].p, q.p); var L := Rede.comprimento(v); if v.size() < 2 and m.paragens[i - 1].p.distance_to(q.p) > 40: m.dist = -1.0; break
 			q.tempo = L / (10.5 if t == "refeicao" else 9.0) + 35; m.dist += L
@@ -80,7 +95,7 @@ static func _baralhar(l: Array, r: RandomNumberGenerator) -> Array:
 
 func _gerar_taxi(r: RandomNumberGenerator) -> Dictionary:
 	var o := _loja("tx_jorge"); if o.is_empty(): return {}
-	var par: Array = [o]; var nomes := _baralhar(NOMES, r); var c: Vector3 = o.p; var vs := _baralhar(VIAGENS, r)
+	var par: Array = [o]; var nomes := _baralhar(NOMES, r); var c: Vector3 = o.p; var vs := _baralhar(NOITE if de_noite(p.hora) else VIAGENS, r)
 	for v in vs:
 		if par.size() == 1 + CLIENTES * 2: break
 		var a := _sitio(SITIOS[v.de]) if v.de != "" else {}; var b := _sitio(SITIOS[v.para]) if v.para != "" else {}
@@ -124,6 +139,11 @@ static func _lista(l: Array) -> String: return l[0] if l.size() == 1 else ", ".j
 func novo_dia() -> void: feitos = {}; _avisado = {}; _refazer()
 func _refazer() -> void: tr.lista = HORAS.keys().map(gerar).filter(func(m): return m.size() > 0)
 func oferta(t: String) -> Dictionary: var l := tr.lista.filter(func(m): return m.t == t); return l[0] if l.size() else {}
+## ao cair da noite e ao amanhecer mudam os clientes do taxi; o turno em curso nao se toca
+func _troca_clientes() -> void:
+	var m := oferta("taxi"); if m.is_empty() or m.noite == de_noite(p.hora) or tr.ativo.get("id", "") == m.id: return
+	var k := gerar("taxi"); if k.is_empty(): m.noite = de_noite(p.hora)
+	else: tr.lista[tr.lista.find(m)] = k
 func acabou(t: String) -> void:
 	feitos[t] = int(feitos.get(t, 0)) + 1; _avisado.erase(t); _t = -randf_range(60, 110); var m := gerar(t); tr.lista = tr.lista.filter(func(x): return x.t != t); if m.size(): tr.lista.append(m)
 func impede(m: Dictionary) -> String: return "Acaba primeiro o que estás a fazer" if tr.ativo.size() or tr.fase != "" else "Com a GNR atrás não" if tr.missoes.perseguicao.ativa() else "Só das " + horario(m.t) if not aberto(m.t, p.hora) else ""
@@ -132,7 +152,7 @@ func aceitar(m: Dictionary) -> bool:
 	if impede(m) != "": return false
 	tr.iniciar_trabalho(m); return true
 func passo(dt: float) -> void:
-	_t += dt; if _t < 6: return
+	_troca_clientes(); _t += dt; if _t < 6: return
 	_t = 0; if tr.ativo.size() or tr.fase != "" or p.no_inicio or tr.missoes.perseguicao.ativa(): return
 	for t in ["refeicao", "encomenda", "taxi", "ctt"]:
 		if _avisado.has(t) or not aberto(t, p.hora): continue
@@ -140,19 +160,34 @@ func passo(dt: float) -> void:
 		_avisado[t] = true; if feitos.get(t, 0) > 0 and not m.get("remoto", false): continue      # quem ja fez o turno sabe onde comeca o proximo
 		tr.tele.avisar(REMETENTE[t], m.get("txt", {taxi = "Tenho clientes à espera de táxi. Passa por minha casa para começares o turno.", ctt = "Há oito cartas para distribuir. Começa no Ponto CTT de Canedo, até às 17:00."}.get(t, "")), {app = "servico", tipo = t}); _t = -40; return
 
-# ------------------------------------------------------------------ o taxi parado em casa do Jorge
+# ------------------------------------------------------------------ o taxi parado dentro do portao da casa do Jorge
+## um Mercedes dos do jogo, preto com o tejadilho verde. So se desenha ao perto
+const MODELO_TAXI := "res://carros/w176"
 func _montar_taxi() -> void:
 	var o: Array = tr.lojas.filter(func(l): return l.id == "tx_jorge"); if o.is_empty() or not o[0].f.has("carro"): return
-	var c: Array = Locais.lugar(p.mundo.info, {id = "tx_carro", p = o[0].f.carro}); _taxi = StaticBody3D.new(); _taxi.collision_layer = 2; _taxi.collision_mask = 0; _taxi.position = Vector3(c[0], p.mundo.altura(c[0], c[1]) + .04, c[1]); _taxi.rotation.y = c[2]
-	var cs := CollisionShape3D.new(); var f := BoxShape3D.new(); f.size = Vector3(1.8, 1.4, 4.2); cs.shape = f; cs.position.y = .8; _taxi.add_child(cs); add_child(_taxi)
-## os carros parados usam as malhas do transito, que so ficam prontas depois dos trabalhos: chamado pelo principal
+	var c: Array = Locais.lugar(p.mundo.info, {id = "tx_carro", p = o[0].f.carro}); var b := Basis(Vector3.UP, c[2]); var h := func(x: float, z: float) -> float: var q := b * Vector3(x, 0, z); return p.mundo.altura(c[0] + q.x, c[1] + q.z)
+	var f: float = (h.call(-.77, -1.36) + h.call(.77, -1.36)) / 2; var t: float = (h.call(-.77, 1.36) + h.call(.77, 1.36)) / 2; var e: float = (h.call(-.77, -1.36) + h.call(-.77, 1.36)) / 2; var d: float = (h.call(.77, -1.36) + h.call(.77, 1.36)) / 2
+	var z := (b * Vector3(0, 0, 2.72) + Vector3.UP * (t - f)).normalized(); var y := z.cross(b * Vector3(1.54, 0, 0) + Vector3.UP * (d - e)).normalized()      # assenta nas quatro rodas
+	_taxi = StaticBody3D.new(); _taxi.collision_layer = 2; _taxi.collision_mask = 0; _taxi.transform = Transform3D(Basis(y.cross(z), y, z), Vector3(c[0], (f + t) / 2 + .07, c[1]))      # o patio de tijoleira fica 6 cm acima do terreno
+	var cs := CollisionShape3D.new(); var fo := BoxShape3D.new(); fo.size = Vector3(1.8, 1.3, 4.25); cs.shape = fo; cs.position.y = .78; _taxi.add_child(cs); add_child(_taxi)
 func vestir_taxi() -> void:
 	if _taxi == null or _taxi.get_child_count() > 1: return
-	p.transito.vestir(_taxi, 0); var corpo: MeshInstance3D = _taxi.get_child(1); corpo.set_instance_shader_parameter("cor", Color(.012, .012, .014))
-	var cx := func(s: Vector3, q: Vector3, c: Color, luz := 0.0) -> void:
-		var m := MeshInstance3D.new(); m.mesh = Perseguicao.malha_caixa(); m.scale = s; m.position = q; var x := StandardMaterial3D.new(); x.albedo_color = c; x.roughness = .4; x.emission_enabled = luz > 0; x.emission = c; x.emission_energy_multiplier = luz; m.material_override = x; _taxi.add_child(m)
-	cx.call(Vector3(1.10, .035, 1.35), Vector3(0, 1.425, .12), Color(.05, .42, .30)); cx.call(Vector3(.46, .15, .15), Vector3(0, 1.52, -.10), Color(.95, .90, .62), .7)
-	for s in [-1.0, 1.0]: var l := Label3D.new(); l.text = "TÁXI"; l.font_size = 48; l.pixel_size = .0024; l.outline_size = 0; l.modulate = Color(.02, .02, .02); l.position = Vector3(0, 1.52, -.10 + .078 * s); l.rotation.y = 0.0 if s > 0 else PI; _taxi.add_child(l)
+	var j: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MODELO_TAXI + "/dados.json")); var cena: Node3D = load(MODELO_TAXI + "/" + j.modelo).instantiate(); var pinta := _pintura(); var r0: Node3D = cena.find_child("roda", true, false); _taxi.add_child(cena)
+	for n in ["interior", "volante", "ponteiro_rpm", "ponteiro_vel"]: var it := cena.find_child(n, true, false); if it: it.visible = n != "interior" and it.visible
+	for i in 4: var e := i % 2 == 0; var k := r0.duplicate(); _taxi.add_child(k); k.position = Vector3((-1 if e else 1) * j.via * .5, j.raio, (-1 if i < 2 else 1) * j.eixos * .5); k.rotation.y = PI if e else 0.0
+	r0.visible = false
+	for mi in _taxi.find_children("*", "MeshInstance3D", true, false):
+		mi.visibility_range_end = 140; mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		for s in mi.mesh.get_surface_count(): if mi.mesh.surface_get_material(s) and mi.mesh.surface_get_material(s).resource_name == "pintura": mi.set_surface_override_material(s, pinta)
+	var y := 1.445; var w: Mundo = p.mundo; var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)      # a lanterna do tejadilho, com a base preta
+	w._prim(st, w._cx(Vector3(.50, .03, .17)), Transform3D(Basis(), Vector3(0, y, .05)), Color(.03, .03, .03)); w._prim(st, w._cx(Vector3(.44, .13, .11)), Transform3D(Basis(), Vector3(0, y + .075, .05)), Color(.96, .93, .78)); w._prim(st, w._cx(Vector3(.46, .02, .13)), Transform3D(Basis(), Vector3(0, y + .145, .05)), Color(.03, .03, .03))
+	_lanterna = StandardMaterial3D.new(); _lanterna.vertex_color_use_as_albedo = true; _lanterna.vertex_color_is_srgb = true; _lanterna.roughness = .35; _lanterna.emission_enabled = true; _lanterna.emission = Color(1, .86, .50); _lanterna.emission_energy_multiplier = 0
+	var l := MeshInstance3D.new(); l.mesh = st.commit(); l.material_override = _lanterna; l.visibility_range_end = 140; l.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; _taxi.add_child(l)
+	for s in [-1.0, 1.0]: var x := Label3D.new(); x.text = "TÁXI"; x.font_size = 48; x.pixel_size = .0022; x.outline_size = 0; x.modulate = Color(.02, .02, .02); x.position = Vector3(0, y + .075, .05 + .058 * s); x.rotation.y = 0.0 if s > 0 else PI; x.visibility_range_end = 60; _taxi.add_child(x)
+var _lanterna: StandardMaterial3D
+## preto com o tejadilho verde-claro, as cores dos taxis portugueses
+static func _pintura() -> ShaderMaterial: var m := ShaderMaterial.new(); m.shader = load("res://shaders/taxi.gdshader"); return m
+func _process(_dt: float) -> void: if _lanterna: _lanterna.emission_energy_multiplier = .9 * p.mundo.noite
 
 func guardar() -> Dictionary: return {feitos = feitos, avisado = _avisado.keys()}
 func ler(j: Variant) -> void:
