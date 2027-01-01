@@ -10,20 +10,32 @@ Decidido: não se altera o carro no meio da estrada, cada oficina tem a sua espe
 ## Missões das oficinas (`encomendas.gd`)
 Pedidas pelo dono do projeto em 31/12/2026. No início as cinco oficinas com nome só reparam; o resto abre com missões: ir buscar uma peça à loja mais próxima por estrada e trazê-la.
 - Missões e falas em `GRUPOS`: Simão e Socipais 4 no total (a 3.ª abre as pinturas e a 4.ª as peças, em `etapas`), Carlos 3, Tino 5, Zé 5. O segundo pedido do dono do projeto (documento de 31/12/2026) substitui o "3 + 4" do primeiro. As de uma oficina não contam para outra e, depois de feitas, não voltam. São escritas uma a uma e saem sempre pela mesma ordem; não as sorteies nem repitas textos.
+- Objetivos progressivos (pedidos em 01/01/2027, sem mudar o número de missões): `obj` são bónus de `OBJ` (não bater, a tempo, sem solavancos, sem multas), 1 na primeira missão e mais nas seguintes; falhar um só tira o bónus. `desvio` é uma paragem a mais antes da oficina, noutra loja de peças ou em casa de um cliente. Cada missão paga mais 15 € do que a anterior.
 - `fragil`: um embate com a peça no carro (dano a mais que `ESTRAGA`) parte-a e a missão repete-se. `urgente`: menos tempo para a gorjeta.
 - `menus.por_local` tira de `faz` o que está fechado, por isso o resto dos menus não sabe das missões. O separador Missões mostra os cadeados. As casas de pneus e as oficinas que só reparam não têm missões.
 - Num jogo antigo o carro mantém o que tem montado, mas as oficinas começam fechadas.
 
 ## Os quatro trabalhos (`turnos.gd`)
 Taxista, refeições (Uber Eats), encomendas (Amazon Prime) e cartas (CTT). Substituem os trabalhos simples, e as missões das oficinas substituem o "levar peças". Podem repetir-se: há sempre um de cada e ao acabar nasce outro. As missões das oficinas são as especiais, feitas uma só vez. Os quatro avisam no telemóvel; as refeições são três pedidos, cada um do seu restaurante quando há outros perto.
-- Horas em `HORAS`: táxi a qualquer hora, todos os dias (pedido do dono do projeto), encomendas 07-20, refeições 19-02 (passa da meia-noite), cartas 08-17. A hora só conta para começar: quem já começou acaba o turno.
+- Horas em `HORAS`: táxi a qualquer hora, todos os dias (pedido do dono do projeto), encomendas 09-20 (a hora a que abrem as três lojas, em `horarios.gd`), refeições 19-02 (passa da meia-noite), cartas 08-17. A hora só conta para começar: quem já começou acaba o turno.
 - De noite (20:30 às 6:30) o táxi tem outros clientes: `NOITE` em vez de `VIAGENS`. `_troca_clientes` muda o turno oferecido quando o período muda e nunca mexe no que está em curso.
 - O táxi parado em casa do Jorge é o W176 do jogo com `taxi.gdshader` (preto, tejadilho verde) e uma lanterna que acende à noite. Não se conduz: o turno faz-se com o carro do jogador, por decisão do dono do projeto.
 - O táxi começa em casa do Jorge e as cartas no Ponto CTT. As refeições e as encomendas chegam por mensagem e aceitam-se no telemóvel (página `servico`) ou à porta da loja.
 - Cada paragem traz `passo` (objetivo no ecrã), `quem`, `fala`, `tempo` e, se conta como entrega, `fecha`. `Trabalhos.iniciar_trabalho` e `_passo_trabalho` servem os turnos e as missões das oficinas.
+- Clientes e pedidos: os primeiros em `turnos.gd`, os outros em `clientes.gd`. `tipo` é o feitio (`Carreira.TIPOS`: com pressa, com calma, frágil, com paragem, viagem longa, exigente) e decide o tempo, o preço e o que o cliente tolera. `meio` é uma paragem pelo caminho; `surpresa` é uma porta que só se descobre ao chegar e não aparece no telemóvel antes. Os habituais (`HABITUAIS`) têm uma história em quatro episódios, cada um uma só vez.
+- `vistos` guarda os últimos 16 clientes de cada trabalho, para não se repetirem logo.
 - Nas falas `{o}` passa a "o" ou "a" conforme o nome (`HOMENS`). Clientes inventados, só nome próprio.
-- Um turno ou missão a meio fica gravado (`curso`). Testes: `turnos` (`textos horarios oficinas trabalhos gravar antigo telemovel civic`); imagens com ecrã: `turnos fotos PASTA`.
+- Um turno ou missão a meio fica gravado (`curso`). Testes: `turnos` (`textos horarios oficinas trabalhos variedade contas gravar antigo telemovel civic`); imagens com ecrã: `--fixed-fps 60` e `turnos fotos PASTA` (só os ecrãs; com `COM_3D=1` também a rua).
 - Lojas e restaurantes em `Locais.LOJAS`; a posição certa vem do mapa (`tools/negocios.py`).
+
+## Dificuldade, avaliação e carreira (`carreira.gd`)
+Pedido pelo dono do projeto em 01/01/2027: pagar conforme a dificuldade, bónus, penalizações, estatísticas e uma pequena progressão.
+- Cada entrega tem `vale` (euros) e recebe de 1 a 5 estrelas: atraso, embate, condução brusca e multa tiram; mercadoria partida fica com 1 e não se paga. Quem não fica contente diz porquê (`QUEIXA`).
+- Bónus no fim: sem riscos 5 %, sempre a horas 5 %, todos com 5 estrelas 10 %, série de bons serviços 3 % por cada um até 15 %. Largar a meio, já com alguém no carro, acaba a série e custa um ponto, sem descer de nível.
+- Cinco níveis em cada um dos quatro trabalhos (`PONTOS`): cada um paga mais 4 % e abre clientes novos (`NOVO`). Vê-se em Telemóvel > Trabalhos > A tua carreira.
+- Brusco é só na horizontal, e conta em relação ao tempo da viagem (`ABALO`). Foi acertado com `turnos conduzir TIPO`, que faz um turno a conduzir pelo GPS: variáveis `PTS`, `VMAX`, `TRAVA`, `FEITIO` e `ATE`.
+- Gravação: `carreira` no trabalho, `vistos` e `historias` em `turnos`. Um jogo antigo começa no nível 1 e um turno antigo a meio acaba-se como cliente normal.
+- Testes: `turnos variedade` (24 turnos de cada trabalho em três níveis) e `turnos contas`.
 
 ## Provas e eventos (`provas.gd`, `eventos.gd`, `copiloto.gd`, `fantasma.gd`)
 - Partidas a mais de 25 m dos radares e a mais de 24 m de outras marcas e garagens, senão a tecla F abre a errada.
