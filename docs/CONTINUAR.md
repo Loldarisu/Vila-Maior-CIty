@@ -53,7 +53,7 @@ Não são precisos conectores, chaves nem contas pagas.
 **O que falta de propósito:** `jogo/texturas/placa_casas.png`, a placa da Rua de Gassamar 651 com a fotografia de uma pessoa. Foi autorizada só para o jogo. Sem ela a placa aparece só com letras e tudo o resto funciona. Quem publica a versão oficial tem o ficheiro; não o acrescentes ao repositório.
 
 ## 3. Onde está o quê
-- `jogo/codigo/`: o jogo, em GDScript. `principal.gd` liga tudo; `mundo.gd` carrega o mapa; `carro.gd` é a física; `mota_fisica.gd` e `mota.gd` a física e o desenho da moto; `transito.gd`, `carro_ia.gd` e `rival.gd` os outros carros; `garagem.gd` a lista de carros e melhorias; `locais.gd` oficinas, stands e bombas; `trabalhos.gd`, `turnos.gd` (os quatro trabalhos), `encomendas.gd` (missões das oficinas), `provas.gd`, `eventos.gd`, `missoes.gd` e `entregas.gd` o que há para fazer; `telemovel.gd` o telemóvel; `menus.gd`, `mapa.gd` e `painel.gd` os ecrãs.
+- `jogo/codigo/`: o jogo, em GDScript. `principal.gd` liga tudo; `mundo.gd` carrega o mapa; `carro.gd` é a física; `mota_fisica.gd` e `mota.gd` a física e o desenho da moto; `transito.gd`, `carro_ia.gd` e `rival.gd` os outros carros; `garagem.gd` a lista de carros e melhorias; `locais.gd` oficinas, stands e bombas; `trabalhos.gd`, `turnos.gd` (os quatro trabalhos), `clientes.gd` (quem aparece neles), `carreira.gd` (avaliação, bónus e níveis), `encomendas.gd` (missões das oficinas), `provas.gd`, `eventos.gd`, `missoes.gd` e `entregas.gd` o que há para fazer; `telemovel.gd` o telemóvel; `menus.gd`, `mapa.gd` e `painel.gd` os ecrãs.
 - `jogo/carros/NOME/`: modelo `.glb`, peças e `dados.json` com a física.
 - `jogo/testes/`: testes automáticos. Cada `func` de `teste.gd` é um teste.
 - `tools/`: Python que gera o mapa, os carros e os sons. `dados/`: dados de origem do mapa. `mapas/vila_maior.json`: a configuração.
@@ -93,7 +93,7 @@ A 0.35 refez a casa 74 e a Travessa do Larvão e trouxe as matrículas no telem�
 ## 5. O que o dono do projeto quer
 **Ordem de prioridades do jogo:** fidelidade do mapa, gráficos, condução, desempenho, trabalhos e economia, corridas noturnas, personalização, expansão do mapa, extras.
 
-**Agora:** jogabilidade e qualidade do mapa. Trânsito, pessoas na rua e as missões antigas (`missoes.gd`) ficam para o fim: nesses só se corrigem erros que estraguem o jogo. Exceções pedidas por ele, que se fazem e testam: o telemóvel e as entregas do dealer (28/12/2026), as missões das oficinas e os quatro trabalhos (31/12/2026).
+**Agora:** jogabilidade e qualidade do mapa. Desde 01/01/2027 também as pessoas com rotinas, o trânsito, os trabalhos e a noite. As missões antigas (`missoes.gd`) ficam para o fim: nessas só se corrigem erros que estraguem o jogo. Exceções pedidas por ele, que se fazem e testam: o telemóvel e as entregas do dealer (28/12/2026), as missões das oficinas e os quatro trabalhos (31/12/2026).
 
 **Já decidido, não voltes a propor:**
 - O mapa fica com 7 x 7 km, sem crescer nem mudar de sítio. O que fica logo a seguir ao limite entra em faixas estreitas coladas (`tools/faixas.py`), aprovadas uma a uma pelo dono do projeto. Melhora-se Vila Maior e, desde 28/12/2026, também Canedo.
@@ -110,7 +110,7 @@ A 0.35 refez a casa 74 e a Travessa do Larvão e trouxe as matrículas no telem�
 
 **Forma de trabalhar:** versões pequenas e frequentes, que se possam jogar, e respostas curtas.
 
-**Ideias em aberto:** peões e trânsito mais vivo, compra de garagens pelo mapa, rivais com jantes variadas, mais relevo (precisa do LiDAR da DGT, grátis, com registo pessoal em cdd.dgterritorio.gov.pt).
+**Ideias em aberto:** compra de garagens pelo mapa, rivais com jantes variadas, mais relevo (precisa do LiDAR da DGT, grátis, com registo pessoal em cdd.dgterritorio.gov.pt).
 
 ## 6. Trabalhar
 ### Uma alteração

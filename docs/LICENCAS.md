@@ -80,5 +80,8 @@ O jogo não traz nenhuma emissora: `EMISSORAS` (`jogo/codigo/radio.gd`) está va
 ## Letras dos guiões
 - `tools/letras/`: Liberation Sans (SIL OFL 1.1) e DejaVu Sans Bold (licença Bitstream Vera, uso e distribuição livres). Os textos estão na mesma pasta.
 
+## Pessoas
+- `jogo/pessoas/gente.bin`: modelos próprios do projeto, gerados por `tools/build_gente.py` sem recursos de terceiros.
+
 ## Não incluído neste repositório
 - `jogo/texturas/placa_casas.png`: fotografia de uma pessoa, autorizada só para o jogo publicado.

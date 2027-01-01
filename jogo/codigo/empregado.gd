@@ -32,8 +32,10 @@ func _porta() -> void:
 		cx.call(st, Vector3(f - .18, h - .36, .012), Vector3(f / 2, h / 2, 0), Color(.05, .065, .075)); cx.call(st, Vector3(f - .18, .05, .03), Vector3(f / 2, .98, 0), c)
 		for z in [-.045, .045]: cx.call(st, Vector3(.03, .22, .03), Vector3(f - .07, 1.08, z), Color(.72, .72, .74)), e._louca, folha)
 	for m in [mi, mf]: m.visibility_range_end = 120
+var _segura := 0.0
+func segura() -> void: _segura = .5
 func _fitas(dt: float) -> void:      # em vez das fitas, a folha abre para fora quando ele ou ela passa
-	var perto := estado != "" and absf(aqui.y - g.porta.y) < (1.5 if estado == "vem" else 1.9) and absf(aqui.x - g.porta.x) < 1.2; _abre = move_toward(_abre, float(perto), dt * 1.7); folha.rotation.y = -1.75 * smoothstep(0, 1, _abre)
+	var perto := estado != "" and absf(aqui.y - g.porta.y) < (1.5 if estado == "vem" else 1.9) and absf(aqui.x - g.porta.x) < 1.2 or _segura > 0; _segura = maxf(0, _segura - dt); _abre = move_toward(_abre, float(perto), dt * 1.7); folha.rotation.y = -1.75 * smoothstep(0, 1, _abre)
 func _pode_andar(_dt: float, _d: Vector2) -> bool: return estado != "vem" or aqui.y > g.porta.y - .5 or _abre > .7      # primeiro abre a porta
 
 # ------------------------------------------------------------------ caminho
