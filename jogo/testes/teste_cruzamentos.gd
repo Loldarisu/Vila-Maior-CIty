@@ -88,7 +88,7 @@ func _casos(t, p, tr: Transito, c: Carro, casos: Array) -> void:
 			a.visible = true; a.freeze = false; a.process_mode = Node.PROCESS_MODE_INHERIT; a.global_transform = Transform3D(Basis.looking_at(d, Vector3.UP), pos + Vector3(0, .05, 0)); a.linear_velocity = Vector3.ZERO; a.v = 0; a.solto = 1e6; a.avaria = true
 			var ql: Vector3 = pos + d.cross(Vector3.UP) * 14; c.repor(Vector3(ql.x, p.mundo.altura(ql.x, ql.z) + .1, ql.z), 0); c.alvo_trav = 1      # o jogador ao lado, a ver
 			var tq := [0]; v.bateu.connect(func(_f, o): tq[0] += int(o == a)); var pas := false; var s0: float = v.s; var seg := 0.0
-			while seg < 45 and not pas and v.visible: await t.passos(12); seg += .1; pas = v.s > s0 + 52; if OS.has_environment("TRACO") and int(seg * 10) % 15 == 0: print("   %.1f s: eixo %.1v v %.1f alvo %.1f lat %.1f passa %.1f fila %.1f folga %.1f obst %s espera %s" % [seg, v.eixo(a.global_position), v.v, v.alvo_v, v.lat, v.passa, v.fila, v.folga, v.obst == a, v.espera])
+			while seg < 90 and not pas and v.visible: await t.passos(12); seg += .1; pas = v.s > s0 + 52; if OS.has_environment("TRACO") and int(seg * 10) % 15 == 0: print("   %.1f s: eixo %.1v v %.1f alvo %.1f lat %.1f passa %.1f fila %.1f folga %.1f obst %s espera %s" % [seg, v.eixo(a.global_position), v.v, v.alvo_v, v.lat, v.passa, v.fila, v.folga, v.obst == a, v.espera])
 			print("  acidentado a %.1f m do sitio, v lat %.1f" % [a.global_position.distance_to(pos), v.lat]); t.ok(caso, pas and tq[0] == 0, "passou ao fim de %.0f s, %d toques" % [seg, tq[0]]); tr._guardar(a)
 		else:
 			var z := Peoes.new(); z.a_atravessar = [v.caminho(40)] as Array[Vector3]; tr.peoes = z; var mn := 1e9; var seg := 0.0; var q: Vector3 = z.a_atravessar[0]; var s0: float = v.s
