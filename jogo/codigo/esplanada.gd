@@ -16,7 +16,8 @@ var pos := Vector3.ZERO; var quer := Vector3.ZERO; var rumo := 0.0; var incl := 
 var lugar := -1; var tem := {cafe = 0, fino = 0}; var servida := {cafe = false, fino = false}; var fila: Array = []; var a_vir := ""; var pediu := false; var passas := 0; var acao := ""; var t := 0.0
 var bebeu := 0; var _modo := 0; var _motor := true; var _desv := Vector3.ZERO; var _y := 0.0; var _passada := 0.0; var _bal := 0.0; var _t_aviso := 0.0; var _tocou := 0; var _mostra_f := 0.0
 var _sons := {}; var _cor: StandardMaterial3D; var _louca: StandardMaterial3D; var _brasa_m: StandardMaterial3D; var _fumo_m: StandardMaterial3D
-var senhora: Senhora; var servico: Node3D; var fino: Fino; var vazios := {}; var mao_g: Node3D; var mesa: Node3D; var chavena: Node3D; var cafe: MeshInstance3D; var mao_c: Node3D; var isqueiro: Node3D; var mao_f: Node3D; var papel: MeshInstance3D; var brasa: MeshInstance3D; var fio: GPUParticles3D; var sopro: GPUParticles3D; var vapor: GPUParticles3D; var luz: OmniLight3D
+var senhora: Senhora; var gente: Array[Senhora] = []; var alto_placa := 0.0      # quem serve aqui; gente: um por cafe, pela ordem de 'sitios'
+var servico: Node3D; var fino: Fino; var vazios := {}; var mao_g: Node3D; var mesa: Node3D; var chavena: Node3D; var cafe: MeshInstance3D; var mao_c: Node3D; var isqueiro: Node3D; var mao_f: Node3D; var papel: MeshInstance3D; var brasa: MeshInstance3D; var fio: GPUParticles3D; var sopro: GPUParticles3D; var vapor: GPUParticles3D; var luz: OmniLight3D
 
 func preparar(principal) -> void:
 	p = principal; visible = false; physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -33,7 +34,7 @@ func _placa(tx: String, tipo := "", perto := Vector2.ZERO) -> Dictionary:
 	if tipo != "": for a in p.mundo.info["adereços"]: if a.get("k", "") == tipo and Vector2(a.x, a.z).distance_to(perto) < 12: return a
 	return {}
 ## referencial a partir da placa, que fica em (u, 'fora' da parede, h)
-func _base(a: Dictionary, n: String, u: float, fora: float, h: float) -> Dictionary: var f := Vector3(sin(a.r), 0, cos(a.r)); var l := Vector3(-f.z, 0, f.x); return {n = n, en = f, eu = l, chao = a.y - h, o0 = Vector3(a.x, a.y - h, a.z) - f * fora - l * u, piso = Rect2(), tampo = .74, cad = [], tapos = []}
+func _base(a: Dictionary, n: String, u: float, fora: float, h: float) -> Dictionary: var f := Vector3(sin(a.r), 0, cos(a.r)); var l := Vector3(-f.z, 0, f.x); return {n = n, placa = a.y, en = f, eu = l, chao = a.y - h, o0 = Vector3(a.x, a.y - h, a.z) - f * fora - l * u, piso = Rect2(), tampo = .74, cad = [], tapos = []}
 func _sitios() -> void:
 	var a := _placa("JARDIM BAR")
 	if a.size():
@@ -59,7 +60,8 @@ func _sitios() -> void:
 		sitios.append(s)
 func _usar(i: int) -> void:
 	if i == qual: return
-	qual = i; var s: Dictionary = sitios[i]; nome = s.n; o0 = s.o0; eu = s.eu; en = s.en; chao = s.chao; piso = s.piso; meio = s.meio; tampo = s.tampo; cadeiras = s.cad; tapos = s.tapos
+	qual = i; var s: Dictionary = sitios[i]; nome = s.n; o0 = s.o0; eu = s.eu; en = s.en; chao = s.chao; piso = s.piso; meio = s.meio; tampo = s.tampo; cadeiras = s.cad; tapos = s.tapos; alto_placa = s.placa
+	if i < gente.size(): senhora = gente[i]
 	if luz: luz.position = g(meio.x, meio.y, 2.4)
 ## o cafe mais perto do carro; a pe nunca muda
 func _escolher() -> void:
@@ -164,10 +166,10 @@ func _chama() -> void:
 	servida[k] = false; o.visible = true
 	if k == "cafe": chavena.transform = Transform3D(); _chicara(0); vapor.restart(); vapor.emitting = true
 	else: fino.tirado()
-	if nome != "Jardim Bar":      # so ali ha a senhora; no Ritual e no Docinho o pedido aparece na mesa
+	var c: Dictionary = cadeiras[lugar]
+	if not senhora.traz(c.m.x, c.m.y, onde, k, o, v):      # sem caminho (um carro atravessado a porta): o pedido aparece na mesa
 		if v: v.visible = false
-		_servido(); _la_dentro(); return
-	var c: Dictionary = cadeiras[lugar]; senhora.traz(c.m.x, c.m.y, onde, k, o, v)
+		_servido(); _la_dentro()
 func _servido() -> void: var k := a_vir; a_vir = ""; _coisa(k).transform = _pouso(k); servida[k] = true; tem[k] = BEBIDAS[k].goles; _t_aviso = 9; toca("pousa" if k == "cafe" else "copo")
 func _la_dentro() -> void: if fila.size() and estado == "sentado": _chama()
 ## levantou-se antes de vir o que pediu: ela volta para tras e o dinheiro tambem
@@ -226,7 +228,7 @@ func linha() -> Dictionary:
 	if pediu and _t_aviso <= 0 or acao in ["gole", "fino"]: return {}      # a beber, nada tapa o copo
 	var k := bebida(); var vem: String = a_vir if a_vir != "" else fila[0] if fila.size() else ""; var ti := "Pedir alguma coisa"
 	if k != "": ti = ("A: beber o " if p.comando else "Botão esquerdo: beber o ") + BEBIDAS[k].n
-	elif vem != "": ti = "O %s vem já" % BEBIDAS[vem].n
+	elif vem != "": ti = "%s já traz o %s" % [senhora.g.n, BEBIDAS[vem].n] if senhora is Empregado else "O %s vem já" % BEBIDAS[vem].n
 	return {titulo = ti, txt = "Y: fumar  ·  Back: levantar" if p.comando else "Botão direito: fumar  ·  R: levantar", tecla = ("X café %s  ·  RB fino %s" if p.comando else "F café %s  ·  E fino %s") % [Trabalhos.eur(BEBIDAS.cafe.preco), Trabalhos.eur(BEBIDAS.fino.preco)]}
 
 # ------------------------------------------------------------------ olhar
@@ -362,8 +364,14 @@ func _fazer() -> void:
 	fio = _fumo(80, 2.4, .060, Vector2(.13, .16), 3, .055); sopro = _fumo(64, 2.4, .34, Vector2(.5, .8), 9, .22); sopro.process_material.direction = Vector3.FORWARD; sopro.process_material.damping_min = .35; sopro.process_material.damping_max = .55; vapor = _fumo(20, 1.6, .06, Vector2(.03, .05), 8, .05); vapor.reparent(chavena, false); vapor.position = Vector3(0, .05, 0)
 	luz = OmniLight3D.new(); luz.light_color = Color(1, .80, .56); luz.omni_range = 7; luz.light_specular = .3; luz.position = g(meio.x, meio.y, 2.4); luz.visible = false; add_child(luz); mao_c.visible = false; mao_f.visible = false
 	for n in ["passo_0", "passo_1", "passo_2", "passo_3", "pousa", "pega", "gole", "isqueiro", "puxa", "sopra", "senta", "copo", "golada"]: var a := AudioStreamPlayer.new(); a.stream = load("res://sons/cafe_%s.wav" % n); a.bus = "Rua"; add_child(a); _sons[n] = a
-	var ch_s: AudioStreamPlayer = _sons.passo_1.duplicate(); add_child(ch_s); _sons.chinelo = ch_s; senhora = Senhora.new(); add_child(senhora); senhora.preparar(self); senhora.porta.visible = nome == "Jardim Bar"; senhora.pousou.connect(_servido); senhora.entrou.connect(_la_dentro)
+	var ch_s: AudioStreamPlayer = _sons.passo_1.duplicate(); add_child(ch_s); _sons.chinelo = ch_s; _contrata()
+## um empregado por cafe, cada um preparado com o referencial do seu
+func _contrata() -> void:
+	var era := qual
+	for i in sitios.size():
+		_usar(i); var s: Senhora = Senhora.new() if nome == "Jardim Bar" else Empregado.new().veste(nome); add_child(s); s.preparar(self); s.pousou.connect(_servido); s.entrou.connect(_la_dentro); gente.append(s)
+	qual = -1; _usar(era)
 ## um exemplar de cada material, para aquecer.gd
 func amostras() -> Array:
 	if not existe: return []
-	var q := QuadMesh.new(); q.material = _fumo_m; var pn := ArrayMesh.new(); pn.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, senhora._n.perna.mesh.surface_get_arrays(0)); pn.surface_set_material(0, _cor); return [pn, senhora.fitas.mesh, fino.cerveja.mesh, fino.copo.get_child(1).mesh, papel.mesh, brasa.mesh, isqueiro.get_node("chama").mesh, isqueiro.get_child(0).mesh, q]
+	var q := QuadMesh.new(); q.material = _fumo_m; var jb: Array = gente.filter(func(s): return s.fitas != null); var pn := ArrayMesh.new(); pn.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, gente[0]._n.tronco.mesh.surface_get_arrays(0)); pn.surface_set_material(0, _cor); return [pn] + jb.map(func(s): return s.fitas.mesh) + [fino.cerveja.mesh, fino.copo.get_child(1).mesh, papel.mesh, brasa.mesh, isqueiro.get_node("chama").mesh, isqueiro.get_child(0).mesh, q]

@@ -505,6 +505,10 @@ func estadio(_op) -> void:
 		while s < prc.acum[-1] - 6 and t < 60: s = _piloto(c, prc, s, .5); await passos(1); t += 1 / 120.0; salto = maxf(salto, absf(c.acel_g.y))
 		ok("sai do estadio" if volta else "entra no estadio", s >= prc.acum[-1] - 6 and c.dano < .01, "%.0f de %.0f m em %.0f s, em %s, vertical max %.1f g" % [s, prc.acum[-1], t, c.global_position.round(), salto])
 
+## sem placa grafica (OpenGL por software) a passagem das nuvens a meia resolucao sai preta: nas imagens de ensaio usa-se o mesmo ceu sem ela
+func ceu_simples() -> void:
+	if RenderingServer.get_current_rendering_method() != "gl_compatibility": return
+	var sh := Shader.new(); sh.code = principal.ceu_mat.shader.code.replace("render_mode use_half_res_pass;", "").replace("if (AT_HALF_RES_PASS)", "if (false)").replace("HALF_RES_COLOR", "vec4(0.0)"); principal.ceu_mat.shader = sh
 func _carregado(o: Vector3) -> void:
 	var m: Mundo = principal.mundo; await passos(2)
 	while m.pedidos.size(): await get_tree().process_frame; m.actualizar(o, true)

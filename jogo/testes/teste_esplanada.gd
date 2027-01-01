@@ -111,7 +111,33 @@ func outros_cafes() -> void:
 			e.pos = chega[k]; e.olha(e.g(e.cadeiras[k].u, e.cadeiras[k].o, .5)); if e.perto_cadeira() < 0: t.ok("%s: cadeira %d ao alcance" % [n, k], false); continue
 			e.senta(k); await espera(.1); var frente: Vector3 = e.mesa.global_position - e.pos; frente.y = 0; if frente.normalized().dot(-Basis(Vector3.UP, e.rumo).z) < .95 or absf(e.mesa.global_position.y - e.pos.y - e.tampo) > .05: t.ok("%s: cadeira %d virada para a mesa" % [n, k], false, [frente, e.mesa.global_position.y - e.pos.y])
 			e.levanta(); await espera(.05); if not caminho(e.pos, true).has(-1): t.ok("%s: da cadeira %d volta-se ao carro" % [n, k], false, e.pos)
-		e.senta(0); e.tecla_f(); t.ok("%s: pede o cafe" % n, e.pediu and p.trab.dinheiro == 49); e.gole(); await espera(Esplanada.T_GOLE + .2); t.ok("%s: bebe" % n, e.tem.cafe == Esplanada.BEBIDAS.cafe.goles - 1); e.levanta(); await espera(.2); e.voltar(); t.ok("%s: volta ao carro, que nao se mexeu" % n, e.estado == "" and c.global_position.distance_to(q) < .1)
+		await _serve(n); e.voltar(); t.ok("%s: volta ao carro, que nao se mexeu" % n, e.estado == "" and c.global_position.distance_to(q) < .1)
+## a Graca no Ritual e o Fernando no Docinho: ha caminho para todas as cadeiras, saem pela porta, a mao acompanha o que pousam, levam os vazios e voltam para dentro
+func _serve(n: String) -> void:
+	var s: Empregado = e.senhora; var quem: String = {Ritual = "A Graça", Docinho = "O Fernando"}[n]; t.ok("%s: serve %s" % [n, quem], s.g.n == quem and s.onde_serve == n); var mau := []; var us := 0
+	for k in e.cadeiras.size():
+		e.senta(k); await espera(.05); var c: Dictionary = e.cadeiras[k]; var o := e.local(e.mesa.global_transform * Esplanada.C_POUSO); var t0 := Time.get_ticks_usec(); var r := s._caminho_ate(c.m.x, c.m.y, o); us = maxi(us, Time.get_ticks_usec() - t0); if r.is_empty(): mau.append("cadeira %d sem caminho" % k); e.levanta(); continue
+		for i in range(1, r.size()): for j in 41: var q: Vector2 = r[i - 1].lerp(r[i], j / 40.0); for z in e.tapos: if q.distance_to(q.clamp(z.position, z.end)) < .18: mau.append([k, q])
+		for w in [Esplanada.C_POUSO, Esplanada.F_POUSO]: if r[-1].distance_to(e.local(e.mesa.global_transform * w)) > .86: mau.append("cadeira %d longe" % k)
+		e.levanta()
+	t.ok("%s: caminho livre para servir em todas as cadeiras" % n, mau.is_empty(), [mau.slice(0, 3), "%d us no pior" % us]); p.trab.dinheiro = 50
+	e.senta(0); t.ok("%s: antes de pedir nao ha ninguem" % n, not s.visible); e.tecla_f(); t.ok("%s: pede o cafe e paga" % n, e.pediu and p.trab.dinheiro == 49); await espera(.1); t.ok("%s: aparece a porta, de bandeja" % n, s.visible and s.estado == "vem" and s.aqui.distance_to(s.g.porta) < 1.0, s.aqui); t.ok("%s: o aviso diz quem vem" % n, quem in e.linha().titulo, e.linha().titulo); e.gole(); t.ok("%s: sem cafe na mesa nao bebe" % n, e.acao == "")
+	var r := await _segue("cafe"); t.ok("%s: o cafe chega a mesa" % n, r.chegou and e.tem.cafe == 6, r); t.ok("%s: a folha da porta abriu" % n, r.porta > .9, r.porta); t.ok("%s: a mao vai com a chavena" % n, r.mao < .05, r.mao); t.ok("%s: fala" % n, r.fala in s.g.falas.cafe, r.fala); t.ok("%s: pes no chao" % n, r.chao < .12, r.chao)
+	e.gole(); await espera(Esplanada.T_GOLE + .2); t.ok("%s: bebe" % n, e.tem.cafe == 5); for k in 5: e.gole(); await espera(Esplanada.T_GOLE + .2)
+	var x := 0.0; while s.visible and x < 60: await espera(.2); x += .2
+	t.ok("%s: volta para dentro e a porta fecha" % n, not s.visible); await espera(1); t.ok("%s: porta fechada" % n, s._abre < .01, s._abre)
+	e.pede("cafe"); e.pede("fino"); t.ok("%s: paga os dois" % n, p.trab.dinheiro == 46, p.trab.dinheiro); r = await _segue("cafe"); t.ok("%s: leva a chavena vazia" % n, r.chegou and r.levou, r); r = await _segue("fino"); t.ok("%s: traz tambem o fino" % n, r.chegou and e.tem.fino == Fino.GOLES and r.mao < .05, r)
+	e.levanta(); await espera(.2); p.trab.dinheiro = 10; var livre := 0.0; while s.visible and livre < 60: await espera(.2); livre += .2
+	e.senta(0); e.pede("cafe"); await espera(2.5); e.levanta(); t.ok("%s: levantar anula, devolve o dinheiro e volta para tras" % n, p.trab.dinheiro == 10 and s.estado == "volta", [p.trab.dinheiro, s.estado]); x = 0; while s.visible and x < 60: await espera(.2); x += .2
+	t.ok("%s: nao fica ninguem na rua" % n, not s.visible)
+func _segue(k: String) -> Dictionary:
+	var s: Empregado = e.senhora; var r := {chegou = false, porta = 0.0, mao = 0.0, fala = "", levou = false, chao = 0.0, seg = 0.0}
+	while r.seg < 80 and (e.tem[k] == 0 or e.a_vir == k):
+		await t.passos(6); r.seg += .05; r.porta = maxf(r.porta, s._abre); r.levou = r.levou or s.leva(e.vazios[k]); if s.fala != "": r.fala = s.fala
+		if s.estado in ["vem", "volta"] and s.aqui.y > s.g.porta.y + .6: r.chao = maxf(r.chao, absf(s.global_position.y - e.solo(s.global_position + Vector3.UP * .1)))
+		if s.estado == "serve" and s.tipo == k and not s._deu and s.t - s._atraso() > .55:
+			var m: Vector3 = s._n.antebraco.global_transform * Vector3(0, -s.br2, 0); r.mao = maxf(r.mao, m.distance_to(s.global_transform * (s.to_local(s.peca.global_position) + Senhora.PEGAS[k])))
+	r.chegou = e.tem[k] > 0; return r
 func parar_em(i: int) -> void:
 	var s: Dictionary = e.sitios[i]; var o: Vector3 = s.o0 + s.eu * s.meio.x + s.en * s.meio.y; var r: Dictionary = p.mundo.estrada_proxima(o, 40); await t._carregado(r.p); c.repor(r.p + Vector3(0, .35, 0), atan2(-r.dir.x, -r.dir.z)); c.alvo_trav = 1; await t.passos(150)
 ## espalha-se em quadrados de 25 cm com as regras de quem anda (_tenta): devolve de onde se alcanca cada cadeira, ou {-1: ...} ao chegar ao carro
@@ -133,6 +159,26 @@ func fotos_cafes(pasta: String) -> void:
 	for i in [1, 2]:
 		await parar_em(i); await espera(.2); await _foto(pasta, "%s_carro" % e.nome); e.tecla_f(); await espera(.2); var ch := caminho(e.pos); if ch.is_empty(): print("sem caminho"); continue
 		var k: int = ch.keys()[0]; e.pos = ch[k]; e._y = e.pos.y; e._desv = Vector3.ZERO; e.olha(e._centro() + Vector3.UP * .8); await espera(.3); await _foto(pasta, "%s_a_pe" % e.nome); e.senta(k); await espera(1.0); e.pede("cafe"); await espera(.5); await _foto(pasta, "%s_mesa" % e.nome); e.voltar()
+## quem serve no Ritual e no Docinho: a porta, a caminho, a servir, de corpo inteiro e a voltar. HORA escolhe a hora
+func fotos_gente(pasta: String) -> void:
+	RenderingServer.render_loop_enabled = false; p.hora = float(OS.get_environment("HORA")) if OS.has_environment("HORA") else 11.0; p.hud.visible = false; p.painel.visible = false; p.set_process_unhandled_input(false); t.ceu_simples(); p.d.fov = 50.0; p.get_viewport().disable_3d = true
+	var quais := [1, 2] if not OS.has_environment("CAFE") else [int(OS.get_environment("CAFE"))]
+	for i in quais:
+		await parar_em(i); e.tecla_f(); await espera(.2); e.senta({1: 3, 2: 1}[i])
+		for k in 300:
+			p.mundo.actualizar(e.pos, true); p.mundo.adiantar(); await t.get_tree().process_frame
+			if p.mundo.pedidos.is_empty() and k > 60: break
+		await _tira(pasta, "aquece"); await _tira(pasta, "aquece"); e.pede("fino"); var s: Empregado = e.senhora; var n: String = s.modelo
+		while s.aqui.y < s.g.porta.y + .15: await espera(.05)
+		await _de(pasta, n + "_porta", s, Vector3(.5, 1.5, 2.6)); while s.ip < s.rota.size() - 1: await espera(.05)
+		await _de(pasta, n + "_anda", s, Vector3(.9, 1.35, 2.1)); while s.estado != "serve": await espera(.05)
+		await espera(1.05); e.olha(s.global_position + Vector3.UP * 1.05); p.d.fov = 70.0; await espera(.1); await _tira(pasta, n + "_sentado"); p.d.fov = 50.0; await _de(pasta, n + "_serve", s, Vector3(-1.5, 1.5, .9)); await espera(1.9); await _de(pasta, n + "_fala", s, Vector3(.55, 1.55, 1.25)); e.voltar()
+## fotografa de um ponto a volta da pessoa: x para o lado, z para a frente dela
+func _de(pasta: String, nome: String, s: Node3D, de: Vector3) -> void:
+	p.set_process(false); var b := s.global_basis; p.cam.global_position = s.global_position + b.x * de.x - b.z * de.z + Vector3.UP * de.y; p.cam.look_at(s.global_position + Vector3.UP * (1.0 if de.z > 1.3 else 1.25)); await _tira(pasta, nome); p.set_process(true)
+func _tira(pasta: String, nome: String) -> void:
+	p._ceu(); RenderingServer.render_loop_enabled = true; p.get_viewport().disable_3d = false; t.get_tree().paused = true; for k in 8: await RenderingServer.frame_post_draw
+	p.get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [pasta, nome], .9); t.get_tree().paused = false; p.get_viewport().disable_3d = true; RenderingServer.render_loop_enabled = false
 func _foto(pasta: String, nome: String) -> void:      # so desenha em 3D para a imagem: sem placa grafica cada uma demora segundos (corre com SEM_3D=1)
 	p.get_viewport().disable_3d = false; for k in 16: await RenderingServer.frame_post_draw
 	p.get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [pasta, nome], .9); p.get_viewport().disable_3d = OS.has_environment("SEM_3D")
