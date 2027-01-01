@@ -5,9 +5,13 @@ const DT := 1 / 120.0
 var t; var p; var m: Mundo; var c: Carro; var casos := []; var km := 0.0; var de_novo := -1.0; var ritmo := .85      # ritmo: depois de um toque repete-se o sitio devagar; so conta como defeito da rua se voltar a tocar
 func _eixo(e: Dictionary, inv: bool) -> PackedVector3Array:
 	var v: Array = e.p.map(func(q): return Vector3(q[0], q[1], q[2])); if inv: v.reverse()
-	var o := PackedVector3Array(); var f: float = e.w / 4.0 if e.w >= 4.6 and not e.o else 0.0
-	for i in v.size():
-		var d: Vector3 = v[mini(i + 1, v.size() - 1)] - v[maxi(i - 1, 0)]; d.y = 0; o.append(v[i] + d.normalized().cross(Vector3.UP) * f)
+	# a direita, mas com 90 cm entre o carro e a berma; perto das pontas e nas curvas fechadas vem ao meio, como quem abre a curva para nao tocar na esquina
+	var o := PackedVector3Array(); var f: float = clampf(e.w / 2.0 - 1.9, 0, e.w / 4.0) if not e.o else 0.0; var q := PackedVector3Array()
+	for i in v.size() - 1: var n := maxi(1, int(v[i].distance_to(v[i + 1]) / 3.0)); for k in n: q.append(v[i].lerp(v[i + 1], float(k) / n))
+	q.append(v[-1])
+	for i in q.size():
+		var d: Vector3 = q[mini(i + 1, q.size() - 1)] - q[maxi(i - 1, 0)]; d.y = 0; var u := q[i] - q[maxi(i - 3, 0)]; var w := q[mini(i + 3, q.size() - 1)] - q[i]; var curva := absf(Vector2(u.x, u.z).angle_to(Vector2(w.x, w.z))) if i > 0 and i < q.size() - 1 else 0.0
+		o.append(q[i] + d.normalized().cross(Vector3.UP) * f * clampf(mini(i, q.size() - 1 - i) / 4.0, 0, 1) * (1.0 - smoothstep(.35, .8, curva)))
 	return o
 func _caso(que: String, e: Dictionary, extra := "") -> void: casos.append(que); print("  CASO %s em (%.1f, %.1f) %s, %s, largura %.1f, a %.0f km/h %s" % [que, c.global_position.x, c.global_position.z, e.n if e.n != "" else "sem nome", e.c, e.w, c.vel * 3.6, extra])
 func corre(teste, op) -> void:
