@@ -194,7 +194,7 @@ def _guarda(m, a, b, h=1.0, cor=(.12, .22, .18), p=1.6):
             for s in (1, -1): face(D, [r.p(0, yu + v - .03, s * .025), r.p(r.L, yw + v - .03, s * .025), r.p(r.L, yw + v + .03, s * .025), r.p(0, yu + v + .03, s * .025)], r.d3(0, 0, s), (*cor, .4))
         for s in np.arange(0, r.L, p): caixa(D, r, s - .03, s + .03, Y(s) - .3, Y(s) + h, -.03, .03, cor, .4, 'fted')
 def _muro(m, pts, alto, cor, e=.24, passo=3.):
-    c = np.array(LineString(pts).segmentize(passo).coords); h = np.array([_y(m, p) for p in c]) + alto; [murete(m, a, b, min(_y(m, a), _y(m, b)) - 1, u, v, cor, e) for a, b, u, v in zip(c[:-1], c[1:], h[:-1], h[1:]) if math.dist(a, b) > .1]
+    c = np.array(LineString(pts).segmentize(passo).coords); h = m.muros.liso(m, c, alto) + alto; [murete(m, a, b, min(_y(m, a), _y(m, b)) - 1, u, v, cor, e) for a, b, u, v in zip(c[:-1], c[1:], h[:-1], h[1:]) if math.dist(a, b) > .1]
 def exteriores(m, CHAO):
     if not feito(m): return
     livre = lambda g: g.difference(shapely.union_all([m.RALL.intersection(g.buffer(5)).buffer(.05), m.BU.intersection(g.buffer(5)), m.SW.intersection(g.buffer(5))])); BT = (.56, .55, .52)

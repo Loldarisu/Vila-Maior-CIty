@@ -140,7 +140,7 @@ def _corredoura(m, B):
         else: [_quad(D, r, u, .9, 1.4, 1.3, 2, 1) for r in R if r.L > 6 and r.n[1] > 0 for u in np.arange(1.5, r.L - 2, 3.4)]
 # ---------------------------------------------------------------- a volta das casas
 def _muro(m, pts, alto, cor_, e=.24, fundo=1., passo=3., camada=None):
-    c = np.array(LineString(pts).segmentize(passo).coords); h = np.array([_y(m, p) for p in c]) + alto; [murete(m, a, b, min(_y(m, a), _y(m, b)) - fundo, u, v, cor_, e) for a, b, u, v in zip(c[:-1], c[1:], h[:-1], h[1:]) if math.dist(a, b) > .1]
+    c = np.array(LineString(pts).segmentize(passo).coords); h = m.muros.liso(m, c, alto) + alto; [murete(m, a, b, min(_y(m, a), _y(m, b)) - fundo, u, v, cor_, e) for a, b, u, v in zip(c[:-1], c[1:], h[:-1], h[1:]) if math.dist(a, b) > .1]
 def _pedra_solta(m, pts, alto): 
     for l in m.lines(LineString(pts).difference(ruas.alarga(m, .1))): m.wall_line(np.array(l.coords), alto, 'muro_pedra', (.86, .76, .62), .4); m.WV.append(l)
 def _ripas(D, a, b, y0, y1, h, cor_=(.88, .88, .89), p=.14):

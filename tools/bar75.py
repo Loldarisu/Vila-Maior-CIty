@@ -210,7 +210,7 @@ def _esplanada(m):
 # ---------------------------------------------------------------- patio do Cafe Dias
 def _murog(m, pts, h=.62, alto=.42):
     """Muro salmao com grade de ferro em cruzes."""
-    c = np.array(LineString(pts).segmentize(2.).coords); y = [_y(m, p) + h for p in c]
+    c = np.array(LineString(pts).segmentize(2.).coords); y = list(m.muros.liso(m, c, h) + h)
     for a, b, u, v in zip(c[:-1], c[1:], y[:-1], y[1:]):
         murete(m, a, b, min(u, v) - h - 1, u, v, SALM); D = m.chunks[m.cid(*a)]['detalhe']; r = Ref(a, b, 0); H = lambda x: u + (v - u) * x / r.L; n = max(1, round(r.L / .5))
         def barra(x0, v0, x1, v1, e=.014):

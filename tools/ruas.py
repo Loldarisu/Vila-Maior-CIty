@@ -5,7 +5,7 @@ import json, math, sys, zlib, collections as C
 import numpy as np, shapely
 from shapely.geometry import Polygon, Point, LineString, box
 from PIL import Image, ImageDraw, ImageFont
-import letras
+import letras, muros
 
 PISO, VAO = 2.95, 2.7
 DESVIO = np.array(json.load(open(sys.argv[1], encoding='utf-8')).get('locais_centro_m', [0, 0]), float)       # centro dos locais feitos a mao, quando nao e o centro do mapa
@@ -28,7 +28,7 @@ def tipo_vao(s, parede, b, fl, porta, garagem, v0, vn, lateral, montra):
         if montra: return 5
     k = sorte(s, b + parede * 31, fl, 1)
     if fl > 0 and v0 <= b < v0 + vn: return 3
-    if lateral: return 0 if k < .30 else 4 if k < .48 else 9
+    if lateral: return 0 if k < .42 else 4 if k < .62 else 9
     return 4 if k < .10 else 9 if k > .90 else 0
 
 # ---------------------------------------------------------------- pecas
@@ -185,26 +185,27 @@ def no_telhado(B, g, ye, p, m):
         caixa(D, R, -.3, .7, 0, .02, -.01, .01, INOX, .6, 'ftcb')
 
 # ---------------------------------------------------------------- muros
-def muro(m, seg, hgt, estilo, rr):
-    """Capeamento e gradeamento sobre um muro ja construido por wall_line."""
-    c = np.array(LineString(seg.coords).simplify(.05).segmentize(2.2).coords); 
-    if len(c) < 2: return
-    _, nn = m.frame(c); y = m.bil(m.H, c[:, 0], c[:, 1]) + hgt; B = m.chunks[m.cid(*c[len(c) // 2])]; cap = m.detalhado(*c[0]) and (estilo == 'muro_reboco' or rr.random() < .5); cor = GRANITO if rr.random() < .65 else (.74, .72, .68)
-    grade = hgt < 1.0 and rr.random() < .62; fer = FERRO[rr.randrange(len(FERRO))]; s = 0
-    for i in range(len(c) - 1):
-        L = math.dist(c[i], c[i + 1]); e = .165; q = lambda j, o, h: (c[j][0] + nn[j][0] * o, y[j] + h, c[j][1] + nn[j][1] * o)
-        if cap:
-            D = B['detalhe']; n3 = np.array([nn[i][0], 0, nn[i][1]]); k = (*cor, 0)
-            face(D, (q(i, -e, .05), q(i + 1, -e, .05), q(i + 1, e, .05), q(i, e, .05)), (0, 1, 0), k); face(D, (q(i, e, -.03), q(i + 1, e, -.03), q(i + 1, e, .05), q(i, e, .05)), n3, k); face(D, (q(i, -e, -.03), q(i + 1, -e, -.03), q(i + 1, -e, .05), q(i, -e, .05)), -n3, k)
-        if grade: face(B['gradil'], (q(i, 0, .05), q(i + 1, 0, .05), q(i + 1, 0, .8), q(i, 0, .8)), (nn[i][0], 0, nn[i][1]), (*fer, 1), ((s, 0), (s + L, 0), (s + L, 1), (s, 1)))
-        s += L
+def muro(m, w, hgt, estilo, rr):
+    """Capeamento e gradeamento sobre um muro de wall_line, quando ele ja estiver ligado aos outros e construido."""
+    if w is None: return
+    if m.ADIAR: m.depois(lambda: muro(m, w, hgt, estilo, rr)); return
+    cap = m.detalhado(*w.coords[0]) and (estilo == 'muro_reboco' or rr.random() < .5); cor = GRANITO if rr.random() < .65 else (.74, .72, .68); grade = hgt < 1.0 and rr.random() < .62; fer = FERRO[rr.randrange(len(FERRO))]
+    for z in muros.de(w):
+        B = m.chunks[m.cid(*z.nos[len(z.nos) // 2][0])]; e = z.e / 2 + .035; q = lambda j, o, h: (z.nos[j][0][0] + z.nos[j][1][0] * o, z.nos[j][2] + hgt + h, z.nos[j][0][1] + z.nos[j][1][1] * o)
+        for i in range(len(z.nos) - 1):
+            s, t = z.nos[i][3], z.nos[i + 1][3]; d = z.nos[i + 1][0] - z.nos[i][0]; d = d / max(np.hypot(*d), 1e-9); n3 = np.array([-d[1], 0, d[0]])
+            if cap:
+                D = B['detalhe']; k = (*cor, 0)
+                face(D, (q(i, -e, .05), q(i + 1, -e, .05), q(i + 1, e, .05), q(i, e, .05)), (0, 1, 0), k); face(D, (q(i, e, -.03), q(i + 1, e, -.03), q(i + 1, e, .05), q(i, e, .05)), n3, k); face(D, (q(i, -e, -.03), q(i + 1, -e, -.03), q(i + 1, -e, .05), q(i, -e, .05)), -n3, k)
+            if grade: face(B['gradil'], (q(i, 0, .05), q(i + 1, 0, .05), q(i + 1, 0, .8), q(i, 0, .8)), n3, (*fer, 1), ((s, 0), (t, 0), (t, 1), (s, 1)))
 FERRO = [(.045, .045, .05), (.045, .045, .05), (.05, .14, .08), (.78, .78, .76), (.20, .09, .05), (.24, .25, .26)]
 def portao(m, a, b, hgt, rr):
     """Dois pilares e um portao entre dois trocos de muro; um em cada quatro fica aberto para dentro."""
     L = math.dist(a, b)
     if not 2.4 < L < 6: return
+    if m.ADIAR: m.PORTAO_P += [a, b]; m.depois(lambda: portao(m, a, b, hgt, rr)); return
     ONDE['portao'].append((float(a[0]), float(a[1]), 0.))
-    a, b = np.asarray(a, float), np.asarray(b, float); ya, yb = (float(m.bil(m.H, *p)) for p in (a, b)); B = m.chunks[m.cid(*((a + b) / 2))]; h = max(hgt, 1.15) + .22; cor = GRANITO if rr.random() < .6 else BRANCO
+    a, b = np.asarray(a, float), np.asarray(b, float); ya, yb = (muros.cota(m, p) for p in (a, b)); B = m.chunks[m.cid(*((a + b) / 2))]; h = max(hgt, 1.15) + .22; cor = GRANITO if rr.random() < .6 else BRANCO
     for p, y in ((a, ya), (b, yb)):
         r = Ref(p, p + (b - a) / L, y); caixa(B['detalhe'], r, -.19, .19, -.4, h, -.19, .19, cor, 0, 'fted'); caixa(B['detalhe'], r, -.24, .24, h, h + .08, -.24, .24, GRANITO, 0, 'ftcbed')
     if rr.random() < .18: return

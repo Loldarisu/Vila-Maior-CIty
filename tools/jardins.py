@@ -72,7 +72,7 @@ def frente(m, mb):
             while u < a - 1:
                 v = a if a - u < 24 else u + 17; seg = shapely.ops.substring(l, u, v); c = np.array(seg.coords); q = l.interpolate((u + v) / 2)
                 if len(c) < 2 or seg.length < .8: break
-                bi = m.small_i[m.ct_.query((q.x, q.y))[1]]; rr = random.Random(bi * 7 + 1); rr.uniform(12, 21); rr.random(); st = 'muro_pedra' if rr.random() < .42 else 'muro_reboco'; hg = rr.choice([.75, .9, 1.1, 1.4, 1.7]); m.wall_line(c, hg, st, m.WALLC[rr.randrange(6)]); m.WV.append(seg); m.ruas.muro(m, seg, hg, st, random.Random(bi * 13)); km += seg.length
+                bi = m.small_i[m.ct_.query((q.x, q.y))[1]]; rr = random.Random(bi * 7 + 1); rr.uniform(12, 21); rr.random(); st = 'muro_pedra' if rr.random() < .42 else 'muro_reboco'; hg = rr.choice([.75, .9, 1.1, 1.4, 1.7]); W = m.wall_line(c, hg, st, m.WALLC[rr.randrange(6)]); m.WV.append(seg); m.ruas.muro(m, W, hg, st, random.Random(bi * 13)); km += seg.length
                 if ant is not None: m.ruas.portao(m, ant, c[0], hg, random.Random(bi * 13)); n += 1
                 ant = None; m.FRENTE.append((seg, hg, bi)); fim = c[-1]; u = v
             ant = fim if q is not None and b is not None and b - a <= 5.9 else None; s = b if b is not None else s
@@ -104,9 +104,9 @@ def superficie(m, sf):
     """O carro sente pavimento nos patios."""
     if m.PATIOS: sf[(sf == 0) & (m.raster([(q, 1) for q in m.PATIOS], 1) > 0)] = 6
 
-def _sebe(m, a, b, alt, larg, rng):
+def _sebe(m, a, b, alt, larg, rng, base=None):
     """Sebe aparada com o topo irregular, na malha dos pormenores (sem mais um desenho por bloco)."""
-    L = math.dist(a, b); n = max(1, round(L / .7)); t = (b - a) / L; f = np.array([-t[1], t[0]]) * larg / 2; B = m.chunks[m.cid(*((a + b) / 2))]['detalhe']; c = [a + (b - a) * k / n for k in range(n + 1)]; y = m.bil(m.H, np.array([q[0] for q in c]), np.array([q[1] for q in c])); h = alt + rng.uniform(-.09, .09, n + 1); w = 1 + rng.uniform(-.16, .16, n + 1)
+    L = math.dist(a, b); n = max(1, round(L / .7)); t = (b - a) / L; f = np.array([-t[1], t[0]]) * larg / 2; B = m.chunks[m.cid(*((a + b) / 2))]['detalhe']; c = [a + (b - a) * k / n for k in range(n + 1)]; y = m.bil(m.H, np.array([q[0] for q in c]), np.array([q[1] for q in c])) if base is None else np.linspace(*base, n + 1); h = alt + rng.uniform(-.05, .05, n + 1); w = 1 + rng.uniform(-.16, .16, n + 1)
     p = lambda k, s, v: (c[k][0] + f[0] * s * w[k], y[k] + v, c[k][1] + f[1] * s * w[k]); cor = (.25, .30, .16, .3)
     for k in range(n):
         cor = (*(np.array([.25, .30, .16]) * rng.uniform(.94, 1.06)), .3)
@@ -136,6 +136,12 @@ def exteriores(m):
         for q in pecas(g, 9):
             if q.area > 900 or usado(q) or not len(casas.query(q, predicate='dwithin', distance=14)): continue
             ha['relva'] += q.area; RE.append(q)
+    # passeio de cimento a volta das casas, como ha em quase todas: a parede deixa de nascer da erva. Vai na imagem dos quintais, sem mais malhas
+    shapely.prepare(m.LIMPO); ja = STRtree(postos + RE) if postos or RE else None       # so onde a imagem ja existe: no mapa todo passava de 200 MB
+    for k, g in enumerate(gs):
+        if 55 < g.area < 900 and ja is not None and len(ja.query(g, predicate='dwithin', distance=25)) and not m.bld[k][1].get('local') and not m.LIMPO.intersects(g):
+            for q in m.polys(L.tira(g.buffer(1.15, join_style=2, mitre_limit=2).difference(g.buffer(-.3)))):
+                if q.area > 1.5: postos.append(q); chao.append((q, 0, 138 + k % 5 * 6))
     import centro
     postos += [q[0] for q in centro.CHAO]; chao += centro.CHAO; RE += centro.relvados(m); m.PATIOS = postos; _chao(m, chao, RE)
     # sebes por dentro dos muros da frente, onde a fotografia mostra jardim e nao patio; hortensias encostadas as casas
@@ -143,12 +149,13 @@ def exteriores(m):
     for seg, hg, bi in m.FRENTE:
         rr = random.Random(bi * 31 + 3)
         if RT is None or rr.random() < .45 or seg.length < 4: continue
-        rng = np.random.default_rng(bi); casa = m.bld[bi][0].centroid; c = np.array(seg.simplify(.3).segmentize(6).coords)
-        for a, b in zip(c[:-1], c[1:]):
+        rng = np.random.default_rng(bi); c = np.array(seg.simplify(.3).segmentize(6).coords); alt = hg + .15 + rr.random() * .5; lado = lambda p: m.RALL_D.distance(Point(*p))
+        for k_, (a, b) in enumerate(zip(c[:-1], c[1:])):
             if math.dist(a, b) < 1.6: continue
-            t = (b - a) / math.dist(a, b); n = np.array([-t[1], t[0]]); n = n * np.sign((np.array([casa.x, casa.y]) - a) @ n); a_, b_ = a + n * .62 + t * .25, b + n * .62 - t * .25; l = LineString([a_, b_]).buffer(.4)
-            if not len(RT.query(l, predicate='dwithin', distance=3.5)) or PA is not None and len(PA.query(l, predicate='intersects')) or m.BU.distance(l) < .6 or m.RALL.distance(l) < .5: continue
-            _sebe(m, a_, b_, hg + .15 + rr.random() * .5, .7, rng); ns += math.dist(a_, b_)
+            t = (b - a) / math.dist(a, b); n = np.array([-t[1], t[0]]); n = n if lado((a + b) / 2 + n) > lado((a + b) / 2 - n) else -n; a_, b_ = a + n * .62 + t * .25 * (k_ == 0), b + n * .62 - t * .25 * (k_ == len(c) - 2);       # do lado de dentro, longe da rua: a casa mais perto podia ser a do outro lado
+            l = LineString([a_, b_]).buffer(.4)
+            if not len(RT.query(l, predicate='dwithin', distance=3.5)) or m.PARAG_P.distance(l) < .3 or PA is not None and len(PA.query(l, predicate='intersects')) or m.BU.distance(l) < .6 or m.RALL.distance(l) < .5: continue
+            _sebe(m, a_, b_, alt, .7, rng, (m.muros.cota(m, a), m.muros.cota(m, b))); ns += math.dist(a_, b_)
     for k, g in enumerate(gs):
         if RT is None or g.area < 55 or m.bld[k][1].get('local') or not len(RT.query(g, predicate='dwithin', distance=2.5)): continue
         rr = random.Random(k * 17 + 5)

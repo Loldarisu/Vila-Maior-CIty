@@ -25,7 +25,7 @@ int vao(int s, int par, int b, int fl, int porta, int gar, int v0, int vn, bool 
 	if (fl == 0) { if (porta == b + 1) return 1; if (gar == b + 1) return 2; if (mon) return 5; }
 	float k = sorte(s, b + par * 31, fl, 1);
 	if (fl > 0 && b >= v0 && b < v0 + vn) return 3;
-	if (lat) return k < 0.30 ? 0 : (k < 0.48 ? 4 : 9);
+	if (lat) return k < 0.42 ? 0 : (k < 0.62 ? 4 : 9);
 	return k < 0.10 ? 4 : (k > 0.90 ? 9 : 0);
 }
 void vertex() { cor = COLOR; dim = UV2; nmundo = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz; }
@@ -47,7 +47,8 @@ void fragment() {
 	float cunhal = (mat == 0 || mat == 2) && sorte(s, 0, 0, 3) < 0.42 ? min(p.x, L - p.x) : 9.0;
 	if (mat != 1 && mat != 4 && (p.y < (mat == 2 ? 0.75 : 0.55) && sorte(s, 0, 0, 4) < 0.62 || mat == 2 && p.y < 0.75 || cunhal < 0.26 + 0.10 * step(0.5, fract(p.y / 0.62)))) { a = mat == 5 ? vec3(0.13) : gr * 0.9; pedra = mat != 5; ro = 0.85; }
 	else if (mat == 0 && dim.y > 0.0 && abs(p.y - 2.95) < 0.09 && sorte(s, 0, 0, 7) < 0.35) { a = vec3(0.62, 0.61, 0.58) * luz; }
-	float suj = smoothstep(1.0, 0.0, p.y) * r.g * 0.40, esc = smoothstep(0.55, 0.9, texture(ruido, vec2(p.x / 1.1 + fs, p.y / 26.0)).g) * (mat == 5 ? 0.08 : mat == 2 ? 0.06 : 0.17); if (H > 0.0) suj += smoothstep(0.35, 0.0, H - p.y) * 0.18;
+	float suj = smoothstep(1.0, 0.0, p.y) * r.g * 0.40, esc = smoothstep(0.55, 0.9, texture(ruido, vec2(p.x / 1.1 + fs, p.y / 26.0)).g) * (mat == 5 ? 0.08 : mat == 2 ? 0.06 : 0.17); float beiral = H > 0.0 ? smoothstep(0.95, 0.10, H - p.y) * 0.34 : 0.0, pe = smoothstep(0.50, 0.0, p.y) * 0.22; if (H > 0.0) suj += smoothstep(0.35, 0.0, H - p.y) * 0.10;
+	if (mat != 1 && mat != 4 && mat != 5 && H > 2.0 && abs(H - p.y - 0.20) < 0.14 && sorte(s, 0, 0, 15) < 0.5) { a = mix(a, molde ? gr * 0.95 : vec3(0.66, 0.65, 0.62) * luz, smoothstep(0.14, 0.14 - px, abs(H - p.y - 0.20))); }      // cornija por baixo do beiral
 	float nb = min(15.0, floor((L - 0.4) / 2.7)); float fl = floor(p.y / 2.95);
 	if (H > 2.0 && nb >= 1.0 && p.y > 0.0 && (fl + 1.0) * 2.95 < H + 0.35) {
 		float bw = L / nb, b = clamp(floor(p.x / bw), 0.0, nb - 1.0); int ib = int(b), ifl = int(fl), par = int(floor(L * 20.0 + 0.5));
@@ -86,6 +87,7 @@ void fragment() {
 	}
 	if (pedra) { nn = texture(granito_n, p / 2.0 + fs * 0.11).xyz * 2.0 - 1.0; nn.y = -nn.y; }
 	a = mix(a, vec3(0.085, 0.085, 0.06), clamp(suj + esc, 0.0, 0.7));
+	a *= (1.0 - beiral) * (1.0 - pe);      // luz que nao chega debaixo do beiral nem ao pe da parede
 	ALBEDO = a; ROUGHNESS = ro; METALLIC = 0.0; SPECULAR = sp; EMISSION = em;
 	float kn = 0.8 * (1.0 - smoothstep(25.0, 70.0, d)); vec3 wn = normalize(N + (T * nn.x + vec3(0.0, nn.y, 0.0)) * kn); NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 }

@@ -13,7 +13,7 @@ from scipy.spatial import cKDTree
 from pyproj import Transformer
 from PIL import Image, ImageDraw
 import mapbox_earcut as earcut
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import faixas, ruas, fidelidade, ordem, passeios, locais, natureza, equipamentos, agua, ilhas, jardins, vistas, autoestradas, cortes, guardas, entradas, assenta; M_ = sys.modules[__name__]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import faixas, ruas, fidelidade, ordem, passeios, locais, natureza, equipamentos, agua, ilhas, jardins, vistas, autoestradas, cortes, guardas, entradas, assenta, muros, alinha, paragens; M_ = sys.modules[__name__]
 
 T0 = time.time()
 def log(*a): print(f'[{time.time()-T0:6.1f}s]', *a, flush=True)
@@ -136,9 +136,10 @@ for g, p in load('segment'):
         lv = np.array([next((v for v in in_rules(p.get('level_rules'), q, 'value')), 0) or 0 for q in tt])
         r.lv = np.where(lv != 0, lv, r.br.astype(int) - r.tn.astype(int))
         r.g = LineString(r.xz); roads.append(r)
-if CFG.get('larguras_estimadas', True): fidelidade.larguras(M_, roads); fidelidade.eixos(M_, roads)
+if CFG.get('larguras_estimadas', True): fidelidade.larguras(M_, roads); fidelidade.eixos(M_, roads); _sit = locais.limpo().buffer(5) if locais.ativo(M_) else Polygon(); alinha.larguras(M_, roads, _sit)
 if locais.ativo(M_): locais.estradas(M_, roads)
 autoestradas.eixos(M_, roads)
+if CFG.get('larguras_estimadas', True): alinha.eixos(M_, roads, _sit)
 log(len(roads), 'trocos'); 
 key = {}; off = 0; allp = []
 for r in roads:
@@ -396,10 +397,14 @@ STATS['edificios'] = len(bld); STATS['edificios_altura_real'] = sum(1 for _, p i
 # ---------------------------------------------------------------- passeios (reconstruidos)
 urban = unary_union([b[0].buffer(24, quad_segs=3) for b in bld]).buffer(18, quad_segs=3).buffer(-22, quad_segs=3)
 main = unary_union([l.buffer(r.w / 2 + 1.55, quad_segs=5) for r in roads if r.cls in ('primary', 'secondary', 'tertiary') and not r.link for l in r.gp])
-SW = (unary_union([main.intersection(urban), locais.passeios(M_), jardins.passeios(M_), vistas.passeios(M_)]) if locais.ativo(M_) else main.intersection(urban)).difference(RALL.buffer(.02)).difference(BU).difference(DECKS)
+def at(r, s): return np.array([np.interp(s, r.t, r.xz[:, 0]), np.interp(s, r.t, r.xz[:, 1])])
+def tang(r, s): d_ = at(r, min(s + 1, r.L)) - at(r, max(s - 1, 0)); return d_ / (np.linalg.norm(d_) + 1e-9)
+infra = load('infrastructure'); SW = main.intersection(urban); PARAG = paragens.lugares(M_, infra); _pf = [q for q in PARAG if not (locais.ativo(M_) and locais.limpo().intersects(Point(q[3]).buffer(4)))]; PARAG_P = paragens.passeios(M_, _pf)
+SW = (unary_union([main.intersection(urban), PARAG_P, locais.passeios(M_), jardins.passeios(M_), vistas.passeios(M_)]) if locais.ativo(M_) else main.intersection(urban).union(PARAG_P)).difference(RALL.buffer(.02)).difference(BU).difference(DECKS)
 if locais.ativo(M_): SW = SW.difference(unary_union([q.sem_passeio() for q in locais.centro.bairros.OUTROS if hasattr(q, 'sem_passeio')])).union(REB.difference(unary_union([BU, DECKS])))
 SW = unary_union([q for q in polys(SW.buffer(-.35, join_style=2, mitre_limit=2).buffer(.34, join_style=2, mitre_limit=2)) if q.area > 14])       # cantos vivos: com o arredondado os passeios acabavam em pontas redondas
-passeios.nivela(M_, SW, _obra); OBRA = _obra; assenta.liga(M_, SW, roads)
+BERMA = unary_union([l.buffer(r.w / 2 + 1.05, quad_segs=5) for r in roads if r.cls in ('residential', 'unclassified', 'living_street') and r.surf == 1 and not r.link for l in r.gp]).intersection(urban).difference(unary_union([RALL.buffer(.01), SW.buffer(.02), BU, DECKS.buffer(1)] + ([locais.limpo()] if locais.ativo(M_) else [])))       # ruas sem passeio: a faixa ate ao muro fica a altura da rua
+passeios.nivela(M_, unary_union([SW, BERMA]), _obra); OBRA = _obra; assenta.liga(M_, SW, roads)
 STATS['passeios_m2_reconstruidos'] = round(SW.area)
 
 # ---------------------------------------------------------------- saida por blocos
@@ -474,7 +479,7 @@ def emit(B, v, t, dy, attr):
 edge_l = (RALL.union(locais.referencias.asfaltos()) if locais.ativo(M_) else RALL).boundary; ekd = cKDTree(shapely.get_coordinates(shapely.segmentize(edge_l, .5)))
 def edge_attr(v):   # r = distancia a berma / 2 m (desgaste e areia na berma)
     return np.c_[np.clip(ekd.query(v)[0] / 2, 0, 1), np.clip(1.6 - swkd.query(v)[0], 0, 1), np.zeros(len(v)), np.ones(len(v))]      # g = junto a um passeio: valeta em vez de areia
-swkd = cKDTree(shapely.get_coordinates(shapely.segmentize(SW.boundary, .5)))
+swkd = cKDTree(shapely.get_coordinates(shapely.segmentize(unary_union([SW, BERMA]).boundary, .5)))
 import zlib
 _pr = [r for r in roads if r.cls in ('primary', 'secondary', 'tertiary') and not r.link]; _pt = STRtree([r.g for r in _pr]); _pe = np.array([zlib.crc32((r.name or r.id).encode()) % 3 for r in _pr])
 def passeio_attr(v):   # um tipo de pavimento por rua: 0 calcada, 1 blocos de betao, 2 lajetas
@@ -588,8 +593,6 @@ def spans(r, margin=2.5):
         while j + 1 < len(s) and ok_[j + 1]: j += 1
         out.append((s[i], min(s[j] + 1, r.L))); i = j + 1
     return out
-def at(r, s): return np.array([np.interp(s, r.t, r.xz[:, 0]), np.interp(s, r.t, r.xz[:, 1])])
-def tang(r, s): d_ = at(r, min(s + 1, r.L)) - at(r, max(s - 1, 0)); return d_ / (np.linalg.norm(d_) + 1e-9)
 PRACAS = MultiPoint([(-115, 2167), (-2866, -2348), (-724, -647)]) if locais.ativo(M_) else MultiPoint(); VIAS_PRACA = [r for r in roads if r.cls == 'motorway' and PRACAS.distance(r.g) < 130] if locais.ativo(M_) else []      # Giao, Sandim e Canedo, as mesmas de portagens.gd
 VIAS_F = unary_union([autoestradas.piso(M_, r, r.g) for r in roads if hasattr(r, 'nf')]); shapely.prepare(VIAS_F)       # os dois sentidos das autoestradas, sem os ramos
 for r in roads:
@@ -614,7 +617,7 @@ for r in roads:
                 e_ = min(s_ + (6 if tight else 3), b); strip(r, s_, e_, 0, .12, col=GASTA[r.cls == 'residential']); s_ += 6 if tight else 8
         if r.cls != 'tertiary' and getattr(r, 'marca', False) != 'eixo':
             for s_ in np.arange(a, b, 30): [entradas.berma(M_, r, s_, min(s_ + 30, b), o_, col=GASTA[r.cls == 'residential']) for o_ in (r.w / 2 - .3, -(r.w / 2 - .3))]
-infra = load('infrastructure'); rt = STRtree([r.g for r in roads]); props = []
+rt = STRtree([r.g for r in roads]); props = []
 def snap(pt, maxd=12, car=True):
     best = None
     for i in rt.query(pt.buffer(maxd)):
@@ -639,11 +642,7 @@ for g, p in infra + [(Point(*q), {'class': 'crossing', 'vista': True}) for q in 
             sg = 1 if min(ends)[1] >= s0 else -1; t_ = tang(r, s0) * sg; rgt = np.array([-t_[1], t_[0]]); q = at(r, s0) + rgt * (r.w / 2 + .7); nreal['sinais_reais'] += 1
             prop(c, *q, math.atan2(-t_[0], -t_[1]))
             if c == 'stop': strip(r, max(s0 - .2, 0), min(s0 + .2, r.L), r.w / 4 * sg, r.w / 2 - .3)
-    elif c == 'bus_stop':
-        s = snap(g, 15)
-        if s:
-            r, s0 = s[1], s[2]; b = at(r, s0); t_ = tang(r, s0); rgt = np.array([-t_[1], t_[0]]); sg = 1 if (np.array([g.x, g.y]) - b) @ rgt >= 0 else -1
-            s0, q = entradas.paragem(M_, r, s0, sg); t_ = tang(r, s0); rgt = np.array([-t_[1], t_[0]]); prop('paragem', *q, math.atan2(-rgt[0] * sg, -rgt[1] * sg)); nreal['paragens_reais'] += 1
+for r, s0, sg, q in PARAG: t_ = tang(r, s0); rgt = np.array([-t_[1], t_[0]]); prop('paragem', *q, math.atan2(-rgt[0] * sg, -rgt[1] * sg)); nreal['paragens_reais'] += 1
 if locais.ativo(M_): locais.vilamaior.marcas(M_)
 RB = RALL.buffer(.15); shapely.prepare(RB); BB = BU.buffer(.4); shapely.prepare(BB)
 if ilhas.ativo(M_): ilhas.semaforos(M_, infra, props); ilhas.desenhar(M_, roads); log('ilhas e semaforos', STATS['ilhas'], STATS['semaforos_grupos'])
@@ -748,7 +747,7 @@ def gable(B, g, mrr, ye, slope, over, col, seed, wcol, base, wl, wseed):
     for s_, sg in ((ov, -1), (LL - ov, 1)):   # empenas
         q = np.array([p(s_, ov, ye), p(s_, WW - ov, ye), p(s_, WW / 2, ey + rh - .08)]); n = np.array([a[0] * sg, 0, a[1] * sg])
         f = np.cross(q[2] - q[0], q[1] - q[0]) @ n > 0; B[wl].add(q, n, [(0, ye - base), (L2, ye - base), (L2 / 2, ey + rh - base)], (L2, -1), (*wcol, wseed), [0, 1, 2] if f else [0, 2, 1])
-OCUPADO = []
+OCUPADO = [paragens.livre(M_, _pf)] if _pf else []
 places = load('place'); pk = {}; feitos_ = []; serrao = locais.serrao
 CATS = [('cafe', ('caf', 'bar', 'taberna', 'snack', 'esplanada', 'cervejaria')), ('restaurante', ('restaurante', 'churrasq', 'pizz', 'tasca', 'kebab')), ('padaria', ('doçaria', 'padaria', 'pastelaria')), ('mercado', ('mercado', 'mercearia', 'intermarch', 'auchan', 'frut', 'garrafeira')), ('farmacia', ('farm',)), ('posto', ('cepsa', 'bp', 'galp', 'repsol', 'combust')), ('oficina', ('auto', 'pneus', 'bosch')), ('cabeleireiro', ('cabelei', 'barbear')), ('banco', ('banco',))]
 for g, p in places:
@@ -846,10 +845,14 @@ fr_ = unary_union([Polygon(q.exterior, [h for h in q.interiors if Polygon(h).are
 mb = fr_.boundary.intersection(hz).difference(BU.buffer(1.2)).difference(unary_union([RALL.buffer(.4), DECKS.buffer(2)]))
 track_b = unary_union([l.buffer(3) for r in roads if r.cls in ('track', 'motorway') for l in r.gp]); mb = shapely.line_merge(mb.difference(track_b)) if mb.geom_type != 'LineString' else mb
 small_i = [i for i, b in enumerate(bld) if 45 < b[0].area < 500]; ct_ = cKDTree([(bld[i][0].centroid.x, bld[i][0].centroid.y) for i in small_i]); mlen = 0
-def wall_line(cs, hgt, style, col, thick=.26, passo=2.2, acab=1):       # acab: .5 blocos a vista, .6 muro velho manchado (edificio.gdshader)
+MUR = []; MUR_T = None; DEPOIS = []; PORTAO_P = []; ADIAR = True; ORDEM = 1       # os muros automaticos ficam em lista ate muros.fecha
+def depois(f): DEPOIS.append(f) if ADIAR else f()
+def wall_line(cs, hgt, style, col, thick=.24, passo=2.2, acab=1):       # acab: .5 blocos a vista, .6 muro velho manchado (edificio.gdshader)
     global mlen
     l = LineString(cs)
-    if l.length < 1.2: return
+    if l.length < (.6 if hgt >= muros.BAIXO else 1.2): return
+    if hgt >= muros.BAIXO:
+        w = muros.Muro(cs, hgt, style, (*col, acab), thick, ORDEM); mlen += l.length; MUR.append(w) if ADIAR else muros.constroi(M_, w); return w
     c = np.array(l.simplify(.05).segmentize(passo).coords); _, nn = frame(c); L_ = np.r_[0, np.cumsum(np.hypot(*np.diff(c, axis=0).T))]; mlen += L_[-1]; a, b = c + nn * thick / 2, c - nn * thick / 2; y = bil(H, c[:, 0], c[:, 1]); B = chunks[cid(*c[len(c) // 2])][style]; col = (*col, acab)
     for i in range(len(c) - 1):
         uv = ((L_[i], 0), (L_[i + 1], 0), (L_[i + 1], hgt), (L_[i], hgt)); n3 = np.array([nn[i][0], 0, nn[i][1]])
@@ -857,7 +860,7 @@ def wall_line(cs, hgt, style, col, thick=.26, passo=2.2, acab=1):       # acab: 
         B.quad((a[i + 1][0], y[i + 1] - .4, a[i + 1][1]), (a[i][0], y[i] - .4, a[i][1]), (a[i][0], y[i] + hgt, a[i][1]), (a[i + 1][0], y[i + 1] + hgt, a[i + 1][1]), n3, uv=(uv[1], uv[0], uv[3], uv[2]), col=col)
         B.quad((b[i][0], y[i] + hgt, b[i][1]), (b[i + 1][0], y[i + 1] + hgt, b[i + 1][1]), (a[i + 1][0], y[i + 1] + hgt, a[i + 1][1]), (a[i][0], y[i] + hgt, a[i][1]), (0, 1, 0), uv=((L_[i], 0), (L_[i + 1], 0), (L_[i + 1], .3), (L_[i], .3)), col=col)
     for i, sg in ((0, 1), (-1, -1)): B.quad((a[i][0], y[i] - .4, a[i][1]), (b[i][0], y[i] - .4, b[i][1]), (b[i][0], y[i] + hgt, b[i][1]), (a[i][0], y[i] + hgt, a[i][1]), uv=((0, 0), (thick, 0), (thick, hgt), (0, hgt)), col=col)
-WV = []; LIMPO = unary_union([natureza.limpo(M_)] + ([locais.limpo(), equipamentos.limpo()] if locais.ativo(M_) else []) + ([ilhas.limpo()] if ilhas.ativo(M_) else [])); mb = mb.difference(LIMPO); FRENTE = []; PATIOS = []; mb = vistas.frente(M_, mb); mb = jardins.frente(M_, mb)       # na zona medida as entradas vem da fotografia
+WV = []; LIMPO = unary_union([natureza.limpo(M_)] + ([locais.limpo(), equipamentos.limpo()] if locais.ativo(M_) else []) + ([ilhas.limpo()] if ilhas.ativo(M_) else [])); mb = mb.difference(LIMPO); FRENTE = []; PATIOS = []; ORDEM = 0; mb = vistas.frente(M_, mb); ORDEM = 1; mb = jardins.frente(M_, mb)       # na zona medida as entradas vem da fotografia
 for l in lines(mb):
     if l.length < 3: continue
     s = 0.; ant = None
@@ -866,33 +869,33 @@ for l in lines(mb):
         if rr.random() < .90:
             seg = substring(l, s, min(e_, l.length)); cs = np.array(seg.coords)
             if len(cs) > 1 and cabe(cs, 2):
-                st = 'muro_pedra' if rr.random() < .42 else 'muro_reboco'; hg = rr.choice([.75, .9, 1.1, 1.4, 1.7]); wall_line(cs, hg, st, WALLC[rr.randrange(6)]); WV.append(seg); rx = random.Random(bi * 13 + int(s)); ruas.muro(M_, seg, hg, st, rx)
+                st = 'muro_pedra' if rr.random() < .42 else 'muro_reboco'; hg = rr.choice([.75, .9, 1.1, 1.4, 1.7]); w_ = wall_line(cs, hg, st, WALLC[rr.randrange(6)]); WV.append(seg); rx = random.Random(bi * 13 + int(s)); ruas.muro(M_, w_, hg, st, rx)
                 if ant is not None: ruas.portao(M_, ant, cs[0], hg, rx); STATS['portoes'] = STATS.get('portoes', 0) + 1
                 ant = cs[-1]
             else: ant = None
         else: ant = None
         s = e_ + rr.uniform(3.2, 4.4)     # portao
 # muros entre vizinhos e ao fundo dos terrenos: sem portoes nem pormenores, no estilo da casa a que pertencem; muitos ficam em cimento, por pintar
-_nao = unary_union([BU.buffer(.8), fr_.buffer(.25), track_b, DECKS.buffer(2), LIMPO] + jardins.sem_muro(M_)); _nao = fidelidade.Partido(M_, _nao); _ja = C.defaultdict(list); m1 = mlen; _cel = lambda b: [(i, j) for i in range(int(b[0] // 64), int(b[2] // 64) + 1) for j in range(int(b[1] // 64), int(b[3] // 64) + 1)]
+_nao = unary_union([BU.buffer(.8), fr_.buffer(.25), track_b, DECKS.buffer(2), LIMPO] + jardins.sem_muro(M_)); _nao = fidelidade.Partido(M_, _nao); _ja = C.defaultdict(list); m1 = mlen; ORDEM = 3; _cel = lambda b: [(i, j) for i in range(int(b[0] // 64), int(b[2] // 64) + 1) for j in range(int(b[1] // 64), int(b[3] // 64) + 1)]
 for bi, q in TERR.items():
     rr = random.Random(bi * 7 + 1); rr.uniform(12, 21)
     if rr.random() >= .90: continue
     st = 'muro_pedra' if rr.random() < .42 else 'muro_reboco'; rr.choice([1]); hg = rr.choice([1., 1.15, 1.3, 1.45, 1.6]); cor_ = WALLC[rr.randrange(6)] if rr.random() < .6 else rr.choice([(.66, .65, .62), (.58, .57, .54), (.74, .71, .65)]); g_ = q.exterior; g_ = _nao.tira(g_)
     qb = q.bounds; perto = [o for o in {id(o): o for k_ in _cel(qb) for o in _ja[k_]}.values() if o[0][0] < qb[2] and o[0][2] > qb[0] and o[0][1] < qb[3] and o[0][3] > qb[1]]
     if perto: g_ = g_.difference(unary_union([o[1] for o in perto]))
-    g_ = (shapely.line_merge(g_) if g_.geom_type == 'MultiLineString' else g_).simplify(.9); novo = []
+    g_ = (shapely.line_merge(g_) if g_.geom_type == 'MultiLineString' else g_).simplify(2.); g_ = _nao.tira(g_); novo = []       # a divisoria vem aos ziguezagues (meia distancia entre as duas casas): na realidade e uma linha direita
     for l in lines(g_):
         if l.length > (5 if perto else 2.5) and cabe(l.coords, 2): wall_line(np.array(l.coords), hg, st, cor_, .2, 3.4); WV.append(l); novo.append(l)
     if novo: u_ = unary_union(novo).buffer(1.8); o_ = (u_.bounds, u_); [_ja[k_].append(o_) for k_ in _cel(u_.bounds)]
-STATS['muros_km_entre_vizinhos'] = round((mlen - m1) / 1000, 1); STATS['muros_km_reconstruidos'] = round(mlen / 1000, 1); m0 = mlen; WR = []; _r3 = fidelidade.Partido(M_, RALL.buffer(.5)); _sm = unary_union(([locais.centro.bairros.eleito.SEM_MURO, locais.centro.bairros.estadio_lobao.SEM_MURO] if locais.ativo(M_) else []) + [locais.centro.bairros.guisande.SEM_MURO, locais.centro.bairros.estadio_canedo.SEM_MURO])       # muros da fonte que ja estao feitos a mao
+STATS['muros_km_entre_vizinhos'] = round((mlen - m1) / 1000, 1); STATS['muros_km_reconstruidos'] = round(mlen / 1000, 1); m0 = mlen; ORDEM = 2; WR = []; _r3 = fidelidade.Partido(M_, RALL.buffer(.5)); _sm = unary_union(([locais.centro.bairros.eleito.SEM_MURO, locais.centro.bairros.estadio_lobao.SEM_MURO] if locais.ativo(M_) else []) + [locais.centro.bairros.guisande.SEM_MURO, locais.centro.bairros.estadio_canedo.SEM_MURO])       # muros da fonte que ja estao feitos a mao
 for g, p in infra:
     if p.get('class') in ('wall', 'city_wall', 'retaining_wall'):
         for l in lines(g if 'Line' in g.geom_type else g.boundary):
             for q in lines(_r3.tira(l.intersection(AREA.buffer(-4)).difference(_sm))): wall_line(np.array(q.coords), 1.5, 'muro_pedra', (.9, .9, .9)); WR.append(q)
 for g, p in luse:
     if p.get('class') == 'cemetery' and not (locais.ativo(M_) and g.intersects(equipamentos.CEMITERIO)):
-        for q in lines(_r3.tira(g.boundary.intersection(AREA.buffer(-4)))): wall_line(np.array(q.coords), 2.1, 'muro_reboco', (.96, .95, .93)); WR.append(q); ruas.muro(M_, q, 2.1, 'muro_reboco', random.Random(3))
-STATS['muros_km_reais'] = round((mlen - m0) / 1000, 1); log('muros', round(mlen))
+        for q in lines(_r3.tira(g.boundary.intersection(AREA.buffer(-4)))): w_ = wall_line(np.array(q.coords), 2.1, 'muro_reboco', (.96, .95, .93)); WR.append(q); ruas.muro(M_, w_, 2.1, 'muro_reboco', random.Random(3))
+STATS['muros_km_reais'] = round((mlen - m0) / 1000, 1); log('muros', round(mlen)); muros.fecha(M_); ntri['berma'] = drape(muros.berma(M_), 'passeio', .036, attr=passeio_attr)
 if locais.ativo(M_): locais.exteriores(M_)
 if cortes.ativo(M_): cortes.remates(M_)
 
@@ -905,6 +908,7 @@ _dn = set(sorted(_dn, key=_dn.get)[:_cabe]); nr_ = [q for q in nr_ if q[0] in _d
 rn_ = sorted({q[0] for q in nr_})
 y0_ = ruas.atlas(ln_, rn_, OUT + '/placas.png'); ruas.placas_rua(M_, nr_, rn_, y0_); ruas.localidades(M_, {n: k for k, n in enumerate(ln_)}); STATS['placas_de_rua'] = len(nr_); STATS['ruas_com_placa'] = len(rn_)
 natureza.ativo(M_) and natureza.piscinas(M_); STATS['rails_km'] = ruas.rails(M_); STATS.update(guardas.faz(M_)); STATS.update(ruas.mobiliario(M_)); log('sinais e mobiliario', STATS['sinais'], len(nr_), 'placas', STATS['rails_km'], 'km de rails')
+paragens.verifica(M_, PARAG)
 if os.environ.get('RUAS_ONDE'): json.dump(ruas.ONDE, open(os.environ['RUAS_ONDE'], 'w'))
 
 # ---------------------------------------------------------------- mapas de superficie e coberto

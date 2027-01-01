@@ -58,6 +58,6 @@ def recreio(m, P, NIVEL, MURO, COURT, FUNDO, y_, porta):
     v = next((v for v in m.roads if v.name == 'Rua do Parque Desportivo' and v.g.distance(LineString(MURO[3:])) < 8 and abs(v.w - 6.8) < 1), None)
     if v is not None and not v.g.is_empty:
         L = LineString([p for p in MURO if p[0] < -1366.5])
-        for s, mod in ((3.5, 1), (36., 0), (42.5, 2)):       # meio em cima do passeio, para a faixa ficar livre
+        for s, mod in ((3.5, 1), (36., 0), (42.5, 2)) if not L.is_empty else ():       # meio em cima do passeio, para a faixa ficar livre
             p = Point(L.interpolate(s)); u = v.g.project(p); c, e = np.array(v.g.interpolate(u).coords[0]), np.array(v.g.interpolate(u + .5).coords[0]); d = (e - c) / math.dist(e, c); w = np.array([p.x, p.y]) - c; c = c + w / math.hypot(*w) * (v.w / 2 + .3); m.props.append(dict(t='carro', x=round(float(c[0]), 2), y=round(y_(m, c) + .05, 2), z=round(float(c[1]), 2), r=round(math.atan2(d[0], d[1]), 3), mod=mod))
 def arvores(P): return [(*P((560, 1180))[0], 2, .95), *[(*p, 4, s) for p, s in zip(P((700, 1080), (735, 1125), (780, 1180), (690, 1130)), (1.1, .9, 1.2, .8))]]
