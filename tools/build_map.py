@@ -293,8 +293,9 @@ def ground_parts(r):
     return out
 for r in roads: r.gp = ground_parts(r)
 if locais.ativo(M_): jardins.estradas(M_, roads)
-TRANS = fidelidade.transicoes(M_, roads)
-def surf_union(s, grow=0): return unary_union([autoestradas.piso(M_, r, l, grow) for r in roads if r.surf == s for l in r.gp] + TRANS[s])
+TRANS = fidelidade.transicoes(M_, roads); CORTA = {id(roads[i]): g for i, g in alinha.cortes(M_, roads).items()}
+def corta(r, g): return g.difference(CORTA[id(r)]) if id(r) in CORTA else g
+def surf_union(s, grow=0): return unary_union([corta(r, autoestradas.piso(M_, r, l, grow)) for r in roads if r.surf == s for l in r.gp] + TRANS[s])
 RU = {}; RU[1] = surf_union(1); autoestradas.oposta(M_, roads)
 _cheio = RU[1].buffer(2.2, quad_segs=4).buffer(-2.2, quad_segs=4)          # raios nas esquinas
 # o arredondamento tapava os separadores entre as duas faixas de uma avenida e fazia dela uma placa de asfalto de 20 m: fica de fora o que e comprido
@@ -395,14 +396,14 @@ STATS['edificios'] = len(bld); STATS['edificios_altura_real'] = sum(1 for _, p i
 
 # ---------------------------------------------------------------- passeios (reconstruidos)
 urban = unary_union([b[0].buffer(24, quad_segs=3) for b in bld]).buffer(18, quad_segs=3).buffer(-22, quad_segs=3)
-main = unary_union([l.buffer(r.w / 2 + 1.55, quad_segs=5) for r in roads if r.cls in ('primary', 'secondary', 'tertiary') and not r.link for l in r.gp])
+main = unary_union([corta(r, l.buffer(r.w / 2 + 1.55, quad_segs=5)) for r in roads if r.cls in ('primary', 'secondary', 'tertiary') and not r.link for l in r.gp])
 def at(r, s): return np.array([np.interp(s, r.t, r.xz[:, 0]), np.interp(s, r.t, r.xz[:, 1])])
 def tang(r, s): d_ = at(r, min(s + 1, r.L)) - at(r, max(s - 1, 0)); return d_ / (np.linalg.norm(d_) + 1e-9)
 infra = load('infrastructure'); SW = main.intersection(urban); PARAG = paragens.lugares(M_, infra); _pf = [q for q in PARAG if not (locais.ativo(M_) and locais.limpo().intersects(Point(q[3]).buffer(4)))]; PARAG_P = paragens.passeios(M_, _pf)
 SW = (unary_union([main.intersection(urban), PARAG_P, locais.passeios(M_), jardins.passeios(M_), vistas.passeios(M_)]) if locais.ativo(M_) else main.intersection(urban).union(PARAG_P)).difference(RALL.buffer(.02)).difference(BU).difference(DECKS)
 if locais.ativo(M_): SW = SW.difference(unary_union([q.sem_passeio() for q in locais.centro.bairros.OUTROS if hasattr(q, 'sem_passeio')])).union(REB.difference(unary_union([BU, DECKS])))
 SW = unary_union([q for q in polys(SW.buffer(-.35, join_style=2, mitre_limit=2).buffer(.34, join_style=2, mitre_limit=2)) if q.area > 14])       # cantos vivos: com o arredondado os passeios acabavam em pontas redondas
-BERMA = unary_union([l.buffer(r.w / 2 + 1.05, quad_segs=5) for r in roads if r.cls in ('residential', 'unclassified', 'living_street') and r.surf == 1 and not r.link for l in r.gp]).intersection(urban).difference(unary_union([RALL.buffer(.01), SW.buffer(.02), BU, DECKS.buffer(1)] + ([locais.limpo()] if locais.ativo(M_) else [])))       # ruas sem passeio: a faixa ate ao muro fica a altura da rua
+BERMA = unary_union([corta(r, l.buffer(r.w / 2 + 1.05, quad_segs=5)) for r in roads if r.cls in ('residential', 'unclassified', 'living_street') and r.surf == 1 and not r.link for l in r.gp]).intersection(urban).difference(unary_union([RALL.buffer(.01), SW.buffer(.02), BU, DECKS.buffer(1)] + ([locais.limpo()] if locais.ativo(M_) else [])))       # ruas sem passeio: a faixa ate ao muro fica a altura da rua
 passeios.nivela(M_, unary_union([SW, BERMA]), _obra); OBRA = _obra; assenta.liga(M_, SW, roads)
 STATS['passeios_m2_reconstruidos'] = round(SW.area)
 
@@ -688,10 +689,12 @@ for A, B_, tall in wires:
         n = max(5, int(L / 9)); f = np.linspace(0, 1, n); q = A + d_ * f[:, None] + s_ * o_; q[:, 1] += ht - (L * .022) * 4 * f * (1 - f)
         v = np.repeat(q, 2, 0); u = np.tile([[0, -1], [0, 1]], (n, 1)); t_ = np.tile(d_ / np.linalg.norm(d_), (2 * n, 1)); o__ = np.arange(n - 1)[:, None] * 2
         chunks[cid(*(q[n // 2][[0, 2]]))]['cabos'].add(v, t_, u, 0, (1, 1, 1, 1), (o__ + np.array([0, 1, 3, 0, 3, 2])).ravel()); wn += 1
-lamps = 0; UP = urban; shapely.prepare(UP); lk = []
+lamps = 0; UP = urban; shapely.prepare(UP); lk = []; _pp = shapely.STRtree([Point(q[3]) for q in PARAG] or [Point(1e6, 1e6)])
 for r in roads:
     if r.cls not in ('primary', 'secondary', 'tertiary', 'residential') or r.link or getattr(r, 'postes_a_mao', False): continue
     for s_ in np.arange(9, r.L - 3, 34):
+        _pq = [at(PARAG[k][0], PARAG[k][1]) for k in _pp.query(Point(at(r, s_)), predicate='dwithin', distance=10)] if PARAG else []      # o candeeiro nao fica a frente de uma paragem
+        if _pq and min(math.dist(at(r, s_), q) for q in _pq) < 5.5: s_ = max((u for u in (s_ + 6.5, s_ - 6.5) if 3 < u < r.L - 3), key=lambda u: min(math.dist(at(r, u), q) for q in _pq), default=s_)
         c = at(r, s_); t_ = tang(r, s_); sd = 1 if hash(r.id) % 2 == 0 else -1; sd = 1 if int(r.id[:4], 16) % 2 else -1; n_ = np.array([-t_[1], t_[0]]) * sd; q = c + n_ * (r.w / 2 + (.55 if r.w < 5.9 else .75)); pt = Point(q)
         if np.interp(s_, r.t, r.deck.astype(float)) > 0 or not UP.contains(pt) or RB.contains(pt) or BB.contains(pt): continue
         if lk and min(math.dist(q, z_) for z_ in lk[-400:]) < 22: continue
@@ -838,7 +841,7 @@ for g in stations:
     if not BB.intersects(Point(q).buffer(4)) and all(math.dist(q, (o['x'], o['z'])) > 40 for o in props if o['t'] == 'posto'): prop('posto', *q, math.atan2(t_[0], t_[1]))
 
 # ---------------------------------------------------------------- muros (reais + reconstruidos junto as casas)
-fr_ = unary_union([RALL.buffer(.95), SW.buffer(.3), SEPAR.buffer(.5)] + [l.buffer(r.w / 2 + 1.5, quad_segs=5) for r in roads if r.w < 4.6 for l in r.gp]); 
+fr_ = unary_union([RALL.buffer(.95), SW.buffer(.3), SEPAR.buffer(.5)] + [corta(r, l.buffer(r.w / 2 + 1.5, quad_segs=5)) for r in roads if r.w < 4.6 for l in r.gp]); 
 _cr = unary_union(list(shapely.buffer(shapely.points(junc), 13))); _z = fr_.intersection(_cr.buffer(6)); fr_ = unary_union([fr_, _z.buffer(4, quad_segs=5).buffer(-4, quad_segs=5).intersection(_cr)])       # nas esquinas o muro e cortado em curva, para o carro caber ao virar
 fr_ = unary_union([Polygon(q.exterior, [h for h in q.interiors if Polygon(h).area > 260]) for q in polys(fr_)]); TERR = fidelidade.terrenos(M_, bld, roads, fr_); hz = unary_union([b[0].buffer(17, quad_segs=2) for b in bld if 45 < b[0].area < 500] + [q.buffer(.6) for q in TERR.values()]); wl_ = []   # nas vias estreitas os muros recuam 1,5 m
 mb = fr_.boundary.intersection(hz).difference(BU.buffer(1.2)).difference(unary_union([RALL.buffer(.4), DECKS.buffer(2)]))
@@ -900,7 +903,7 @@ if cortes.ativo(M_): cortes.remates(M_)
 
 # ---------------------------------------------------------------- sinais, placas, abrigos, rails e contentores (ruas.py)
 MUROS = WV + WR; MUROS_T = fidelidade.Perto(MUROS); equipamentos.exteriores(M_); jardins.exteriores(M_); postes.cabos(M_)
-STATS['sinais'] = dict(ruas.sinalizacao(M_)); nr_ = ruas.nomes_das_ruas(M_, FRENTES); _dn = C.defaultdict(lambda: 1e9)
+paragens.ajusta(M_, PARAG); STATS['sinais'] = dict(ruas.sinalizacao(M_)); nr_ = ruas.nomes_das_ruas(M_, FRENTES); _dn = C.defaultdict(lambda: 1e9)
 for q in nr_: _dn[q[0]] = min(_dn[q[0]], float(np.hypot(*(q[1] - np.array(CFG.get('detalhe_zona', [0, 0])[:2])))))
 ln_ = sorted({p['n'] for p in props if p['t'] == 'localidade'}); _cabe = (ruas.AH - 512 - math.ceil(len(ln_) / 4) * 96) // 88 * 12
 _dn = set(sorted(_dn, key=_dn.get)[:_cabe]); nr_ = [q for q in nr_ if q[0] in _dn]       # a textura das placas tem lugar para algumas centenas de nomes: ficam os mais perto da zona de detalhe

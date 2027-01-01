@@ -1,6 +1,6 @@
 """Ruas com largura seguida. Na 0.42, 656 das 1248 ligacoes de uma rua com ela propria mudavam a largura em mais de 30 cm, e a berma, o passeio e o muro, que a seguem, faziam um "S" em cada uma. Chamado por build_map.py e fidelidade.py.
 Experimentou-se tambem alisar os eixos (folga de 30 cm): nao tirava "esses", so os mudava de sitio, e por isso o tracado fica como vem da fonte."""
-import collections as C, numpy as np, shapely
+import collections as C, numpy as np, shapely, shapely.ops
 def seguidas(roads):
     """Pares de trocos que sao a mesma rua a continuar em frente: [(troco, ponta, troco, ponta)]; ponta e 0 ou -1."""
     ch = lambda c: (round(float(c[0]), 1), round(float(c[1]), 1)); no = C.defaultdict(list); out = []
@@ -31,3 +31,31 @@ def larguras(m, roads, sitios):
         for q in reversed(volta): x = int(q[x]); w.append(x)
         for r, x in zip(R, reversed(w)): n[int(abs(r.w - V[x]) > .05)] += 1; r.w = float(V[x])
     m.STATS['larguras_seguidas'] = dict(degraus_antes=antes, degraus_depois=degrau(.3), trocos_mudados=n[1]); m.log('larguras seguidas:', m.STATS['larguras_seguidas'], 'de', len(par))
+def cortes(m, roads):
+    """Uma rua larga que acaba noutra mais estreita passava para o outro lado dela: a ponta redonda fazia uma barriga na berma em frente, e o passeio e o muro faziam um "S" em cada entroncamento. Devolve {troco: zona que ele nao pode ocupar}."""
+    no = C.defaultdict(list); out = {}
+    for i, r in enumerate(roads):
+        if r.cls == 'track' or len(r.xz) < 2: continue
+        for a in range(len(r.v)): no[r.v[a]].append((i, a))
+    dire = lambda r, a, d: (lambda s: np.array([np.interp(s, r.t, r.xz[:, 0]), np.interp(s, r.t, r.xz[:, 1])]) - r.xz[a])(float(np.clip(r.t[a] + d, 0, r.t[-1])))
+    for i, r in enumerate(roads):
+        if r.cls in ('motorway', 'track') or r.link or len(r.xz) < 2: continue
+        for e in (0, len(r.xz) - 1):
+            if r.deck[e]: continue
+            p = r.xz[e]; D = r.w / 2 + 8; ramo = dire(r, e, 6 if e == 0 else -6); viz = [(roads[j], a) for j, a in no[r.v[e]] if not (j == i and a == e)]; melhor = None
+            for o, a in viz:       # a rua que segue em frente: o meio de um troco, ou dois que se continuam
+                if 0 < a < len(o.xz) - 1: c = [dire(o, a, -D), dire(o, a, 0), dire(o, a, D)]; w = o.w; k = shapely.ops.substring(o.g, max(o.t[a] - D, 0) * o.g.length / o.L, min(o.t[a] + D, o.L) * o.g.length / o.L)
+                else:
+                    f = lambda q, b, d: dire(q, b, d if b == 0 else -d); u = f(o, a, 6); w = None
+                    for q, b in viz:
+                        if q is o or 0 < b < len(q.xz) - 1: continue
+                        v = f(q, b, 6)
+                        if u @ v < -.85 * np.hypot(*u) * np.hypot(*v) and np.hypot(*u) > 2 and np.hypot(*v) > 2: w = min(o.w, q.w); k = shapely.LineString(np.vstack([[p + f(o, a, d) for d in np.linspace(D, 1, 6)], [p], [p + f(q, b, d) for d in np.linspace(1, D, 6)]]))
+                    if w is None: continue
+                if k.length > D and (melhor is None or w > melhor[0]): melhor = (w, k)
+            if melhor is None or r.w < melhor[0] + .05: continue
+            k = melhor[1]; c = np.array(k.coords); s = k.project(shapely.Point(p)); t = np.array(k.interpolate(min(s + 2, k.length)).coords[0]) - np.array(k.interpolate(max(s - 2, 0)).coords[0]); z = t[0] * ramo[1] - t[1] * ramo[0]
+            if abs(z) < .35 * np.hypot(*t) * np.hypot(*ramo): continue       # quase na mesma direcao: e uma bifurcacao
+            g = k.buffer((-1 if z > 0 else 1) * (r.w / 2 + 4), single_sided=True)
+            out[i] = g if i not in out else shapely.union_all([out[i], g])
+    m.STATS['entroncamentos_acertados'] = len(out); m.log('entroncamentos acertados:', len(out)); return out

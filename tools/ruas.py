@@ -314,10 +314,10 @@ def sinalizacao(m):
 def paragem(m, p, S):
     x, z, a = p['x'], p['z'], p['r']; f = np.array([math.sin(a), math.cos(a)]); lado = np.array([f[1], -f[0]]); y = p['y']; B = m.chunks[m.cid(x, z)]; tubo(B['detalhe'], x, z, y - .3, y + 2.75, .03, INOX, .6, 6); S['paragens'] += 1
     for sg in (1, -1): c = np.array([x, z]) + lado * sg * .045; b = math.atan2(lado[0] * sg, lado[1] * sg); quadro(B['placas'], (c[0], y + 2.45, c[1]), b, .55, .55, cel_sinal('paragem'))      # lida por quem chega dos dois lados
-    q0 = np.array([x, z]) - f * .75; r_ = zlib.crc32(f'{x}{z}'.encode()) % 100      # abrigo atras do poste, de frente para a rua
+    v_ = p.get('lado_abrigo', 0); q0 = np.array([x, z]) + (lado * v_ + f * .3 if v_ else -f * .75); r_ = zlib.crc32(f'{x}{z}'.encode()) % 100      # abrigo atras do poste, de frente para a rua
     corp = Polygon([q0 - lado * 1.8, q0 + lado * 1.8, q0 + lado * 1.8 - f * 1.3, q0 - lado * 1.8 - f * 1.3])
-    if p.get('abrigo') == 'proprio': return       # ja tem um feito a mao
-    if not p.get('abrigo') and (r_ > 55 or m.RALL_D.distance(corp) < .5) or m.BB.intersects(corp) or m.DECKS.intersects(corp) or not m.AREA.contains(corp): return
+    if p.get('abrigo') in ('proprio', 'sem'): return       # ja tem um feito a mao, ou nao cabe (paragens.ajusta)
+    if not p.get('abrigo') and (r_ > 55 or m.RALL_D.distance(corp) < (.3 if v_ else .5)) or m.BB.intersects(corp) or m.DECKS.intersects(corp) or not m.AREA.contains(corp): return
     S['abrigos'] += 1; ONDE['abrigo'].append((float(x), float(z), float(a))); m.OCUPADO.append(corp); D = B['mobil']; r = Ref(q0 - f * 1.3 - lado * 1.7, q0 - f * 1.3 + lado * 1.7, y); 
     if r.n @ f < 0: r = Ref(r.a + r.t * r.L, r.a, y)
     esc = (.16, .17, .18); vid = (.40, .47, .48); caixa(D, r, -.1, r.L + .1, 2.3, 2.42, -.05, 1.4, esc, .3, 'ftcbed'); caixa(D, r, 0, r.L, .25, 2.1, 0, .03, vid, .9, 'ftc')
