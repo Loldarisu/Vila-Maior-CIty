@@ -158,7 +158,7 @@ func _assentar(b: Node3D) -> void:
 ## carrinha parada, alguem ao lado e uma lanterna verde, na berma e virados para a estrada. As arvores saem dali em locais.zonas_livres
 func _montar(o: Dictionary) -> Node3D:
 	var no := Node3D.new(); add_child(no); _virar(no, o, 2.4); var b := StaticBody3D.new(); b.collision_layer = 2; b.collision_mask = 0; b.position = Vector3(-2.6, 0, -.4); b.rotation.y = PI / 2; no.add_child(b); var cs := CollisionShape3D.new(); var f := BoxShape3D.new(); f.size = Vector3(1.9, 1.8, 4.9); cs.shape = f; cs.position.y = 1.0; b.add_child(cs)
-	p.transito.vestir(b, Transito.MODELOS.map(func(q): return q[0]).find("carrinha")); b.get_child(1).set_instance_shader_parameter("cor", Color(.30, .34, .29)); _assentar(b)
+	p.transito.vestir(b, 3); Frota.pintar(b, Color(.30, .34, .29, 0)); _assentar(b)
 	_figura(no, Vector3(1.0, 0, .3)); _peca(no, Perseguicao.malha_caixa(), Vector3(1.75, .2, .1), "madeira", Vector3(.55, .40, .40)); _peca(no, Perseguicao.malha_caixa(), Vector3(1.75, .49, .1), "luz", Vector3(.10, .18, .10))
 	var l := OmniLight3D.new(); l.position = Vector3(1.75, .85, .35); l.light_color = Color(.3, 1, .5); l.light_energy = .7; l.omni_range = 7; no.add_child(l); return no
 func _virar(no: Node3D, o: Dictionary, fora: float) -> void:

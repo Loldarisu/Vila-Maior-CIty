@@ -46,6 +46,8 @@ var p; var malha: ArrayMesh; var malhas_b: Array[ArrayMesh] = []; var casas: Arr
 static func lugar(info: Dictionary, f: Dictionary) -> Array:
 	for q in info.get("locais_jogo", []): if q.id == f.id: return [float(q.x), float(q.z), float(q.r)]
 	return f.p
+## arvores que estavam em cima de uma rua ou na curva de um caminho estreito, onde o carro lhes batia (testes percorre, arvores e troncos)
+const NO_CAMINHO: Array[Vector2] = [Vector2(-2936.5, 416.0), Vector2(-2018.3, 213.1), Vector2(-2002.8, 158.9), Vector2(-1911.0, -1589.0), Vector2(-255.5, -1700.5), Vector2(-128.0, 1583.0), Vector2(-94.5, 143.8), Vector2(334.0, -3339.0), Vector2(374.5, -1430.0), Vector2(813.5, 2580.0), Vector2(1398.4, -4571.0), Vector2(1404.6, -4571.9), Vector2(1540.8, -4561.8), Vector2(1576.9, -4596.3), Vector2(1592.1, -4234.7), Vector2(1641.1, -4586.3), Vector2(1649.0, 2181.5), Vector2(1663.0, -2742.3), Vector2(1750.1, 2148.0), Vector2(2450.5, 964.5), Vector2(2853.5, 2389.0), Vector2(3106.0, 2695.5), Vector2(3110.0, -335.5), Vector2(3123.5, 2651.5), Vector2(3182.2, 183.8), Vector2(3201.5, -382.5), Vector2(3204.5, -398.0), Vector2(3268.5, -539.5)]
 ## circulos (x, z, raio) onde nao pode haver arvores nem arbustos: o lugar do carro, a garagem e a entrada
 static func zonas_livres(info: Dictionary) -> PackedVector3Array:
 	var r := PackedVector3Array()
@@ -54,6 +56,7 @@ static func zonas_livres(info: Dictionary) -> PackedVector3Array:
 		if f in Garagem.GARAGENS: for d in [-7.0, 5.0]: r.append(Vector3(o[0] + sin(o[2]) * d, o[1] + cos(o[2]) * d, 4.5))
 	for f in Achados.LISTA: var o := lugar(info, f); r.append(Vector3(o[0], o[1], 4.0))
 	for q in Entregas.PONTOS: r.append(Vector3(q.p.x, q.p.y, 11))      # a carrinha do dealer
+	for q in NO_CAMINHO: r.append(Vector3(q.x, q.y, .6))
 	return r
 ## 'a' tem seis valores por arvore, com a posicao relativa ao centro 'o' do bloco. Corre numa thread: so faz contas
 static func sem_arvores(zonas: PackedVector3Array, a: PackedFloat32Array, o: Vector2) -> PackedFloat32Array:

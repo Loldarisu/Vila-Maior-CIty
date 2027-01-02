@@ -4,13 +4,13 @@ class_name CarroIA extends RigidBody3D
 var mundo: Mundo; var pts: PackedVector3Array; var vel: PackedFloat32Array; var acum: PackedFloat32Array
 var s := 0.0; var v := 0.0; var alvo_v := 0.0; var ac := 2.0; var tr := 5.0        # posicao no percurso, velocidade, objetivo, aceleracao e travagem maximas
 var lado := 0.0; var lat := 0.0; var vlat := 2.0; var solto := 0.0; var raio := .32; var viragem := 0.0; var acel_v := 0.0
-var rodas: Array[Node3D] = []; var casca: Node3D; var dir := Vector3.FORWARD; var pancada := 0.0; var livre_min := 2.5; var forte := 0.0
+var rodas: Array[Node3D] = []; var casca: Node3D; var dir := Vector3.FORWARD; var pancada := 0.0; var livre_min := 2.5; var suave := false; var ac_a := 0.0; var forte := 0.0
 const INERCIA := Vector3(1.55, 1.75, .42)      # por quilo
 signal bateu(forca: float, com: Object)
 
 func corpo(m: float, tam: Vector3) -> void:
 	mass = m; collision_layer = 1; collision_mask = 5; custom_integrator = true; can_sleep = false; contact_monitor = true; max_contacts_reported = 4; center_of_mass_mode = CENTER_OF_MASS_MODE_CUSTOM; center_of_mass = Vector3(0, .52, 0); inertia = INERCIA * m
-	var cs := CollisionShape3D.new(); var b := BoxShape3D.new(); b.size = Vector3(tam.x, tam.y - .3, tam.z); cs.shape = b; cs.position.y = tam.y * .5 + .12; add_child(cs); var pm := PhysicsMaterial.new(); pm.friction = .3; pm.bounce = .1; physics_material_override = pm; casca = Node3D.new(); add_child(casca)
+	var cs := CollisionShape3D.new(); cs.shape = Carro.boleada(Vector3(tam.x, tam.y - .3, tam.z)); cs.position.y = tam.y * .5 + .12; add_child(cs); var pm := PhysicsMaterial.new(); pm.friction = .3; pm.bounce = .1; physics_material_override = pm; casca = Node3D.new(); add_child(casca)
 
 ## percurso de 4 em 4 metros, alisado, com a velocidade que cada curva permite. 'ay' e a aceleracao lateral aceite.
 static func medir(p: PackedVector3Array, ay: float, vmax: PackedFloat32Array, trav: float) -> Dictionary:
@@ -48,7 +48,12 @@ func _integrate_forces(st: PhysicsDirectBodyState3D) -> void:
 		if solto <= 0: collision_mask = 7
 		forte = maxf(forte, pancada); solto = maxf(solto, livre_min + minf(pancada * .3, 2)); bateu.emit(pancada, quem)
 	if solto > 0: _a_solta(st, dt); return
-	var v0 := v; v = move_toward(v, alvo_v, dt * (ac if alvo_v > v else tr)); acel_v = lerpf(acel_v, (v - v0) / dt, .1); s = minf(s + v * dt, acum[-1]); lat = move_toward(lat, lado, dt * vlat * minf(v / 3, 1)); var d0 := dir; dir = dir.slerp(_dir(s + 1.2), 1 - exp(-dt * 10)).normalized() if dir.dot(_dir(s + 1.2)) > -.9 else _dir(s + 1.2)
+	var v0 := v
+	if suave:      # o pe de quem conduz entra aos poucos: arranca e para sem esticoes, mas trava depressa quando e preciso
+		var qa := clampf((alvo_v - v) * 3.5, -tr, ac); ac_a = move_toward(ac_a, qa, dt * (3.5 if qa > ac_a and ac_a >= 0 else 22.0)); v = maxf(v + ac_a * dt, 0)
+		if alvo_v < .05 and v < .3: v = move_toward(v, 0, dt * 1.5)
+	else: v = move_toward(v, alvo_v, dt * (ac if alvo_v > v else tr))
+	acel_v = lerpf(acel_v, (v - v0) / dt, .1); s = minf(s + v * dt, acum[-1]); lat = move_toward(lat, lado, dt * vlat * minf(v / 3, 1)); var d0 := dir; dir = dir.slerp(_dir(s + 1.2), 1 - exp(-dt * 10)).normalized() if dir.dot(_dir(s + 1.2)) > -.9 else _dir(s + 1.2)
 	var alvo := caminho(0); alvo.y += (Lombas.em(alvo.x + dir.x * 1.3, alvo.z + dir.z * 1.3) + Lombas.em(alvo.x - dir.x * 1.3, alvo.z - dir.z * 1.3)) * .5
 	var erro := alvo - st.transform.origin; var corr := (erro / dt).limit_length(.25 + v * .4) if erro.length() > .3 else erro / dt; corr = corr.limit_length(6); st.linear_velocity = corr if erro.length() <= .3 else dir * v + corr
 	var frente := dir; if erro.length() > .3 and v > .5: frente = (dir * v + corr).normalized()
@@ -68,7 +73,9 @@ func _a_solta(st: PhysicsDirectBodyState3D, dt: float) -> void:
 		var c := t * Vector3(-.75 if i & 1 else .75, 0.0 if i < 4 else 1.4, -1.4 if i & 2 else 1.4); var fundo := mundo.altura(c.x, c.z) + .07 - c.y
 		if fundo <= 0: continue
 		enterra = maxf(enterra, fundo)
-		var n := mundo.normal(c.x, c.z); var vc := vl + va.cross(c - cg); var fn := clampf(minf(fundo, .4) * 34.0 - vc.dot(n) * 2.4, 0, 9.0); var vt := vc - n * vc.dot(n); var x := vt.dot(fr); var y := vt - fr * x; var g := n * fn - y.limit_length(1) * fn * .75 - fr * clampf(x, -1, 1) * fn * (.45 if de_pe else .5); f += g; b += (c - cg).cross(g)
+		var n := mundo.normal(c.x, c.z); var vc := vl + va.cross(c - cg); var fn := clampf(minf(fundo, .4) * 34.0 - vc.dot(n) * 2.4, 0, 9.0); var vt := vc - n * vc.dot(n); var x := vt.dot(fr); var y := vt - fr * x; var g := n * fn - (y * 4).limit_length(1) * fn * .75 - fr * clampf(x * 6, -1, 1) * fn * (.45 if de_pe else .5); f += g; b += (c - cg).cross(g)
+	# o atrito e quase inteiro logo aos 20 cm/s: com menos, um carro acidentado numa subida ia escorregando devagarinho
+	if f.y < -9.8 and enterra == 0 and forte > 3: f.y -= 7.0      # projetado de uma encosta: cai mais depressa, para nao planar por cima do vale
 	vl += f * dt; va += t.basis * ((t.basis.inverse() * b) / INERCIA) * dt; va *= 1 - dt * .4
 	if enterra > .45: var sobe := enterra - .45; t.origin.y += sobe; st.transform = t; vl.y = maxf(vl.y, 0)      # nunca passa para baixo do chao
 	st.linear_velocity = vl; st.angular_velocity = va; v = maxf(vl.dot(fr), 0); acel_v = 0
@@ -87,4 +94,4 @@ func eixo(o: Vector3) -> Vector2: var r := o - global_position; return Vector2(r
 
 func animar(dt: float) -> void:
 	for i in rodas.size(): rodas[i].rotation = Vector3(rodas[i].rotation.x - v * dt / raio, viragem if i < 2 else 0.0, 0)
-	casca.rotation.x = lerpf(casca.rotation.x, clampf(-acel_v * -.006, -.03, .03), 1 - exp(-dt * 6)); casca.rotation.z = lerpf(casca.rotation.z, clampf(viragem * v * v * .0011, -.045, .045), 1 - exp(-dt * 6))
+	casca.rotation.x = lerpf(casca.rotation.x, clampf(acel_v * .009, -.04, .035), 1 - exp(-dt * 6)); casca.rotation.z = lerpf(casca.rotation.z, clampf(viragem * v * v * .0011, -.045, .045), 1 - exp(-dt * 6))

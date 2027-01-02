@@ -7,7 +7,7 @@ const DEF := "user://definicoes.cfg"
 const JOGO := "user://jogo_%d.json"; const JOGO_ANTIGO := "user://jogo.json"
 var mundo: Mundo; var carro: Carro; var som: Som; var cam: Camara; var amb: WorldEnvironment; var sol: DirectionalLight3D; var ceu_mat: ShaderMaterial; var espelho: SubViewport; var vidro_esp: MeshInstance3D; var cam_esp: Camera3D
 var gar := Garagem.new(); var transito := Transito.new(); var locais := Locais.new(); var achados := Achados.new(); var semaforos := Semaforos.new(); var policia := Policia.new(); var portagens := Portagens.new(); var efeitos := Efeitos.new(); var virado := 0.0; var hora := 16.4; var ritmo := 30.0; var jogando := false; var t_grava := 0.0; var fps_v := false
-var ui: CanvasLayer; var hud: Control; var carrega: Control; var barra: ProgressBar; var rua: Label; var aviso: Label; var fps_l: Label; var teste: Node; var trab: Trabalhos; var menus: Menus; var mapa: MapaGrande; var painel: Painel; var esplanada: Esplanada; var operacao: Operacao; var espaco := 1; var no_inicio := true; var cabine: Array[Node] = []; var carro_atual := ""; var cortina: ColorRect; var corta_t := 0.0
+var ui: CanvasLayer; var hud: Control; var carrega: Control; var barra: ProgressBar; var rua: Label; var aviso: Label; var fps_l: Label; var teste: Node; var trab: Trabalhos; var menus: Menus; var mapa: MapaGrande; var painel: Painel; var esplanada: Esplanada; var operacao: Operacao; var pessoas: Pessoas; var espaco := 1; var no_inicio := true; var cabine: Array[Node] = []; var carro_atual := ""; var cortina: ColorRect; var corta_t := 0.0
 var d := {qualidade = 2, abs = true, tc = true, ajuda = 1, transito = 2, abano = 1.0, rato = 1.0, auto = true, fov = 62.0, vol = .8, vol_carro = 1.0, vol_rua = 1.0, vsync = true, ritmo = true, escala = 0, ajuste = true, multas = true, saltar = true, fantasma = true}; var t_med := 0.0; var n_med := 0; var alivio := 0; var pendente := false; var q_ativa := 2; var esc_ativa := 0
 
 func _ready() -> void:
@@ -19,7 +19,7 @@ func _ready() -> void:
 	mundo = Mundo.new(); add_child(mundo); await get_tree().process_frame; await get_tree().process_frame
 	mundo.abrir(MAPA); add_child(efeitos); efeitos.preparar(self); _trocar_carro(); aplicar()
 	var p: Array = mundo.info.partida; carro.repor(Vector3(p[0], p[1], p[2]), p[3])
-	trab = Trabalhos.new(); add_child(trab); add_child(semaforos); semaforos.preparar(mundo); add_child(transito); portagens.medir(self); trab.preparar(self); add_child(locais); locais.preparar(self); add_child(achados); achados.preparar(self); add_child(policia); policia.preparar(self); add_child(portagens); portagens.preparar(); transito.preparar(self); trab.turnos.vestir_taxi(); aplicar(); trab.aviso.connect(dizer); esplanada = Esplanada.new(); add_child(esplanada); esplanada.preparar(self); operacao = Operacao.new(); add_child(operacao); operacao.preparar(self)
+	trab = Trabalhos.new(); add_child(trab); add_child(semaforos); semaforos.preparar(mundo); add_child(transito); portagens.medir(self); trab.preparar(self); add_child(locais); locais.preparar(self); add_child(achados); achados.preparar(self); add_child(policia); policia.preparar(self); add_child(portagens); portagens.preparar(); transito.preparar(self); trab.turnos.vestir_taxi(); aplicar(); trab.aviso.connect(dizer); esplanada = Esplanada.new(); add_child(esplanada); esplanada.preparar(self); operacao = Operacao.new(); add_child(operacao); operacao.preparar(self); pessoas = Pessoas.new(); add_child(pessoas); pessoas.preparar(self)
 	var mini: Minimapa = hud.get_node("mini"); mini.tex = load(MAPA + "/mapa_grande.png"); mini.volta = Volta.ler(MAPA); mini.guia.preparar(trab.rede, mundo.info.ilhas); mini.tam = float(mundo.tam); mini.trab = trab
 	painel = Painel.new(); hud.add_child(painel); painel.preparar(self); mapa = MapaGrande.new(); mapa.visible = false; mapa.theme = Tema.criar(); ui.add_child(mapa); mapa.preparar(self); menus = Menus.new(); menus.visible = false; ui.add_child(menus); menus.preparar(self); ui.move_child(carrega, -1)
 	mini.org = mundo.org; mini.med = mundo.med
@@ -297,8 +297,8 @@ func _ceu() -> void:
 	# posicao do sol: latitude 41, declinacao de meia-estacao
 	var ha := (hora - 13.3) / 24.0 * TAU; var la := deg_to_rad(41); var de := deg_to_rad(6); var alt := asin(sin(la) * sin(de) + cos(la) * cos(de) * cos(ha)); var az := atan2(-sin(ha) * cos(de), cos(la) * sin(de) - sin(la) * cos(de) * cos(ha)); var ds := Vector3(sin(az) * cos(alt), sin(alt), -cos(az) * cos(alt)); var g := rad_to_deg(alt)
 	var dia := smoothstep(-8.0, 6.0, g); var nt := 1.0 - smoothstep(-6.0, 3.0, g); var por := exp(-pow((g - 2.0) / 9.0, 2)); var c_sol := Color(1, .96, .90).lerp(Color(1, .50, .22), clampf(1 - g / 22.0, 0, 1) * .85); var lua := ds.y < -.04; var dl := Vector3(.35, .75, .45).normalized() if lua else ds
-	sol.look_at_from_position(dl * 10, Vector3.ZERO, Vector3.UP if absf(dl.y) < .98 else Vector3.RIGHT); sol.light_color = Color(.55, .68, 1) if lua else c_sol; sol.light_energy = .12 * nt if lua else 3.0 * smoothstep(-1.0, 14.0, g)
-	var hz := Color(.60, .71, .84).lerp(Color(.95, .60, .38), por * .75) * dia + Color(.010, .013, .022) * nt; var ze := Color(.13, .29, .62).lerp(Color(.14, .18, .38), por * .6) * dia + Color(.003, .0045, .011) * nt; var e := amb.environment
+	sol.look_at_from_position(dl * 10, Vector3.ZERO, Vector3.UP if absf(dl.y) < .98 else Vector3.RIGHT); sol.light_color = Color(.55, .68, 1) if lua else c_sol; sol.light_energy = .17 * nt if lua else 3.0 * smoothstep(-1.0, 14.0, g)
+	var hz := Color(.60, .71, .84).lerp(Color(.95, .60, .38), por * .75) * dia + Color(.013, .017, .028) * nt; var ze := Color(.13, .29, .62).lerp(Color(.14, .18, .38), por * .6) * dia + Color(.0045, .0068, .0155) * nt; var e := amb.environment
 	for k in {zenite = ze, horizonte = hz, sol_cor = c_sol * maxf(dia, .02), escuro = nt, sol_dir = ds, nuvens = .46}.keys(): ceu_mat.set_shader_parameter(k, {zenite = ze, horizonte = hz, sol_cor = c_sol * maxf(dia, .02), escuro = nt, sol_dir = ds, nuvens = .46}[k])
 	e.ambient_light_energy = lerpf(1.45, 2.4, nt); e.fog_light_color = hz; e.fog_light_energy = 1.0; e.fog_density = lerpf(.00022, .0006, nt) + por * .00025; e.fog_sun_scatter = .15 * dia; e.volumetric_fog_density = lerpf(.0010, .0065, nt); e.volumetric_fog_albedo = Color(.9, .93, 1); e.tonemap_exposure = lerpf(1.0, 1.35, nt); mundo.luzes_publicas(carro.global_position, smoothstep(.35, .9, nt))
 
@@ -315,6 +315,7 @@ func aplicar() -> void:
 	mundo.raio = [700, 1000, 1400, 2000][q]; mundo.densidade_erva([0, 95, 150, 190][q]); mundo.mat_imp.set_shader_parameter("fim", [700.0, 1000.0, 1500.0, 2200.0][q]); sol.directional_shadow_max_distance = [110, 170, 260, 340][q]; sol.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if q == 0 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS; RenderingServer.directional_shadow_atlas_set_size([2048, 3072, 4096, 6144][q], true); carro.sonda.visible = q >= 2; for l in carro.farois: l.shadow_enabled = q >= 1
 	var vs := DisplayServer.VSYNC_ENABLED if d.vsync else DisplayServer.VSYNC_DISABLED; if DisplayServer.window_get_vsync_mode() != vs: DisplayServer.window_set_vsync_mode(vs)
 	Engine.max_fps = 0; t_cad = -4; n_cad = 0; g_cad = 0; j_cad = 0; calma = 1; print("Graficos: qualidade %d, escala %d, automatico %s, vsync %s, ritmo %s" % [q, d.escala, d.ajuste, d.vsync, d.ritmo]); volumes(); ajudas(); transito.maximo = [0, 7, 14, 20][d.transito]; if q == 0: transito.maximo = mini(transito.maximo, 9)
+	if pessoas: pessoas.maximo = Pessoas.MAXIMO[q]
 ## os canais do carro e da rua leem d.vol_carro e d.vol_rua em som.gd, a cada imagem
 func volumes() -> void: AudioServer.lock(); AudioServer.set_bus_volume_db(0, linear_to_db(maxf(d.vol, .001))); AudioServer.unlock()
 ## ajudas a conducao: 0 completas, 1 desportivas (deixam derrapar e amparam), 2 desligadas
@@ -402,6 +403,7 @@ func _process(dt: float) -> void:
 		vis[0] = -vis[0]
 		if cam.tapada(vis): vis[0] = -vis[0]; cam.h_offset = 0
 	if no_inicio or menus.montra(): cam.orb = Vector2(vis[0] + sin(Time.get_ticks_msec() / 9000.0) * vis[1], vis[2]); cam.orb_t = 1
+	CaixaNegra.fase = "pessoas"; pessoas.passo(dt); CaixaNegra.fase = "ecra"
 	if esplanada.ativa(): esplanada.passo(dt)
 	elif operacao.filma(): operacao.camara(dt)
 	else: cam.passo(dt)

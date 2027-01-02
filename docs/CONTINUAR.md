@@ -1,5 +1,5 @@
 # Continuar o projeto
-Guia para quem pega no projeto, com ou sem Claude. Versão descrita: **0.43** (01/01/2027).
+Guia para quem pega no projeto, com ou sem Claude. Versão descrita: **0.44** (02/01/2027).
 
 ## 1. O que instalar
 | Programa | Versão | Para quê | Obrigatório |
@@ -41,11 +41,11 @@ Não são precisos conectores, chaves nem contas pagas.
 2. **Sacar o mapa.** São mais de 300 MB que mudam inteiros em cada versão, por isso estão noutro ramo:
 
        git clone --depth 1 --filter=blob:none --sparse -b dados-do-mapa https://github.com/Loldarisu/Vila-Maior-CIty.git dados-do-mapa
-       git -C dados-do-mapa sparse-checkout set 0.43
+       git -C dados-do-mapa sparse-checkout set 0.44
 
    Corre-os fora da pasta do projeto, para o mapa não ir parar a um commit. Assim só saca a versão precisa (cerca de 700 MB em disco, em vez de 2 GB com todas). Também podes sacar os quatro ZIP à mão, na página do ramo no GitHub.
 
-   Extrai todos os ZIP da pasta `0.43` para `jogo/mapas/`. Tem de ficar `jogo/mapas/vila_maior/mapa.json`. Os `.png.import` que já lá estão ficam como estão. O mapa tem de ser o da mesma versão do código. Em vez de o sacar podes gerá-lo (ponto 6).
+   Extrai todos os ZIP da pasta `0.44` para `jogo/mapas/`. Tem de ficar `jogo/mapas/vila_maior/mapa.json`. Os `.png.import` que já lá estão ficam como estão. O mapa tem de ser o da mesma versão do código. Em vez de o sacar podes gerá-lo (ponto 6).
 3. `godot --headless --path jogo --import`. A primeira vez demora até alguns minutos.
 4. `python tools/testar.py`. Têm de passar todos.
 5. Para jogar: abre `jogo/project.godot` no Godot e carrega em F5, ou `godot --path jogo`.
@@ -53,7 +53,7 @@ Não são precisos conectores, chaves nem contas pagas.
 **O que falta de propósito:** `jogo/texturas/placa_casas.png`, a placa da Rua de Gassamar 651 com a fotografia de uma pessoa. Foi autorizada só para o jogo. Sem ela a placa aparece só com letras e tudo o resto funciona. Quem publica a versão oficial tem o ficheiro; não o acrescentes ao repositório.
 
 ## 3. Onde está o quê
-- `jogo/codigo/`: o jogo, em GDScript. `principal.gd` liga tudo; `mundo.gd` carrega o mapa; `carro.gd` é a física; `mota_fisica.gd` e `mota.gd` a física e o desenho da moto; `transito.gd`, `carro_ia.gd` e `rival.gd` os outros carros; `garagem.gd` a lista de carros e melhorias; `locais.gd` oficinas, stands e bombas; `trabalhos.gd`, `turnos.gd` (os quatro trabalhos), `encomendas.gd` (missões das oficinas), `provas.gd`, `eventos.gd`, `missoes.gd` e `entregas.gd` o que há para fazer; `telemovel.gd` o telemóvel; `menus.gd`, `mapa.gd` e `painel.gd` os ecrãs.
+- `jogo/codigo/`: o jogo, em GDScript. `principal.gd` liga tudo; `mundo.gd` carrega o mapa; `carro.gd` é a física; `mota_fisica.gd` e `mota.gd` a física e o desenho da moto; `transito.gd`, `carro_ia.gd` e `rival.gd` os outros carros; `garagem.gd` a lista de carros e melhorias; `locais.gd` oficinas, stands e bombas; `trabalhos.gd`, `turnos.gd` (os quatro trabalhos), `clientes.gd` (quem aparece neles), `carreira.gd` (avaliação, bónus e níveis), `encomendas.gd` (missões das oficinas), `provas.gd`, `eventos.gd`, `missoes.gd` e `entregas.gd` o que há para fazer; `telemovel.gd` o telemóvel; `menus.gd`, `mapa.gd` e `painel.gd` os ecrãs.
 - `jogo/carros/NOME/`: modelo `.glb`, peças e `dados.json` com a física.
 - `jogo/testes/`: testes automáticos. Cada `func` de `teste.gd` é um teste.
 - `tools/`: Python que gera o mapa, os carros e os sons. `dados/`: dados de origem do mapa. `mapas/vila_maior.json`: a configuração.
@@ -62,6 +62,7 @@ Não são precisos conectores, chaves nem contas pagas.
 O código tem linhas compridas e poucos comentários, em português. Segue o estilo do ficheiro.
 
 ## 4. Ponto de situação
+**A 0.44 (02/01/2027)** traz pessoas com rotinas e horários nas lojas e cafés (`pessoas.gd`, `gente.gd`, `horarios.gd`), 15 modelos novos no trânsito (`frota.gd`), trânsito que respeita STOP, prioridades e cruzamentos, carro de cantos redondos que já não fica preso em toques de raspão, níveis e estrelas nos trabalhos (`carreira.gd`, `clientes.gd`), candeeiros em todo o mapa (`noite.gd`) e carros parados, sinais e contentores nas ruas (`recheio.gd`, `tools/povoar.py`). **O mapa é novo**, na pasta `0.44` do ramo `dados-do-mapa`.
 **A 0.43 (01/01/2027)** é uma revisão da 0.42, sem recomeçar nada: a casa do taxista no sítio certo, com um táxi dentro do portão, e táxi a qualquer hora; a Graça a servir no Ritual e o Fernando Chivinha no Docinho; muros direitos e ligados, larguras das ruas sem saltos, entroncamentos sem barriga e paragens livres (`tools/muros.py`, `alinha.py`, `paragens.py`); fachadas de casas, pavilhões e lojas melhores; a saída do estádio de Lobão sem degrau. Teste novo `percorre`: o carro faz todas as ruas do mapa. **O mapa é novo** e vai para a pasta `0.43` do ramo `dados-do-mapa`; o da `0.42` não serve.
 **A 0.42 (31/12/2026)** traz as missões das oficinas, quatro trabalhos novos, nomes das bombas, stands e oficinas, dois radares noutro sítio, o Civic com pintura à escolha, o BMW 118d F20, muitos sítios refeitos, o Jardim Bar com finos e operação stop, e passeios e entradas ligados à rua (`tools/assenta.py`). **O mapa é novo** e está na pasta `0.42` do ramo `dados-do-mapa`; o da `0.41` não serve. Pormenores no topo de `docs/TESTES_E_LIMITACOES.md`.
 A 0.41 traz o Canidio como Honda Civic EG6, gravações reais no motor de doze veículos, o travão de estacionamento, o fumo dos Golf, o café no Ritual e no Docinho, as bombas da Avenida do Eleito Local, as autoestradas com as faixas certas e divisória de betão, as grades azuis nas pontes, a zona da rotunda do barco com a Doce Alvorada, a ligação entre estrada, passeio e entradas, e a terra fora das pontes. O mapa é novo e está na pasta `0.41` do ramo `dados-do-mapa`; o da `0.40` não serve.
@@ -84,16 +85,16 @@ A 0.35 refez a casa 74 e a Travessa do Larvão e trouxe as matrículas no telem�
 
 ### Erros conhecidos
 - **Imagem parada a conduzir, com o som a continuar.** Aconteceu algumas vezes entre a 0.10 e a 0.15, em placas NVIDIA com Vulkan. Voltou a acontecer na 0.25: o relatório do Windows mostra o fio principal preso dentro do `nvoglv64.dll`, o programa da placa NVIDIA. Por isso, desde a 0.26 o jogo abre em DirectX 12 e o Vulkan fica como opção nas Definições. O jogo guarda e reabre sozinho ao fim de uns 15 segundos. Ver `notas/conducao.md` antes de mexer em malhas, materiais ou tarefas paralelas.
-- `choques`: a 220 km/h, 1 ou 2 carros batidos em 80 sobem demais. Visto num dos sítios: é uma encosta a descer.
+- `choques`: a 220 km/h, 1 ou 2 carros batidos em 80 sobem demais. Visto num dos sítios: é uma encosta a descer. Não aconteceu na 0.44.
 - `mota mundo xf17`: a mota fica às vezes presa em 2 das 40 quedas ao acaso (o limite do teste é 1).
-- `percorre`: 71 sítios onde o carro toca ou fica preso, quase todos já assim na 0.42. Repetir um: `percorre 0 1 perto X,Z`. O mapa inteiro em 48 partes demora uma hora com 4 processos.
+- `percorre`: 21 sítios onde o carro toca ou fica preso, 16 deles em caminhos de terra. Repetir um: `percorre 0 1 perto X,Z`. O mapa inteiro em 48 partes demora uma hora com 4 processos.
 - Carros do trânsito tocam-se às vezes em cruzamentos apertados.
 - Melhorias que dependem de uma placa gráfica a sério (FPS, fluidez da pausa) estão por medir.
 
 ## 5. O que o dono do projeto quer
 **Ordem de prioridades do jogo:** fidelidade do mapa, gráficos, condução, desempenho, trabalhos e economia, corridas noturnas, personalização, expansão do mapa, extras.
 
-**Agora:** jogabilidade e qualidade do mapa. Trânsito, pessoas na rua e as missões antigas (`missoes.gd`) ficam para o fim: nesses só se corrigem erros que estraguem o jogo. Exceções pedidas por ele, que se fazem e testam: o telemóvel e as entregas do dealer (28/12/2026), as missões das oficinas e os quatro trabalhos (31/12/2026).
+**Agora:** jogabilidade e qualidade do mapa. Desde 01/01/2027 também as pessoas com rotinas, o trânsito, os trabalhos e a noite. As missões antigas (`missoes.gd`) ficam para o fim: nessas só se corrigem erros que estraguem o jogo. Exceções pedidas por ele, que se fazem e testam: o telemóvel e as entregas do dealer (28/12/2026), as missões das oficinas e os quatro trabalhos (31/12/2026).
 
 **Já decidido, não voltes a propor:**
 - O mapa fica com 7 x 7 km, sem crescer nem mudar de sítio. O que fica logo a seguir ao limite entra em faixas estreitas coladas (`tools/faixas.py`), aprovadas uma a uma pelo dono do projeto. Melhora-se Vila Maior e, desde 28/12/2026, também Canedo.
@@ -110,7 +111,7 @@ A 0.35 refez a casa 74 e a Travessa do Larvão e trouxe as matrículas no telem�
 
 **Forma de trabalhar:** versões pequenas e frequentes, que se possam jogar, e respostas curtas.
 
-**Ideias em aberto:** peões e trânsito mais vivo, compra de garagens pelo mapa, rivais com jantes variadas, mais relevo (precisa do LiDAR da DGT, grátis, com registo pessoal em cdd.dgterritorio.gov.pt).
+**Ideias em aberto:** compra de garagens pelo mapa, rivais com jantes variadas, mais relevo (precisa do LiDAR da DGT, grátis, com registo pessoal em cdd.dgterritorio.gov.pt).
 
 ## 6. Trabalhar
 ### Uma alteração

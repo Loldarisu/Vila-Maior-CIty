@@ -1,4 +1,4 @@
-REAL WORLD DRIVE - VILA MAIOR (protótipo 0.43)
+REAL WORLD DRIVE - VILA MAIOR (protótipo 0.44)
 =============================================
 
 COMO JOGAR
@@ -31,9 +31,12 @@ Não funciona a meio de trabalhos, provas ou da fuga à GNR. Desliga-se em Defin
   Trabalhos        quatro, pagam em dinheiro e reputação:
     Taxista        a qualquer hora, todos os dias. Começa em casa do Jorge, em Vila Maior; 4 clientes
     Refeições      19:00 às 02:00. A Uber Eats escreve-te no telemóvel; 3 entregas
-    Amazon Prime   07:00 às 20:00. Também por mensagem: roupa da Lilistore ou compras
+    Amazon Prime   09:00 às 20:00. Também por mensagem: roupa da Lilistore ou compras
     CTT            08:00 às 17:00. Começa no Ponto CTT de Canedo; 8 cartas
                    Quem já começou acaba o turno, mesmo depois da hora. Fica gravado a meio
+                   Há clientes com pressa, com calma, com paragens e viagens longas, e pedidos frágeis
+                   ou urgentes. Cada serviço dá estrelas, bónus ou descontos conforme conduzes. Cada
+                   trabalho tem cinco níveis: Telemóvel > Trabalhos > A tua carreira
   Corridas         de dia e, das 21:00 às 05:00, as noturnas
   Circuitos        de dia, três voltas contra adversários
   Eliminação       à noite: sai o último sempre que o tempo acaba
@@ -87,7 +90,8 @@ lugar e carrega em F.
 MISSÕES DAS OFICINAS: no início o Simão, o Socipais, o Tino, o Carlos e o Zé só reparam. O resto
 abre com missões: vai buscar a peça à loja que te indicarem e leva-a à oficina. No Simão e no
 Socipais são 4: a terceira abre as pinturas e a quarta as peças. No Carlos 3; no Tino e no Zé 5.
-As peças frágeis partem-se se bateres, e a missão repete-se.
+As peças frágeis partem-se se bateres, e a missão repete-se. Cada missão tem objetivos de bónus;
+falhar um só tira o bónus dele.
 O Honda Civic pode mudar de cor. A pintura branca, laranja e verde volta sempre de graça.
 O depósito esvazia mais depressa do que na realidade. Se acabares a gasolina, podes chamar o
 reboque; sem dinheiro, fica em dívida e desconta metade de cada pagamento.
@@ -113,6 +117,12 @@ Junto ao carro, F entra. R leva-te logo de volta ao carro. No mapa: "Sítios par
 
 Se beberes finos e pegares no carro, a GNR pode mandar-te parar pelo caminho. Encosta, espera pelo
 agente e entrega os documentos com F. Não há multa.
+
+PESSOAS, HORÁRIOS E TRÂNSITO
+As pessoas têm a sua rotina: café, trabalho, compras e regresso a casa. As lojas e os cafés têm
+horário; com o café fechado não te servem. À noite acendem-se os candeeiros, as janelas e as montras.
+Há mais carros de manhã e ao fim da tarde e quase nenhuns de madrugada. O trânsito para nos STOP, dá
+prioridade e contorna carros parados.
 
 MULTAS E RADARES
 Há cinco radares fixos, com placa antes e marcados no mapa. Acima de 55 km/h pagas de 30 a 200 €.

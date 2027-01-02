@@ -2,23 +2,34 @@ class_name Transito extends Node3D
 ## Transito: poucas dezenas de carros a volta do jogador, reciclados quando ficam longe. Cada um decide 12 vezes por segundo.
 class Civil extends CarroIA:
 	var malhas: Array[MeshInstance3D] = []; var luz := Vector3.ZERO; var no_ := 0; var fila := 0.0; var pressa := 1.0; var pc := 0; var passa := 0.0; var buz := 0.0; var pisca := 0.0; var avaria := false; var classe := 0; var cede := 0.0; var ignora: Object = null; var ignora_t := 0.0; var obst: Object = null; var folga := 0.0; var direito := true; var chega := Vector2.ZERO; var espera := false
+	var cruz: Array[Cruz] = []; var prox: Cruz; var contorna: Node3D; var parou := 0.0; var cheio := 0.0; var onda := 0.0      # cruzamentos do percurso e o proximo; o carro que esta a contornar; segundos parado num STOP
 	func retomar(t: Transform3D) -> bool:
 		if super.retomar(t): avaria = false; passa = 0; return true
 		avaria = true; return false
+## um cruzamento no caminho de um carro: onde fica, a importancia da rua por onde chega e da mais importante das que la se encontram
+class Cruz:
+	var p: Vector3; var s := 0.0; var no_ := 0; var minha := 2; var outra := 2; var meia := 3.0; var stop := false; var feito := false
 const COMP := 4.6
-const MODELOS := [["utilitario", Vector3(1, 1, 1), 1435.0, .60], ["utilitario", Vector3(.95, 1.07, .86), 1050.0, .56], ["utilitario", Vector3(1.05, 1.19, 1.05), 1700.0, .68], ["carrinha", Vector3(1, 1, 1), 1950.0, 0.0]]
-const CORES := [Color(.72, .72, .71), Color(.42, .43, .44), Color(.10, .105, .11), Color(.02, .02, .022), Color(.03, .07, .20), Color(.35, .02, .02), Color(.52, .50, .44), Color(.05, .12, .07)]
+## movimento ao longo do dia: de madrugada quase ninguem, pontas as 8:30 e as 18:00, almoco, serao calmo
+const HORAS := [[0.0, .16], [2.0, .08], [5.0, .08], [6.5, .35], [8.0, 1.0], [9.5, .85], [11.0, .70], [12.5, .90], [14.5, .70], [16.5, .85], [17.5, 1.0], [19.0, .95], [20.5, .60], [22.0, .36], [24.0, .16]]
+static func movimento(h: float) -> float:
+	h = fposmod(h, 24)
+	for i in HORAS.size() - 1: if h < HORAS[i + 1][0]: return remap(h, HORAS[i][0], HORAS[i + 1][0], HORAS[i][1], HORAS[i + 1][1])
+	return HORAS[0][1]
 const PRIOR := {motorway = 6, primary = 5, secondary = 4, tertiary = 3, unclassified = 2, residential = 2}
-var p; var rede: Rede; var carros: Array[Civil] = []; var saidas := {}; var maximo := 14; var ligado := true; var extras: Array = []; var rng := RandomNumberGenerator.new(); var malhas := {}; var mat: ShaderMaterial; var vez := 0; var t_nasce := 0.0; var focos: Array[SpotLight3D] = []; var buzina: AudioStreamPlayer3D; var us := 0; var np := 0; var batidas := 0
+var p; var rede: Rede; var carros: Array[Civil] = []; var saidas := {}; var maximo := 14; var ligado := true; var extras: Array = []; var rng := RandomNumberGenerator.new(); var vez := 0; var t_nasce := 0.0; var focos: Array[SpotLight3D] = []; var buzina: AudioStreamPlayer3D; var us := 0; var np := 0; var peoes: Node; var batidas := 0; var nos_cruz := {}; var stops: Array[Vector3] = []
 
 func preparar(principal) -> void:
 	p = principal; rede = p.trab.rede; rng.randomize()
 	for k in rede.arcos:
 		if not saidas.has(k.x): saidas[k.x] = []
 		saidas[k.x].append(k.y)
-	var cena: Node3D = load("res://carros/transito/transito.glb").instantiate(); mat = ShaderMaterial.new(); mat.shader = load("res://shaders/transito.gdshader")
-	for n in ["utilitario", "carrinha", "roda"]: malhas[n] = cena.find_child(n, true, false).mesh
-	cena.free()
+	for n in saidas:      # cruzamentos a serio: onde se encontram tres ou mais ramos por onde anda transito
+		var ramos := {}; var cima := 0; var larg := 0.0
+		for x in saidas[n]: var e: Dictionary = rede.est[rede.arcos[Vector2i(n, x)][0]]; if _conta(e): ramos[x] = true; cima = maxi(cima, PRIOR[e.c]); larg = maxf(larg, float(e.w))
+		if ramos.size() >= 3: nos_cruz[n] = [cima, larg * .5]
+	for a in p.mundo.info["adereços"]: if a.t == "stop": stops.append(Vector3(a.x, a.y, a.z))
+	Frota.preparar()
 	for i in 3: var l := SpotLight3D.new(); l.spot_range = 32; l.spot_angle = 33; l.light_energy = 6; l.light_color = Color(1, .96, .88); l.light_volumetric_fog_energy = .4; l.visible = false; add_child(l); focos.append(l)
 	buzina = AudioStreamPlayer3D.new(); buzina.stream = load("res://sons/buzina.wav"); buzina.unit_size = 9; buzina.volume_db = -6; buzina.pitch_scale = 1.08; add_child(buzina)
 
@@ -33,13 +44,15 @@ func _faixa(r: PackedVector3Array, e: Dictionary) -> PackedVector3Array:
 	return q
 var voltas := 0
 ## acrescenta ruas ao percurso ate ter 'comp' metros; escolhe o caminho em cada cruzamento, sem inversoes
-func _estender(pt: PackedVector3Array, vm: PackedFloat32Array, no_: int, de: int, comp: float) -> Array:
-	var L := 0.0; voltas = 0
+func _estender(pt: PackedVector3Array, vm: PackedFloat32Array, no_: int, de: int, comp: float, minha := 0) -> Array:
+	var L := 0.0; voltas = 0; novos = []
 	while L < comp and voltas < 5000:
 		voltas += 1
 		var ops: Array = saidas.get(no_, []).filter(func(x): return x != de and _conta(rede.est[rede.arcos[Vector2i(no_, x)][0]]))
 		if ops.is_empty(): break
 		var pesos := ops.map(func(x): return float(PRIOR[rede.est[rede.arcos[Vector2i(no_, x)][0]].c]) ** 1.6); var x: int = ops[rng.rand_weighted(PackedFloat32Array(pesos))]; var a: Array = rede.qualquer(Vector2i(no_, x), rng); var e: Dictionary = rede.est[a[0]]; var tr := _faixa(rede._troco(a[0], a[1], a[2]), e)
+		if nos_cruz.has(no_): _cruzar(no_, minha if minha else int(PRIOR.get(e.c, 1)), pt)
+		minha = PRIOR.get(e.c, 1)
 		if pt.size() and tr.size() and pt.size() > 1:      # nas curvas apertadas tira o excesso das duas faixas
 			var u := (pt[-1] - pt[-2]).normalized()
 			while tr.size() > 1 and (tr[0] - pt[-1]).dot(u) < -.4 and tr[0].distance_to(pt[-1]) < 5: tr.remove_at(0)
@@ -47,29 +60,49 @@ func _estender(pt: PackedVector3Array, vm: PackedFloat32Array, no_: int, de: int
 			if pt.is_empty() or pt[-1].distance_to(q) > .6: L += pt[-1].distance_to(q) if pt.size() else 0.0; pt.append(q); vm.append(_vmax(e))
 		de = no_; no_ = x
 	return [no_, de]
-func _percurso(c: Civil, pt: PackedVector3Array, vm: PackedFloat32Array, no_: int, de: int) -> bool:
-	var f := _estender(pt, vm, no_, de, 420); c.no_ = f[0]; c.pc = f[1]
+var novos: Array[Cruz] = []
+func _cruzar(n: int, minha: int, pt: PackedVector3Array) -> void:
+	var k := Cruz.new(); k.no_ = n; k.p = rede.get_point_position(n); k.minha = minha; k.outra = nos_cruz[n][0]; k.meia = nos_cruz[n][1]; novos.append(k)
+	if pt.size() > 1 and minha <= k.outra:      # o sinal de STOP esta a direita de quem chega, a poucos metros do cruzamento
+		var u := k.p - pt[maxi(pt.size() - 4, 0)]; u.y = 0; u = u.normalized(); var ld := u.cross(Vector3.UP)
+		for q in stops: var g := q - k.p; if absf(g.y) < 4 and g.dot(u) < 1 and g.dot(u) > -16 and g.dot(ld) > .5 and g.dot(ld) < 9: k.stop = true
+## distancia de cada cruzamento ao longo do percurso ja alisado
+func _medir_cruz(c: Civil) -> void:
+	var de := 0
+	for k in c.cruz:
+		var m := 1e9; var x := de
+		for i in range(de, c.pts.size()):
+			var d := c.pts[i].distance_squared_to(k.p)
+			if d < m: m = d; x = i
+			elif m < 400 and c.acum[i] > c.acum[x] + 60: break
+		k.s = c.acum[x]; de = x; if m > 400: k.feito = true
+func _percurso(c: Civil, pt: PackedVector3Array, vm: PackedFloat32Array, no_: int, de: int, minha := 0) -> bool:
+	var f := _estender(pt, vm, no_, de, 420, minha); c.no_ = f[0]; c.pc = f[1]; c.cruz = novos
 	if pt.size() < 2: return false
-	c.seguir(CarroIA.medir(pt, 2.6, vm, 2.2)); return c.acum[-1] > 60
+	c.seguir(CarroIA.medir(pt, 2.6, vm, 2.2)); c.prox = null; _medir_cruz(c); return c.acum[-1] > 60
+func _classe_em(de: int, no_: int) -> int: var a := Vector2i(de, no_); return PRIOR.get(rede.est[rede.arcos[a][0]].c, 2) if rede.arcos.has(a) else 0
 func _prolongar(c: Civil) -> bool:
 	var i := maxi(c.indice(c.s) - 3, 0); var pt := c.pts.slice(i); var vm := PackedFloat32Array(); var base := c.acum[i]
 	for k in pt.size(): vm.append(c.vel[i + k])
-	vm[-1] = 14; var n := pt.size(); var f := _estender(pt, vm, c.no_, c.pc, 300)
+	vm[-1] = 14; var n := pt.size(); var f := _estender(pt, vm, c.no_, c.pc, 300, _classe_em(c.pc, c.no_))
 	if pt.size() == n: return false
+	c.cruz = c.cruz.filter(func(x): return not x.feito and x.s > c.s - 20); c.cruz.append_array(novos)
 	c.no_ = f[0]; c.pc = f[1]; for k in n: vm[k] = maxf(vm[k], 12)
-	var e := c.s - base; c.seguir(CarroIA.medir(pt, 2.6, vm, 2.2)); c.s = clampf(e, 0, c.acum[-1]); return true
+	var e := c.s - base; c.seguir(CarroIA.medir(pt, 2.6, vm, 2.2)); c.s = clampf(e, 0, c.acum[-1]); _medir_cruz(c); return true
 
 # ------------------------------------------------------------------ nascer e reciclar
 func _novo_carro() -> Civil:
-	var c := Civil.new(); var cl := rng.rand_weighted(PackedFloat32Array([4, 3, 2.4, 1.6])); var m: Array = MODELOS[cl]; c.classe = cl; c.mundo = p.mundo; var van: bool = m[0] == "carrinha"; var e: Vector3 = m[1]; c.corpo(m[2], Vector3(1.9, 2.0, 5.0) if van else Vector3(1.76, 1.42, 4.25) * e)
-	c.raio = .322; vestir(c, cl)
-	c.visible = false; add_child(c); c.bateu.connect(func(f, _q): c.fila = 0; if f > .8: batidas += 1); return c
-## poe a carrocaria, as rodas e a cor num corpo: serve para os carros do transito e para os estacionados
-func vestir(no_: Node3D, cl: int) -> void:
-	var m: Array = MODELOS[cl]; var van: bool = m[0] == "carrinha"; var e: Vector3 = m[1]; var c := no_ as Civil; var pai: Node3D = c.casca if c else no_; var ch := MeshInstance3D.new(); ch.mesh = malhas[m[0]]; ch.scale = e; ch.material_override = mat; pai.add_child(ch); var pecas: Array[MeshInstance3D] = [ch]; var via := .80 if van else .775 * e.x; var ex := [1.79, 1.60] if van else [1.35 * e.z, 1.35 * e.z]
-	for i in 4: var r := MeshInstance3D.new(); r.mesh = malhas.roda; r.material_override = mat; r.position = Vector3(via if i % 2 else -via, .322, -ex[0] if i < 2 else ex[1]); no_.add_child(r); pecas.append(r); if c: c.rodas.append(r)
-	ch.set_instance_shader_parameter("cor", CORES[0] if van and rng.randf() < .7 else CORES[rng.rand_weighted(PackedFloat32Array([5, 4, 3, 3, 2, 1.6, 1, .8]))])
-	if c: c.malhas = pecas
+	var c := Civil.new(); var i := Frota.sortear(rng); var f: Dictionary = Frota.lista[i]; c.classe = 3 if Frota.carrinha(i) else 0; c.mundo = p.mundo; c.corpo(f.massa, Frota.medidas(i)); c.raio = f.raio
+	var v := Frota.vestir(c.casca, c, i, Frota.cor(rng, i), rng.randi() % 16, true); c.malhas = [v.casca]; c.rodas = v.rodas; Frota.brilho(v.casca)
+	c.visible = false; add_child(c); c.bateu.connect(func(f_, _q): c.fila = 0; if f_ > .8: batidas += 1); return c
+## veste um corpo que nao e do transito: estacionados, avariados, GNR. 'cl' e o numero que vem no mapa (3 = carrinha, o resto ligeiros); o modelo e a cor saem do sitio, para serem sempre os mesmos.
+## 'id' escolhe um modelo certo. Num CarroIA as rodas ficam soltas e a andar; nos outros corpos e uma malha so
+func vestir(no_: Node3D, cl: int, id := "") -> void:
+	var r := RandomNumberGenerator.new(); var q := no_.position; var pai := no_.get_parent() as Node3D
+	while pai and pai != self and not pai is Mundo: q += pai.position; pai = pai.get_parent() as Node3D
+	r.seed = hash(Vector3i((q * 10).round())) if q.length() > .1 else rng.randi(); var i := Frota.indice(id) if id != "" else Frota.sortear(r, 1 if cl == 3 else 0); var c := no_ as CarroIA
+	var v := Frota.vestir(c.casca if c else no_, no_, i, Frota.cor(r, i), r.randi() % 16, c != null)
+	if c: c.rodas = v.rodas; c.raio = Frota.lista[i].raio
 ## procura uma rua a 90-240 m, de preferencia fora da vista
 func _nascer(c: Civil, ini := false) -> bool:
 	var o: Vector3 = p.carro.global_position; var cam: Camera3D = p.cam
@@ -84,13 +117,14 @@ func _nascer(c: Civil, ini := false) -> bool:
 		if t.size() < 2: continue
 		var vm := PackedFloat32Array(); vm.resize(t.size()); vm.fill(_vmax(e)); var de := -1
 		for x in rede.nos[q.i]: if x[1] != f[1] and (x[0] <= q.k) != f[2]: de = x[1]
-		if not _percurso(c, t, vm, f[1], de): continue
+		if not _percurso(c, t, vm, f[1], de, PRIOR[e.c]): continue
+		c.contorna = null; c.parou = 0; c.onda = rng.randf() * TAU; c.suave = true; c.ac_a = 0
 		c.s = 1; c.lado = 0; c.solto = 0; c.forte = 0; c.avaria = false; c.passa = 0; c.fila = 0; c.cede = 0; c.collision_mask = 5; c.pressa = rng.randf_range(.86, 1.1); c.v = c.limite() * .8; c.alvo_v = c.v; c.freeze = false; c.colocar(); c.visible = true; c.set_physics_process(true); return true
 	return false
 func _guardar(c: Civil) -> void: c.visible = false; c.pts = PackedVector3Array(); c.freeze = true; c.global_position = Vector3(0, -900 - carros.find(c) * 5, 0)
 func densidade() -> int:
 	if not ligado: return 0
-	var h: float = p.hora; var k := .3 if h < 6 or h >= 23 else .6 if h < 7.5 or h >= 20.5 else 1.0 if h < 9.5 or (h > 16.5 and h < 19.5) else .8; return int(round(maximo * k))
+	return maxi(1, roundi(maximo * movimento(p.hora))) if maximo > 0 else 0
 func ligar(v: bool) -> void:
 	ligado = v
 	if not v: for c in carros: if c.visible: _guardar(c)
@@ -106,16 +140,32 @@ func passo(dt: float) -> void:
 		t_nasce = .25; var n := 0
 		for c in ativos:
 			var d: float = c.global_position.distance_to(o)
-			if d > 300 or (c.avaria and d > 120) or c.global_position.y < o.y - 400: _guardar(c)
+			if d > 300 or (c.avaria and (d > 120 or d > 45 and not p.cam.is_position_in_frustum(c.global_position + Vector3.UP))) or c.global_position.y < o.y - 400: _guardar(c)
 			else: n += 1
 		if n < densidade():
 			for c in carros: if not c.visible: _nascer(c); break
 			if carros.size() < maximo and not carros.any(func(c): return not c.visible): carros.append(_novo_carro())
 	for i in ativos.size(): if (vez + i) % 10 == 0 and ativos[i].visible: _decidir(ativos[i], ativos, dt * 10)
 	us += Time.get_ticks_usec() - t0
+## o proximo cruzamento: abranda quando vem de uma rua menos importante, para no STOP e nao entra se do outro lado nao ha lugar para sair. Devolve a velocidade e os metros ate onde tem de parar
+func _no_cruzamento(c: Civil, alvo: float, livre: float, vf: float, obst: Object, dt: float) -> Vector2:
+	if c.prox == null or c.prox.feito or c.s > c.prox.s + c.prox.meia + COMP * .5:
+		c.prox = null; c.parou = 0; c.cheio = 0
+		for k in c.cruz: if not k.feito and c.s < k.s + k.meia + COMP * .5: c.prox = k; break
+	var k := c.prox
+	if k == null or k.s - c.s > 90: return Vector2(alvo, 1e9)
+	var linha := k.s - k.meia - 1.2 - COMP * .5 - c.s; var para := 1e9      # metros que a frente do carro ainda pode andar sem entrar
+	if linha < -.8: return Vector2(alvo, para)
+	if k.minha < k.outra: alvo = minf(alvo, sqrt(4.2 * 4.2 + 2 * 1.9 * maxf(linha, 0)))
+	elif k.minha <= 2: alvo = minf(alvo, sqrt(64.0 + 2 * 1.9 * maxf(linha, 0)))      # ruas iguais: vale a direita, por isso passa-se com cuidado
+	if k.stop and c.parou < .9:
+		para = maxf(linha, .0); if linha < 2.8 and c.v < .4: c.parou += dt
+	if c.passa <= 0 and c.cheio < (16.0 if obst == p.carro else 9.0) and (obst is Civil and obst.v < 1.5 and not obst.avaria or obst == p.carro and p.carro.linear_velocity.length() < 1.5) and livre > linha and c.s + livre < k.s + k.meia + 2.0:      # do outro lado nao ha lugar: espera ca atras, mas nao para sempre
+		para = minf(para, maxf(linha, 0)); if c.v < .5: c.cheio += dt
+	return Vector2(alvo, para)
 func _decidir(c: Civil, todos: Array, dt: float) -> void:
 	c.buz -= dt; var noite: float = p.mundo.noite; c.pisca = 0
-	if c.solto > 0: _luzes(c, noite, true); return
+	if c.solto > 0: c.espera = false; _luzes(c, noite, true); return
 	if c.acum[-1] - c.s < 110 and not _prolongar(c):
 		if c.acum[-1] - c.s < 12: 
 			if c.global_position.distance_to(p.carro.global_position) > 70 or not p.cam.is_position_in_frustum(c.global_position): _guardar(c); return
@@ -151,12 +201,21 @@ func _decidir(c: Civil, todos: Array, dt: float) -> void:
 	# semaforo: a linha de paragem conta como um carro parado; quem espera na fila nao se impacienta
 	var ds: float = minf(p.semaforos.distancia(c), p.portagens.distancia(c)) - 2.1; c.espera = ds < 1e8
 	if ds < livre: livre = ds; vf = 0; obst = null
-	elif livre < 14 and (obst is Civil and obst.espera or obst == jog and jog.linear_velocity.length() < 1.5 and _jogador_espera(todos)): c.espera = true
+	elif livre < 14 and (obst is Civil and obst.espera and not obst.avaria or obst == jog and jog.linear_velocity.length() < 1.5 and _jogador_espera(todos)): c.espera = true
+	var lc := _no_cruzamento(c, alvo, livre, vf, obst, dt); alvo = lc.x
+	var tras := obst == jog and c.cheio > 0 and lc.y < livre      # o jogador esta parado logo a seguir ao cruzamento: contorna-o daqui, sem ir tapar o meio
+	if lc.y < livre: livre = lc.y; vf = 0; obst = null; c.espera = not tras
+	var pes = peoes if peoes else p.get("pessoas"); var ap = pes.get("a_atravessar") if pes else null
+	if ap:      # alguem a atravessar: para antes, com calma
+		for q in ap:
+			var e := c.eixo(q)
+			if e.y < 1.5 or e.y > 9 + c.v * 2.6 or absf(q.y - c.global_position.y) > 4: continue
+			var cp := c.caminho(e.y); if Vector2(cp.x - q.x, cp.z - q.z).length() < 2.1 and e.y - 4.2 < livre: livre = maxf(e.y - 4.2, .3); vf = 0; obst = null; c.espera = true
 	if c.espera: c.cede = 0; c.fila = 0
 	if obst and vf < .5 and livre < 6 and not c.espera: c.cede += dt
 	elif c.v > 3: c.cede = maxf(0, c.cede - dt * 2)
 	if livre < 1e8:      # modelo de condutor inteligente: distancia de seguranca que depende da velocidade
-		var seg := (1.6 if obst != jog else 4.2) + c.v * 1.05 + c.v * (c.v - vf) / (2 * sqrt(c.ac * 3.0)); var a := c.ac * (1 - pow(c.v / maxf(alvo, .5), 4) - pow(maxf(seg, 0) / maxf(livre, .3), 2)); alvo = clampf(c.v + a * dt * 1.6, 0, alvo); if livre < 1.0: alvo = 0
+		var seg := (4.2 if obst == jog or obst is Civil and obst.avaria else 1.6) + c.v * 1.05 + c.v * (c.v - vf) / (2 * sqrt(c.ac * 3.0)); var a := c.ac * (1 - pow(c.v / maxf(alvo, .5), 4) - pow(maxf(seg, 0) / maxf(livre, .3), 2)); alvo = clampf(c.v + a * dt * 1.6, 0, alvo); if livre < 1.0: alvo = 0
 		c.tr = clampf(-a, 2, 8.5)
 	# dois carros a travarem-se um ao outro: passado um bocado, um deles segue
 	c.ignora_t -= dt
@@ -164,23 +223,27 @@ func _decidir(c: Civil, todos: Array, dt: float) -> void:
 	if c.ignora and c.ignora_t < 0: if is_instance_valid(c.ignora): c.remove_collision_exception_with(c.ignora)
 	if c.ignora_t < 0: c.ignora = null
 	if c.cede > 6 and obst is Civil and obst.v < .5 and obst.solto <= 0 and c.get_instance_id() < obst.get_instance_id(): c.ignora = obst; c.ignora_t = 7; c.cede = 0; c.add_collision_exception_with(obst)
-	# jogador parado a frente: espera, buzina e contorna quando a outra faixa esta livre
-	if obst == jog and jog.linear_velocity.length() < 1.5 and livre < 11 and not c.espera: c.fila += dt
+	# jogador ou carro acidentado, parado a frente: espera, buzina e contorna quando a outra faixa esta livre
+	var q: Node3D = jog
+	if c.passa > 0 and is_instance_valid(c.contorna): q = c.contorna
+	elif obst is Civil and obst.avaria: q = obst
+	if obst == q and q.linear_velocity.length() < 1.5 and livre < 11 and not c.espera: c.fila += dt
+	elif tras and c.passa <= 0: c.fila += dt
 	elif c.passa <= 0: c.fila = maxf(0, c.fila - dt)
-	if c.fila > 2.5 and c.buz < 0 and c.passa <= 0: _buzinar(c)
-	if c.fila > 4.0 and c.passa <= 0 and _outra_livre(c, todos): c.passa = 7
-	var e := c.eixo(jog.global_position); var fr := jog.linear_velocity.dot(c.dir)
+	if c.fila > 2.5 and c.buz < 0 and c.passa <= 0 and q == jog: _buzinar(c)
+	if c.fila > 4.0 and c.passa <= 0 and _outra_livre(c, todos, q): c.passa = 10 if tras else 7; c.contorna = q
+	var e := c.eixo(q.global_position); var fr := jog.linear_velocity.dot(c.dir)
 	if c.passa > 0:
 		c.passa -= dt; c.pisca = -1
-		if c.passa <= 0 and c.lat < -1 and jog.linear_velocity.length() < 1.5 and absf(e.y) < 6.5 and absf(e.x) < 4.5: c.passa = .5      # ainda ao lado do jogador: nao volta ja a faixa
-		c.lado = -2.55 - minf(absf(jog.global_transform.basis.z.dot(c._dir(c.s + clampf(e.y, -5, 12)).cross(Vector3.UP).normalized())) * 1.6, .7)      # numa curva ou atravessado, o jogador ocupa mais largura
-		alvo = (2.0 if e.y > 0 and e.y < 11 and absf(e.x) < 2.1 else 6.0) if obst == jog or obst == null else minf(alvo, 6.0)
-		if e.y < -7 or e.length() > 40: c.passa = 0; c.fila = 0
-	elif fr < -3 and e.y > 0 and e.y < 12 - fr * 2.2 and absf(e.x) < 2.4:      # o jogador vem de frente na faixa errada
+		if c.passa <= 0 and c.lat < -1 and q.linear_velocity.length() < 1.5 and absf(e.y) < 6.5 and absf(e.x) < 4.5: c.passa = .5      # ainda ao lado do jogador: nao volta ja a faixa
+		c.lado = -2.55 - minf(absf(q.global_transform.basis.z.dot(c._dir(c.s + clampf(e.y, -5, 12)).cross(Vector3.UP).normalized())) * 1.6, .7)      # numa curva ou atravessado, o jogador ocupa mais largura
+		alvo = (2.0 if e.y > 0 and e.y < 11 and absf(e.x) < 2.1 else 6.0) if obst == q or obst == null else minf(alvo, 6.0)
+		if e.y < -7 or e.length() > 40: c.passa = 0; c.fila = 0; c.contorna = null
+	elif q == jog and fr < -3 and e.y > 0 and e.y < 12 - fr * 2.2 and absf(e.x) < 2.4:      # o jogador vem de frente na faixa errada
 		c.lado = .75; alvo = minf(alvo, 4.0); c.tr = 7
 		if c.buz < 0: _buzinar(c)
-	elif jog.buzina and e.y < 0 and e.y > -25 and absf(e.x) < 4: c.lado = .7; alvo *= 1.12      # abre caminho a quem buzina atras
-	else: c.lado = 0.0
+	elif q == jog and jog.buzina and e.y < 0 and e.y > -25 and absf(e.x) < 4: c.lado = .7; alvo *= 1.12      # abre caminho a quem buzina atras
+	else: c.lado = sin(vez / 120.0 * .35 + c.onda) * .10      # ninguem vai sempre ao centimetro
 	if c.pisca == 0 and c.v < 13:
 		var u := c._dir(c.s + 4); var w := c._dir(minf(c.s + 24, c.acum[-1])); var an := u.signed_angle_to(w, Vector3.UP); if absf(an) > .6: c.pisca = -signf(an)
 	c.alvo_v = alvo; c.obst = obst; c.folga = livre; _luzes(c, noite, false)
@@ -204,16 +267,17 @@ func _livre_ate(_c: Civil, tapete: Array, cx: Array) -> float:
 func _primeiro(o: CarroIA, c: Civil, vd: Vector3) -> bool:
 	var r := vd.dot(c.dir.cross(Vector3.UP))
 	if o.solto > 0: return true
+	if o is Civil and o.prox and c.prox and o.prox.no_ == c.prox.no_ and o.prox.minha != c.prox.minha: return o.prox.minha > c.prox.minha      # quem vem na rua mais importante passa primeiro
 	if absf(r) > .35: return r < 0
 	if vd.dot(c.dir) > 0: return c.eixo(o.global_position).y > 0
 	var va := absf(c._dir(c.s + 14).dot(c.dir)); var vb := absf(o._dir(o.s + 14).dot(o.dir)); return vb > va if absf(va - vb) > .05 else o.get_instance_id() < c.get_instance_id()      # de frente: cede quem vai virar
 func _jogador_espera(todos: Array) -> bool:
 	var j: Carro = p.carro; var f := -j.global_transform.basis.z; if p.semaforos.espera(j.global_position, f) or p.portagens.espera(j.global_position): return true
 	return todos.any(func(o): var r: Vector3 = o.global_position - j.global_position; return o.espera and o.dir.dot(f) > .7 and r.dot(f) > 0 and r.length() < 10)
-func _outra_livre(c: Civil, todos: Array) -> bool:
+func _outra_livre(c: Civil, todos: Array, q: Node3D) -> bool:
 	var ate := 45.0 if c.fila < 12 else 28.0      # quem ja espera ha muito aceita um espaco mais curto
 	for o in todos:
-		if o == c: continue
+		if o == c or o == q: continue
 		var e := c.eixo(o.global_position); if e.y <= -4 or e.y >= ate or e.x >= -.8 or e.x <= -6: continue
 		if e.y > 13 and o.dir.dot(c.dir) > .5 and o.v > 2: continue      # vai para o mesmo lado e ja se afasta
 		if e.y > 24 and o.v < .5 and o.alvo_v < .5: continue      # parado la ao fundo
@@ -223,7 +287,7 @@ func _buzinar(c: Civil) -> void: c.buz = 3.5; if not buzina.playing and c.global
 func _luzes(c: Civil, noite: float, avaria: bool) -> void:
 	var on := fmod(vez / 120.0, .7) < .35; var x := Vector3(smoothstep(.2, .5, noite), 1.0 if c.alvo_v < c.v - .15 or c.v < .1 else 0.0, 0.0)
 	if on: x.z = c.pisca if not avaria else 0.0
-	if x != c.luz: c.luz = x; c.malhas[0].set_instance_shader_parameter("luz", x)
+	if x != c.luz: c.luz = x; Frota.luzes(c.malhas[0], x)
 func _process(dt: float) -> void:
 	if p == null or p.carro == null: return
 	var o: Vector3 = p.cam.global_position; var perto := []

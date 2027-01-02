@@ -108,7 +108,8 @@ func voltar() -> void:
 	if chamada.size(): chamada = {}; ir("contactos"); return
 	if confirma: confirma = false; _refazer(); return
 	if pagina == "oferta": ir("dealer"); return
-	if pagina == "servico": ir("trabalhos"); return
+	if pagina in ["servico", "carreira"]: ir("trabalhos"); return
+	if pagina == "oficio": ir("carreira"); return
 	if pagina == "casa": abrir(false); return
 	var i := APPS.map(func(a): return a[0]).find(pagina); ir("casa", maxi(i, 0))
 func _abrir_app(id: String) -> void:
@@ -137,6 +138,8 @@ func _da_pagina() -> Array:
 		"oferta": return _oferta()
 		"servico": return _servico()
 		"trabalhos": return _trabalhos()
+		"carreira": return _carreira()
+		"oficio": return _oficio()
 		"missoes": return _de_marcas(tr.marcas().filter(func(m): return m in tr.missoes.lista), ocup if ocup else "Não há missões a esta hora.")
 		"corridas": return _de_marcas(tr.marcas().filter(func(m): return m.t in Provas.TIPOS), ocup if ocup else "Não há provas a esta hora.")
 		"locais": return _de_marcas(tr.servicos + tr.lojas + tr.missoes.garagens.filter(func(g): return p.gar.tem_garagem(g.id)), "")
@@ -167,16 +170,30 @@ func _trabalhos() -> Array:
 	var a := tr.ativo
 	if a.size() and (a.t in Turnos.HORAS or a.t == "peca"):
 		var q: Dictionary = a.paragens[tr.etapa]; var r := [{k = "n", t = a.titulo, v = Trabalhos.eur(a.pag), s = q.passo}]
-		for i in range(1, a.paragens.size()): r.append({k = "e", t = a.paragens[i].nome, feito = i < tr.etapa, agora = i == tr.etapa})
+		for o in tr.carreira.linhas(): r.append({k = "l", t = o[0], v = "✓" if o[1] > 0 else "✗", cor = VERDE if o[1] > 0 else VERM})
+		for i in range(1, a.paragens.size()): if not a.paragens[i].get("surpresa", false) or i <= tr.etapa: r.append({k = "e", t = a.paragens[i].nome, feito = i < tr.etapa, agora = i == tr.etapa})
 		r.append({k = "b", t = "Mostrar no GPS", f = func(): _gps(q.p, q.nome)}); r.append({k = "b", t = "Carrega outra vez para desistir" if confirma else "Desistir", cor = VERM, fraco = not confirma, f = _desistir}); return r
 	if a.size(): return [{k = "t", t = "Acaba primeiro o que estás a fazer."}]
 	return tr.lista.map(func(m):
 		var ab := tr.aberto(m); var longe: bool = m.get("remoto", false)
-		return {k = "c", ic = m.t, t = m.titulo, s = (("Mensagem nova" if longe else "Começa " + _km(m)) if ab else "Das " + tr.horario(m)), d = Trabalhos.eur(m.pag), apagado = not ab, f = func(): servico = m.t; ir("servico")})
+		return {k = "c", ic = m.t, t = m.titulo, s = (("Mensagem nova" if longe else "Começa " + _km(m)) if ab else "Das " + tr.horario(m)), d = Trabalhos.eur(m.pag), apagado = not ab, f = func(): servico = m.t; ir("servico")}) + [{k = "c", ic = "taca", t = "A tua carreira", s = "Níveis, avaliações e ganhos", f = func(): ir("carreira")}]
+## estatisticas: o total em cima e um cartao por oficio, que abre os pormenores
+var oficio := ""
+func _carreira() -> Array:
+	var c := tr.carreira; var t := c.total()
+	return [{k = "n", t = "Ganho em trabalhos", v = Trabalhos.eur(t.ganho), s = "%d %s · %s" % [t.n, "trabalho" if t.n == 1 else "trabalhos", _quilometros(t.km * 1000)]}] + (Carreira.OFICIOS + ["peca"]).map(func(k): return {k = "c", ic = k, t = Carreira.NOME[k], s = "%s · nível %d" % [c.posto(k), c.nivel(k)] if k != "peca" else "%d feitas" % c.de(k).n if c.de(k).n != 1 else "1 feita", d = c.media(k) if k != "peca" else "", f = func(): oficio = k; ir("oficio")})
+func _oficio() -> Array:
+	var c := tr.carreira; var k := oficio; var d := c.de(k); var r := [{k = "l", t = "Feitos", v = str(d.n)}, {k = "l", t = "Quilómetros", v = _quilometros(d.km * 1000)}, {k = "l", t = "Ganho", v = Trabalhos.eur(d.ganho), cor = VERDE}]
+	if k == "peca":
+		for of in Encomendas.GRUPOS: var n: int = Encomendas.GRUPOS[of].grupos.reduce(func(a, g): return a + g.missoes.size(), 0); r.append({k = "l", t = Encomendas.quem(of), v = "%d de %d" % [n - tr.encomendas.total(of), n]})
+		return [{k = "t", t = "Missões das oficinas", cor = CLARO}] + r + [{k = "b", t = "Voltar", fraco = true, f = voltar}]
+	var n := c.nivel(k); r.append_array([{k = "l", t = "Avaliação média", v = c.media(k) + (" de 5" if d.avaliados else "")}, {k = "l", t = "Bons serviços seguidos", v = str(d.serie)}, {k = "l", t = "Melhor série", v = str(d.melhor)}, {k = "l", t = "Largados a meio", v = str(d.largados)}]); if n > 1: r.append({k = "l", t = "Aumento", v = "+%d %%" % roundi((c.aumento(k) - 1) * 100), cor = VERDE})
+	var falta: int = Carreira.PONTOS[n] - d.pts if n < Carreira.MAX_NIVEL else 0
+	return [{k = "r", t = c.posto(k), v = n, m = Carreira.MAX_NIVEL}] + r + [{k = "t", t = "Chegaste ao topo deste trabalho." if falta == 0 else "Faltam %d pontos para subires. Cada serviço com 4,5 ou mais vale 2." % falta if falta > 1 else "Falta 1 ponto para subires."}, {k = "b", t = "Voltar", fraco = true, f = voltar}]
 func _servico() -> Array:
 	var m := tr.turnos.oferta(servico); if m.is_empty(): return [{k = "t", t = "Este serviço já não está disponível."}]
-	var imp := tr.turnos.impede(m); var r := [{k = "n", t = m.titulo, v = Trabalhos.eur(m.pag), s = m.get("txt", Turnos.REGRA[m.t])}, {k = "l", t = "Percurso", v = _quilometros(m.dist)}, {k = "l", t = "Horário", v = tr.horario(m)}]
-	if m.get("remoto", false): for i in range(1, m.paragens.size()): r.append({k = "e", t = m.paragens[i].nome, feito = false, agora = i == 1})
+	var imp := tr.turnos.impede(m); var r := [{k = "n", t = m.titulo, v = Trabalhos.eur(m.pag), s = m.get("txt", Turnos.REGRA[m.t])}, {k = "l", t = "Percurso", v = _quilometros(m.dist)}, {k = "l", t = "Dificuldade", v = m.get("dif", "Fácil")}, {k = "l", t = "Horário", v = tr.horario(m)}]
+	if m.get("remoto", false): for i in range(1, m.paragens.size()): if not m.paragens[i].get("surpresa", false): r.append({k = "e", t = m.paragens[i].nome, feito = false, agora = i == 1})
 	if imp != "": r.append({k = "t", t = imp + ".", cor = VERM})
 	elif m.get("remoto", false): r.append({k = "b", t = "Aceitar", f = func(): if tr.turnos.aceitar(m): abrir(false); p.som.toque("premio")})
 	else: r.append({k = "b", t = "Ir para lá", f = func(): _gps(m.paragens[0].p, m.titulo)})
@@ -423,7 +440,7 @@ func _topo() -> void:
 	for i in 4: _caixa(c, Rect2(L - 98 + i * 7, 43 - i * 3.5, 5, 4 + i * 3.5), CLARO, 2)
 	_caixa(c, Rect2(L - 66, 33, 27, 14), Color.TRANSPARENT, 5, Color(1, 1, 1, .7), 2); _caixa(c, Rect2(L - 62, 37, 15, 6), VERDE, 2); _caixa(c, Rect2(L - 37, 37, 3, 6), Color(1, 1, 1, .7), 1); _caixa(c, Rect2(L / 2 - 62, A - 27, 124, 5), Color(1, 1, 1, .75), 3)
 	if pagina == "casa" or chamada.size(): return
-	var nome: String = "Entrega" if pagina == "oferta" else "Serviço" if pagina == "servico" else APPS.filter(func(a): return a[0] == pagina)[0][1]; c.draw_polyline(PackedVector2Array([Vector2(40, 82), Vector2(31, 91), Vector2(40, 100)]), Tema.REALCE, 3.5, true); _tx(c, Vector2(54, 102), nome, 31, CLARO, 2)
+	var nome: String = "Entrega" if pagina == "oferta" else "Serviço" if pagina == "servico" else "Carreira" if pagina == "carreira" else Carreira.NOME[oficio] if pagina == "oficio" else APPS.filter(func(a): return a[0] == pagina)[0][1]; c.draw_polyline(PackedVector2Array([Vector2(40, 82), Vector2(31, 91), Vector2(40, 100)]), Tema.REALCE, 3.5, true); _tx(c, Vector2(54, 102), nome, 31, CLARO, 2)
 	_tx(c, Vector2(L / 2, A - 46), "Cruz e A escolhem · B volta" if _comando else "Escreve no teclado · Enter guarda" if _a_escrever() else "Setas e Enter escolhem · Tab fecha", 15, Color(SUAVE, .8), 1, 1)
 
 # ------------------------------------------------------------------ desenho: paginas

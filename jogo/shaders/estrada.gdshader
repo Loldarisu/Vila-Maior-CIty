@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_back, diffuse_burley;
+#include "res://shaders/luz_rua.gdshaderinc"
 uniform int tipo = 1; // 1 alcatrao, 2 paralelo, 3 terra batida, 4 passeio, 5 lancil/betao
 uniform sampler2D alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D nrm : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -34,5 +35,6 @@ void fragment() {
 		a *= 0.72 + 0.5 * r.g; }     // calcada
 	else if (tipo == 5) { a = vec3(0.36, 0.355, 0.34) * (0.55 + 0.75 * r.g) * (0.85 + 0.3 * texture(ruido, p / 1.7).b); n = vec3(0.0, 0.0, 1.0); ro = 0.9; }
 	ALBEDO = a * 0.90; ROUGHNESS = ro; SPECULAR = sp;
+	EMISSION = ALBEDO * luz_da_rua((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, vec3(0.0, 1.0, 0.0), 0.0);
 	if (tipo != 5) { float k = (tipo == 1 ? 0.7 : 1.0) * (1.0 - smoothstep(10.0, 45.0, d)); vec3 wn = normalize(vec3(n.x * k, 0.0, n.y * k) + (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz); NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz); }
 }

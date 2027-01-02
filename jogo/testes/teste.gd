@@ -318,7 +318,7 @@ func transito(op) -> void:
 		ok("nao bate no jogador parado e contorna", tq[0] == 0 and pas, "aproximou-se a %.1f m" % mn)
 	c.repor(c.global_position + Vector3(0, .1, 0), 0); ok("sem nos orfaos", Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) <= orf + 2, Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 	# pancada: o jogador bate a 50 km/h num carro do transito
-	for x in tr.carros: if x.visible and x.v > 4 and x.acum[-1] - x.s > 60: v = x; break
+	for x in tr.carros: if x.visible and x.v > 4 and x.solto <= 0 and x.s > 12 and x.acum[-1] - x.s > 60 and x._dir(x.s - 9).dot(x._dir(x.s + 25)) > .98: v = x; break      # numa reta: numa curva o jogador, sem mexer no volante, passava ao lado
 	var d := v._dir(v.s); c.repor(v.caminho(-9) + Vector3(0, .1, 0), atan2(-d.x, -d.z)); c.reparar(); c.linear_velocity = d * (v.v + 13); for r in c.rodas: r.w = (v.v + 13) / c.d.raio
 	var v0 := v.v + 13; c.alvo_trav = 0; await passos(150); ok("pancada credivel por tras", c.dano > 0 and v.pancada >= 0 and c.vel < v0 - 2 and c.vel > -3 and v.global_transform.basis.y.y > .5, "%.0f para %.0f km/h, dano %.2f, outro a %.0f km/h" % [v0 * 3.6, c.vel * 3.6, c.dano, v.linear_velocity.length() * 3.6])
 
@@ -679,6 +679,7 @@ func policia(op) -> void: await load("res://testes/teste_policia.gd").new().corr
 func portagens(op) -> void: await load("res://testes/teste_portagens.gd").new().correr(self, op)
 func operacao(op) -> void: await load("res://testes/teste_operacao.gd").new().correr(self, op)
 func esplanada(op) -> void: await load("res://testes/teste_esplanada.gd").new().correr(self, op)
+func pessoas(op) -> void: await load("res://testes/teste_pessoas.gd").new().correr(self, op)
 func parque(op) -> void: await load("res://testes/teste_parque.gd").new().correr(self, op)
 func teclas(op) -> void: await load("res://testes/teste_teclas.gd").new().correr(self, op)
 func locais(op) -> void: await load("res://testes/teste_locais.gd").new().correr(self, op)
@@ -687,10 +688,18 @@ func guia(_op) -> void: await load("res://testes/teste_hud.gd").new().guia(self)
 func peso(_op) -> void: await load("res://testes/teste_hud.gd").new().peso(self)
 func ligacao(op) -> void: await load("res://testes/teste_ligacao.gd").new().correr(self, op)
 func desenho(op) -> void: await load("res://testes/teste_desenho.gd").new().correr(self, op)
+func frota(op) -> void: await load("res://testes/teste_frota.gd").new().correr(self, op)
 func lombas(op) -> void: await load("res://testes/teste_lombas.gd").new().correr(self, op)
 func ficha(_op) -> void: await load("res://testes/teste_hud.gd").new().ficha(self)
 func menusfoto(op) -> void: await load("res://testes/teste_hud.gd").new().menusfoto(self, op)
 func percorre(op) -> void: await load("res://testes/teste_percorre.gd").new().corre(self, op)
+func apertos(op) -> void: await load("res://testes/teste_apertos.gd").new().correr(self, op)
+func cruzamentos(op) -> void: await load("res://testes/teste_cruzamentos.gd").new().correr(self, op)
+func toques(op) -> void: await load("res://testes/teste_toques.gd").new().correr(self, op)
+func motapresa(op) -> void: await load("res://testes/teste_apertos.gd").new().motapresa(self, op)
+func troncos(op) -> void: await load("res://testes/teste_apertos.gd").new().troncos(self, op)
+func arvores(op) -> void: await load("res://testes/teste_apertos.gd").new().arvores(self, op)
+func oque(op) -> void: await load("res://testes/teste_apertos.gd").new().oque(self, op)
 func hud(op) -> void: await load("res://testes/teste_hud.gd").new().correr(self, op)
 func som(op) -> void: await load("res://testes/teste_som.gd").new().correr(self, op)
 func radio(op) -> void: await load("res://testes/teste_radio.gd").new().correr(self, op)
@@ -946,7 +955,7 @@ func semaforos(_op) -> void:
 	var s: Semaforos.Sinal = sm.sinais[0]; var lado: Vector3 = s.dir.cross(Vector3.UP); p.carro.repor(s.linha - s.dir * 3.2 + Vector3(0, .2, 0), atan2(-s.dir.x, -s.dir.z)); p.carro.alvo_trav = 1; await _carregado(s.linha); var c: Transito.Civil = tr.carros[0]; var pt := tr._faixa(tr.rede.tracar(s.linha - s.dir * 75, s.linha + s.dir * 25), tr.rede.est[tr.rede.perto(s.linha).i]); var vm := PackedFloat32Array(); vm.resize(pt.size()); vm.fill(13.0)
 	while sm._estado(s) == Semaforos.VERMELHO: sm.passo(.25)
 	while sm._estado(s) != Semaforos.VERMELHO: sm.passo(.25)
-	c.seguir(CarroIA.medir(pt, 2.6, vm, 2.2)); c.s = 8; c.no_ = -1; c.v = 8; c.fila = 0; c.cede = 0; c.passa = 0; c.buz = 0; c.freeze = false; c.colocar(); c.visible = true; c.set_physics_process(true); var mau := false; var n := 0
+	c.seguir(CarroIA.medir(pt, 2.6, vm, 2.2)); c.s = 8; c.no_ = -1; c.v = 8; c.fila = 0; c.cede = 0; c.passa = 0; c.buz = 0; c.freeze = false; c.colocar(); c.visible = true; c.set_physics_process(true); var mau := false; var n := 0; p.transito.buzina.stop()      # o som corre em tempo real e o teste muito mais depressa: uma buzinadela de antes ainda se ouvia aqui
 	while sm._estado(s) == Semaforos.VERMELHO: await passos(1); n += 1; mau = mau or c.passa > 0 or c.fila > .5 or p.transito.buzina.playing
 	ok("nao buzina nem ultrapassa o jogador no vermelho", not mau and c.v < .5 and n > 200, "%.1f s, folga %.1f m" % [n / 120.0, c.folga]); n = 0
 	while c.fila <= 2.5 and n < 1800: await passos(1); n += 1
@@ -1416,3 +1425,4 @@ func volta(op) -> void:
 	p.jogar(); var r: Dictionary = v.ruas.filter(func(x): return x.c in ["primary", "secondary"] and x.cores[0].a > .99 and absf(x.v[0].x) < 3700)[0]; var a: Vector2 = r.v[0]; var d: Vector2 = (r.v[mini(2, r.v.size() - 1)] - a).normalized(); a -= d * 70
 	p.carro.freeze = true; p.carro.global_transform = Transform3D(Basis(Vector3.UP, atan2(-d.x, -d.y)), Vector3(a.x, p.mundo.altura(a.x, a.y) + 1, a.y)); p.carro.reset_physics_interpolation(); for k in 8: await get_tree().process_frame
 	await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(op[0] + "/volta_mini.png"); p.carro.freeze = false; get_viewport().disable_3d = false
+func noite(op) -> void: await load("res://testes/teste_noite.gd").new().correr(self, op)

@@ -11,6 +11,9 @@ Se mexeres em `carro.gd`, corre estes testes antes e depois. `resposta` e `virag
 | Rali devia ser melhor na terra | chave `terra` em `dados.json` | `terra` |
 | Nitro fraco nos carros pequenos | parte igual mais cavalos fixos, em `garagem.gd` | `nitro` |
 | Carro batido perdia força demais | no máximo 15 %, só a partir de 40 % de danos à frente | `fisica` |
+| Carro colado a uma esquina ou a um muro por um toque de raspão | carroçaria de baixo com os cantos redondos (`Carro.boleada`) e menos atrito (.16). Não subas o nariz mais de 4 cm: com 10 cm o carro trepava muros baixos e ficava pendurado | `toques` |
+| Terra e paralelo abanavam demais | `_piso()`: o relevo miúdo sente-se menos com a velocidade | `toques`, `balanco` |
+| Direção lenta a responder | ritmos em `dirc` mais rápidos e amortecimento ao largar a direção | `resposta`, `viragem` |
 | A câmara desfazia todas as voltas dadas com o rato ao regressar | `passo()` em `camara.gd` guarda só a direção, entre -180° e 180° | `camara` |
 
 - **Moto** (`mota_fisica.gd`): não usa nada da física do carro. São duas rodas com mola própria; quem conduz pede uma curva, a moto deita-se até ao ângulo que a equilibra e é a inclinação que a faz virar. O equilíbrio (`_equilibrio`) é uma mola que nunca passa do alvo: não mexas nos ganhos sem correr `mota pista`. Testes: `mota modelo pista mundo jogo`; com `xf17` no fim usam a Famel em vez da KTM.
@@ -33,6 +36,10 @@ A imagem para dentro do desenho; as tarefas e o som continuam. Nunca foi repetid
 - O Godot 4.8 pode fechar-se (signal 11 no áudio) ao mudar volumes. Muda-os só com `Som.volume()` e dentro de `AudioServer.lock()`/`unlock()`, e não retires essa tranca de `som.gd` e `ambiente.gd`. A tranca só abre no fim da mistura e prende a imagem até lá: por isso os sons contínuos calados ficam parados (`Som.lacos`) e os volumes só mudam 60 vezes por segundo no carro e 30 na rua. `AudioServer.get_time_since_last_mix()` espera pela mesma tranca.
 - Soluços: `CaixaNegra.fase` soma o tempo de cada parte do jogo. O registo do jogador diz, de 2 em 2 s, a imagem mais demorada e de onde veio ("pior imagem"). `--teste=engasgos SEGUNDOS`, com `TRANS=2` para haver trânsito, mostra as 25 piores. Colisões entram repartidas (`Mundo._repartir`): o motor só as prepara ao entrarem no mundo.
 - Ecrãs em 2D: não redesenhes muitas linhas em cada imagem. O mapa aberto descia de 110 para 40 FPS por isso.
+- Trânsito nos cruzamentos (`_no_cruzamento`): cada carro leva a lista dos cruzamentos do seu percurso (`cruz`). Abranda ao chegar a uma rua mais importante, para nos STOP do mapa e não entra se do outro lado não couber. Essa espera tem um limite de tempo (`cheio`), para dois carros nunca ficarem à espera um do outro para sempre. Teste `cruzamentos`, com `SEMENTE=n`; `TRACO=1` diz quem ficou no meio e porquê.
+- Trânsito pela hora: tabela `HORAS` em `transito.gd`, multiplicada pelo máximo escolhido nas Definições.
+- Trânsito e pessoas: trava para os pontos de `p.pessoas.a_atravessar`, se existir.
+- Carro acidentado (`avaria`): os outros contornam-no como ao jogador parado; sai do mapa quando fica a mais de 45 m e fora da imagem.
 - Trânsito: quem cede para antes da zona de cruzamento; quem contorna o jogador só volta à faixa depois de o passar.
 - "Illegal instruction" ao fazer imagens sem placa gráfica: apaga `~/.cache/mesa_shader_cache`, que é de outro processador.
 - Não apagues `threaded_cull_minimum_instances=65536` de `project.godot`: sem ela, em primeiras aberturas em DirectX 12, os fios do motor prendiam a imagem 50 a 200 ms, com "preparar" alto e "placa" baixo. Mede sempre em primeiras aberturas (`tools/medir`): ao reabrir o problema não aparece.

@@ -5,14 +5,14 @@ const DIA := Vector2(7, 20); const NOITE := Vector2(21, 5)
 const LITRO := 1.75; const REPARAR := 1800.0; const REBOQUE := 40; const REBOQUE_KM := 10.0; const FIADO := 10.0; const LITROS_KM := 1.0      # euros por chamada e por km; litros que se metem mesmo sem dinheiro
 var p; var rede := Rede.new(); var dia := 1; var dinheiro := 500; var medalhas := {}; var feitos := 0; var vitorias := 0; var recordes := {}
 var lista: Array = []; var servicos: Array = []; var ativo := {}; var etapa := 0; var resta := 0.0; var destino := Vector3.INF; var destino_nome := ""; var rota := PackedVector3Array(); var t_rota := 0.0; var dano0 := 0.0
-var prova := Provas.new(); var missoes := Missoes.new(); var eventos := Eventos.new(); var entregas := Entregas.new(); var tele := Telemovel.new(); var encomendas := Encomendas.new(); var turnos := Turnos.new(); var lojas: Array = []; var feixes: Array[MeshInstance3D] = []; var mat := {}; var resultado := {}; var brusco := 0.0
+var prova := Provas.new(); var missoes := Missoes.new(); var eventos := Eventos.new(); var entregas := Entregas.new(); var tele := Telemovel.new(); var encomendas := Encomendas.new(); var turnos := Turnos.new(); var carreira := Carreira.new(); var lojas: Array = []; var feixes: Array[MeshInstance3D] = []; var mat := {}; var resultado := {}; var brusco := 0.0
 var provas: Array:
 	get: return prova.lista
 var fase: String:
 	get: return prova.fase
 
 func preparar(principal) -> void:
-	p = principal; rede.preparar(p.mundo.estradas, p.mundo.grelha_estr); add_child(prova); _servicos(); prova.preparar(p, self); eventos.preparar(p, self); add_child(missoes); missoes.preparar(p, self); add_child(entregas); entregas.preparar(p, self); encomendas.preparar(p, self); add_child(turnos); turnos.preparar(p, self); novo_dia(); missoes.novo_dia(); p.hud.add_child(tele); tele.preparar(p, self)
+	p = principal; rede.preparar(p.mundo.estradas, p.mundo.grelha_estr); add_child(prova); _servicos(); prova.preparar(p, self); eventos.preparar(p, self); add_child(missoes); missoes.preparar(p, self); add_child(entregas); entregas.preparar(p, self); encomendas.preparar(p, self); carreira.preparar(p, self); add_child(turnos); turnos.preparar(p, self); novo_dia(); missoes.novo_dia(); p.hud.add_child(tele); tele.preparar(p, self)
 	for i in 24: var m := MeshInstance3D.new(); var c := CylinderMesh.new(); c.top_radius = 3.2; c.bottom_radius = 3.2; c.height = 14; c.cap_top = false; c.cap_bottom = false; c.radial_segments = 24; m.mesh = c; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.visible = false; add_child(m); feixes.append(m)
 func de_dia() -> bool: return p.hora >= DIA.x and p.hora < DIA.y
 func de_noite() -> bool: return p.hora >= NOITE.x or p.hora < NOITE.y
@@ -125,7 +125,7 @@ func desistir() -> void:
 	if ativo.is_empty(): return
 	if ativo.t == "fuga": missoes.perseguicao.parar()
 	if ativo.t == "dealer": entregas.desistiu()
-	_limpar(); aviso.emit("Desististe")
+	var diz := carreira.largou(ativo); _limpar(); aviso.emit(diz)
 func _limpar() -> void: prova.limpar(); missoes.limpar(); entregas.limpar(); ativo = {}; limpar_destino(); p.carro.freeze = p.parado()
 var _res := 2
 ## avisa uma vez quando entra na reserva e outra quando acaba
@@ -143,30 +143,35 @@ func passo(dt: float) -> void:
 	_feixes()
 ## um trabalho ou uma missao de oficina: conta desde a paragem 1, com o tempo de cada troco
 func iniciar_trabalho(m: Dictionary) -> void:
-	resultado = {}; ativo = m.duplicate(true); ativo.gorj = 0.0; ativo.corte = 0.0; dano0 = p.carro.dano; brusco = 0; _seguinte(1); aviso.emit(m.titulo)
+	resultado = {}; ativo = m.duplicate(true); ativo.gorj = 0.0; ativo.corte = 0.0; dano0 = p.carro.dano; brusco = 0; carreira.comecar_troco(); _seguinte(1); aviso.emit(m.titulo)
 	if m.get("remoto", false): resta = maxf(resta, dist_rota() / 9.0 + 60); ativo.paragens[1].tempo = resta      # aceite pelo telemovel: conta o caminho desde onde se esta
 func _seguinte(e: int) -> void: etapa = e; var q: Dictionary = ativo.paragens[e]; resta = float(q.tempo); ir_para(q.p, q.nome)
 func _passo_trabalho(dt: float) -> void:
-	resta -= dt; if ativo.t == "taxi" and p.carro.acel_g.length() > .75: brusco += dt
+	resta -= dt; carreira.sentir(dt); if ativo.t == "peca": encomendas.vigiar(ativo)
 	if encomendas.partiu(ativo): encomendas.estragou(ativo); _limpar(); p.gravar(); return
 	var q: Dictionary = ativo.paragens[etapa]
 	if q.p.distance_to(p.carro.global_position) >= 9 or absf(p.carro.vel) >= 1: return
-	if q.has("fala"): missoes.dizer(q.quem, q.fala)
-	var n: int = maxi(1, ativo.paragens.filter(func(x): return x.get("fecha", false)).size()); var parte: float = ativo.pag / float(n)
-	if q.get("fecha", false) or etapa == ativo.paragens.size() - 1:
+	var n: int = maxi(1, ativo.paragens.filter(func(x): return x.get("fecha", false)).size()); var parte: float = q.get("vale", ativo.pag / float(n)); var diz: String = q.get("fala", "")
+	if ativo.t != "peca" and (q.get("fecha", false) or etapa == ativo.paragens.size() - 1): diz = carreira.fechar(q, parte)
+	elif etapa == ativo.paragens.size() - 1:
 		if resta > 0: ativo.gorj += parte * .3 * clampf(resta / q.tempo * 2, 0, 1)
 		else: ativo.corte += parte * minf(.4, -resta / q.tempo * .5)
+	if diz != "": missoes.dizer(q.quem, diz)
 	if etapa + 1 < ativo.paragens.size():
-		if q.get("fecha", false): var falta: int = ativo.paragens.slice(etapa + 1).filter(func(x): return x.get("fecha", false)).size(); aviso.emit("Feito! %s" % ("Falta 1" if falta == 1 else "Faltam %d" % falta))
-		_seguinte(etapa + 1); p.som.toque("passagem"); p.gravar()
+		if q.get("fecha", false): var falta: int = ativo.paragens.slice(etapa + 1).filter(func(x): return x.get("fecha", false) and not x.get("surpresa", false)).size(); aviso.emit("Mais uma paragem: %s" % ativo.paragens[etapa + 1].nome if falta == 0 else "Feito! %s" % ("Falta 1" if falta == 1 else "Faltam %d" % falta))
+		var sobra := resta; _seguinte(etapa + 1); if q.get("meio", false): resta += sobra      # a paragem pelo caminho nao recomeca o tempo do cliente
+		else: carreira.comecar_troco()
+		p.som.toque("passagem"); p.gravar()
 	else: _fim_trabalho()
 func _fim_trabalho() -> void:
-	var m := ativo; var dan := int(round(maxf(p.carro.dano - dano0, 0) * 600)); var gorj := maxi(0, int(m.gorj) - int(brusco * 12)); var pag := int(m.pag) - int(m.corte); var tot := maxi(0, pag + gorj - dan); var x: int = int(m.xp); feitos += 1; var li := [["Pagamento", eur(pag)], ["Gorjeta", eur(gorj)]]
+	var m := ativo; var dan := int(round(maxf(p.carro.dano - dano0, 0) * 600)); var gorj := int(m.gorj); var pag := maxi(0, int(m.pag) - int(round(m.corte))); var c: Dictionary = carreira.contas(m, pag) if m.t != "peca" else encomendas.contas(m); var tot := maxi(0, pag + gorj + int(c.extra) - dan); var x: int = int(c.xp); feitos += 1; var li := [["Pagamento" + (" (descontos %s)" % eur(-m.corte) if m.corte >= 1 else ""), eur(pag)], ["Gorjeta", eur(gorj)]]; li.append_array(c.linhas)
 	if dan > 0: li.append(["Danos", eur(-dan)])
 	li.append(["Reputação", "+%d" % x]); if m.t == "peca": li.append_array(encomendas.entregou(m))
-	li.append_array(_ganhar(tot, x, m.titulo)); resultado = {titulo = "Missão concluída" if m.t == "peca" else "Turno concluído" if m.t in ["taxi", "ctt"] else "Entregas concluídas", linhas = li, total = tot}; _limpar()
-	if m.t in Turnos.HORAS: turnos.acabou(m.t)
+	li.append_array(carreira.somar(m, tot, c.media)); li.append_array(_ganhar(tot, x, m.titulo)); resultado = {titulo = "Missão concluída" if m.t == "peca" else "Turno concluído" if m.t in ["taxi", "ctt"] else "Entregas concluídas", linhas = li, total = tot}; _limpar()
+	if m.t in Turnos.HORAS: turnos.acabou(m.t, m)
 	p.gravar()
+## a meio de um dos quatro trabalhos ou de uma missao de oficina
+func em_trabalho() -> bool: return ativo.size() > 0 and (ativo.t in Turnos.HORAS or ativo.t == "peca")
 ## um trabalho a meio tambem se grava: ao carregar continua na mesma paragem, com o mesmo tempo
 func _guardar_curso() -> Dictionary:
 	if ativo.is_empty() or not (ativo.t in Turnos.HORAS or ativo.t == "peca"): return {}
@@ -224,10 +229,10 @@ func _feixes() -> void:
 		if i < l.size(): feixes[i].global_position = l[i][0] + Vector3(0, 6.5, 0); feixes[i].scale = Vector3(l[i][2], 1, l[i][2]); feixes[i].material_override = _mat(l[i][1])
 
 # ------------------------------------------------------------------ gravacao
-func guardar() -> Dictionary: return {dia = dia, dinheiro = dinheiro, divida = divida, feitos = feitos, vitorias = vitorias, recordes = recordes, medalhas = medalhas, oficinas = encomendas.guardar(), turnos = turnos.guardar(), curso = _guardar_curso(), missoes = missoes.guardar(), eventos = eventos.guardar(), multas = p.policia.guardar(), dealer = entregas.guardar(), telemovel = tele.guardar()}
+func guardar() -> Dictionary: return {dia = dia, dinheiro = dinheiro, divida = divida, feitos = feitos, vitorias = vitorias, recordes = recordes, medalhas = medalhas, oficinas = encomendas.guardar(), turnos = turnos.guardar(), carreira = carreira.guardar(), curso = _guardar_curso(), missoes = missoes.guardar(), eventos = eventos.guardar(), multas = p.policia.guardar(), dealer = entregas.guardar(), telemovel = tele.guardar()}
 ## 'v' e a versao do jogo gravado: ate a 2 o dinheiro valia dez vezes menos
 func ler(j: Dictionary, v := 3) -> void:
 	_limpar(); missoes.arrumar(); resultado = {}; dia = int(j.get("dia", 1)); dinheiro = int(j.get("dinheiro", 500 if v > 2 else 50)) * (1 if v > 2 else 10); divida = maxi(0, int(j.get("divida", 0))); feitos = int(j.get("feitos", 0)); vitorias = int(j.get("vitorias", 0)); recordes = j.get("recordes", {}); medalhas = j.get("medalhas", {}); novo_dia()
 	missoes.ler(j.get("missoes", {})); eventos.ler(j.get("eventos", {})); p.policia.ler(j.get("multas", {}))
-	encomendas.ler(j.get("oficinas", {})); turnos.ler(j.get("turnos", {})); _ler_curso(j.get("curso", {}))      # ate a 0.41 nao havia: as oficinas comecam fechadas, mas o carro fica com o que tem
+	encomendas.ler(j.get("oficinas", {})); carreira.ler(j.get("carreira", {})); turnos.ler(j.get("turnos", {})); _ler_curso(j.get("curso", {}))      # ate a 0.41 nao havia: as oficinas comecam fechadas, mas o carro fica com o que tem
 	tele.ler(j.get("telemovel", {})); entregas.ler(j.get("dealer", {}))      # por fim: pode por uma entrega em curso
