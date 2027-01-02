@@ -1034,5 +1034,5 @@ for g, _ in bld: c_ = np.array(q(g.exterior.coords)); dr.polygon([tuple(v) for v
 for g, _ in bld: dr.polygon(q(g.exterior.coords), fill=(106, 114, 122))
 faixas.recorta(M_, im, f).save(OUT + '/mapa_grande.png'); import sitios, volta; sitios.escreve(M_, snap, at); volta.faz(CFG, BASE, OUT)
 if 'vila_maior' in str(OUT): import portas; portas.fazer(OUT)
-import povoar; povoar.faz(OUT)      # no fim: le o mapa pronto e os caminhos das portas
-log('pronto', json.dumps(STATS, ensure_ascii=False))
+log('pronto', json.dumps(STATS, ensure_ascii=False)); sys.stdout.flush()
+os.execv(sys.executable, [sys.executable, '-B', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'povoar.py'), str(OUT)])      # no fim: le o mapa pronto e os caminhos das portas. Toma o lugar deste programa, que tem 10 GB ocupados: com os dois ao mesmo tempo faltava memoria
