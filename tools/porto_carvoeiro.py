@@ -9,6 +9,7 @@ from referencias import X, _tampa, dentro
 from gassamar import lado
 from bar75 import _y, _anel, VIDRO
 from gaeta import _macico, _pano, _moldura_janela
+import muros
 from canedo_sitios import _arco, _banco, _candeeiro
 
 PEDRA, BETAO, LAJE, MAD, BR, ARDOSIA = (.66, .62, .54), (.60, .59, .56), (.74, .73, .70), (.20, .14, .10), (.86, .87, .87), (.13, .135, .15)
@@ -125,14 +126,22 @@ def _barco(m, p, d, tipo, cor):
     if tipo == 'lancha':
         face(D, [Q(0, -w[0], s[0]), Q(0, w[0], s[0]), Q(0, w[0] * .72, -.25), Q(0, -w[0] * .72, -.25)], (-d[0], 0, -d[1]), (*cor, .35)); z = .55 * q; caixa(D, r, .1, 1.6 * W - .1, .6, 1.1, z - .02, z + .02, (.35, .45, .5), .9, 'ftced'); e = Ref(p - d * (L / 2 + .3) - n * .16, p - d * (L / 2 + .3) + n * .16, y); caixa(D, e, 0, .32, .55, 1., -.22, .22, (.07, .07, .08), .4); caixa(D, e, .1, .22, -.3, .55, -.08, .08, (.12, .12, .13), .3)
         for g in (1, -1): face(D, [Q(5, g * w[5] * .9, s[5]), Q(8, 0, s[8]), Q(8, 0, s[8]), Q(5, 0, s[5] + .08)], (0, 1, 0), (*dentro_, .3))
+def _nos(m):
+    """Cruzamentos das vielas: 6 m sem muro, para o carro poder virar."""
+    n = {}
+    for r in m.roads:
+        if r.g.distance(TUDO) < 5:
+            for i, v in enumerate(r.v): n.setdefault(v, [r.xz[i], 0])[1] += 1 if i in (0, len(r.v) - 1) else 2
+    return [Point(p).buffer(6) for p, k in n.values() if k > 2 and any(r.g.distance(Point(p)) < .5 for r in ALDEIA)]
 def _muros(m):
     """Muros de pedra solta das ruas da aldeia: de suporte do lado da encosta, baixos do lado do rio. Param nas casas, no largo e nos cruzamentos."""
-    vias = shapely.union_all([r.g.buffer(r.w / 2 + .15) for r in m.roads if r.g.distance(TUDO) < 5]); casas = m.BU.intersection(TUDO).buffer(1.1); nao = shapely.union_all([vias, casas, LARGO.buffer(.6), CAIS.buffer(.5)])
+    vias = shapely.union_all([r.g.buffer(r.w / 2 + .15) for r in m.roads if r.g.distance(TUDO) < 5]); casas = m.BU.intersection(TUDO).buffer(1.1); nao = shapely.union_all([vias, casas, LARGO.buffer(.6), CAIS.buffer(.5), *_nos(m)])
+    folga = muros.folga([r for r in m.roads if r.g.distance(TUDO) < 5 and r.w < 6], .21)
     for r in ALDEIA:
         for g in (1, -1):
             s = np.arange(0, r.L, 2.8); x = np.c_[np.interp(s, r.t, r.xz[:, 0]), np.interp(s, r.t, r.xz[:, 1])]
             if len(s) < 3: continue
-            _, n = m.frame(x); e = x + n * g * (r.w / 2 + .55); h = np.array([_y(m, p) for p in x]); z = np.array([max(_y(m, p + k * g * 3.2), _y(m, p + k * g * 1.6)) for p, k in zip(e, n)]) - h; t = h + np.where(z > .7, np.clip(z + .35, 1., 2.6), .62)
+            _, n = m.frame(x); e = muros.afasta(x + n * g * (r.w / 2 + .55), folga); h = np.array([_y(m, p) for p in x]); z = np.array([max(_y(m, p + k * g * 3.2), _y(m, p + k * g * 1.6)) for p, k in zip(e, n)]) - h; t = h + np.where(z > .7, np.clip(z + .35, 1., 2.6), .62)
             for i in range(len(s) - 1):
                 if LineString([e[i], e[i + 1]]).intersects(nao) or z[i] < -.2 and i % 9 > 6: continue
                 _macico(m, e[i], e[i + 1], min(_y(m, e[i]), _y(m, e[i + 1]), h[i]) - .8, t[i], t[i + 1], PEDRA, .42, 'muro_pedra')

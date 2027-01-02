@@ -53,7 +53,7 @@ func _troco(rota: PackedVector3Array, lim: PackedFloat32Array, quem: Array) -> v
 	while s < fim - 7 and tt < lim_t:
 		t.olha = 2.6 if manobras else 5.0 if c.vel > 5 or ritmo > .5 else 3.6; s = t._piloto(c, prc, s, ritmo)      # depois de recuar, segue a rua de perto em vez de cortar a curva
 		if par > .8 and absf(c.vel) < .6: c.alvo_acel = clampf(par * .7, c.alvo_acel, 1.0); c.alvo_trav = 0      # numa subida, quem conduz carrega mais
-		if par > 2.2 and manobras < 4 and not await _recua(prc, s): manobras += 1; par = 0; continue
+		if par > 2.2 and absf(c.vel) < 1 and manobras < 4 and not await _recua(prc, s): manobras += 1; par = 0; antes = s - 3.0; continue      # volta atras cerca de 3 m: sem isto contava como parado enquanto recuperava o caminho
 		await t.passos(1); tt += DT; zz += 1; if c.get_contact_count(): ultimo = _onde()
 		if zz % 60 == 0 and m.pedidos.size(): m.actualizar(c.global_position, true); while m.pedidos.size(): await p.get_tree().process_frame
 		var g := c.global_position; var e: Dictionary = m.estradas[quem[0]]

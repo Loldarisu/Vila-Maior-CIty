@@ -71,7 +71,7 @@ def _estica(w, k, q):
     w.l = LineString(c)
 def fecha(m):
     """Tira os muros repetidos, fecha as falhas, constroi todos e so depois poe o que vai em cima deles."""
-    F = m.MUR; n0 = len(F); STR = shapely.STRtree; F.sort(key=lambda w: w.ordem); S = dict(repetidos_m=0., ligados_a_muro=0, ligados_a_casa=0, na_via_m=0.)
+    _curvas(m); F = m.MUR; n0 = len(F); STR = shapely.STRtree; F.sort(key=lambda w: w.ordem); S = dict(repetidos_m=0., ligados_a_muro=0, ligados_a_casa=0, na_via_m=0.)
     via = m.fidelidade.Partido(m, shapely.union_all([m.RALL.buffer(.12), m.SW.buffer(.02)])); T = STR([w.l for w in F]); novo = [None] * len(F)
     for i, w in enumerate(F):       # manda quem vem primeiro: visto na fotografia, frente, fonte, entre vizinhos
         ot = [novo[j] for j in T.query(w.l, predicate='dwithin', distance=.45) if j < i and novo[j] is not None]; l = w.l
@@ -116,6 +116,29 @@ def fecha(m):
     m.WV[:] = [w.l for w in F if w.ordem != 2]; m.WR[:] = [w.l for w in F if w.ordem == 2]; m.MUR_T = STR([w.l for w in F]); m.ADIAR = False
     for f in m.DEPOIS: f()
     m.DEPOIS.clear(); m.STATS['muros_revistos'] = {k: round(v) for k, v in S.items()}; m.log('muros revistos: %d pedidos, %d construidos, %s' % (n0, len(F), m.STATS['muros_revistos']))
+def folga(ruas, meio=.12):
+    """Zona onde nao pode haver muro: o alcatrao, 90 cm para cada lado e o canto de dentro das curvas, que o carro corta ao virar. 'meio' e metade da espessura do muro."""
+    return shapely.union_all([r.g.buffer(r.w / 2 + .9, cap_style=2) for r in ruas]).buffer(4, quad_segs=6).buffer(meio - 4, quad_segs=6)
+def afasta(c, z, maximo=2.):
+    """Empurra para a borda de 'z' os pontos que estao la dentro."""
+    c = np.array(c, float); P = shapely.points(c); k = np.flatnonzero(shapely.contains(z, P))
+    for i in k:
+        q = np.array(shapely.ops.nearest_points(z.boundary, P[i])[0].coords[0])
+        if np.hypot(*(q - c[i])) <= maximo: c[i] = q
+    return c
+def _curvas(m):
+    """Curvas apertadas onde o carro do jogador tocava nos muros (dados/medidas/curvas_apertadas.json, [x, z]): os muros sorteados recuam ate a folga. Perto dos portoes ficam onde estao."""
+    n = 0; port = shapely.MultiPoint(m.PORTAO_P) if m.PORTAO_P else Point(1e6, 1e6)
+    import referencias
+    for x, z in referencias.X(*(m.fidelidade.medidas(m, 'curvas_apertadas') or [[1e6, 1e6]])):
+        P = Point(x, z); R = [r for r in m.roads if r.cls not in ('motorway', 'track') and r.g.distance(P) < 14]
+        if not R: continue
+        Z = folga(R).intersection(P.buffer(13))
+        for w in m.MUR:
+            if w.l.distance(P) > 13 or not w.l.intersects(Z): continue
+            c = np.array(w.l.segmentize(.8).coords); q = afasta(c, Z); d = np.hypot(*(q - c).T); q = np.where((shapely.distance(port, shapely.points(c)) < 1.6)[:, None], c, q)
+            if d.max() > .05: w.l = LineString(q).simplify(.04); n += 1
+    m.log('muros afastados das curvas apertadas:', n)
 def berma(m):
     """Entre o alcatrao e o muro, nas ruas sem passeio, ficava uma tira de terra de largura incerta: passa a ser calcada rasa, com a largura certa."""
     w = [q.l.buffer(1.25, cap_style=2) for q in m.MUR if q.ordem < 2]

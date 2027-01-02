@@ -357,7 +357,21 @@ def sob_tabuleiros():
             ok = (d < r.w / 2 + 2.9) & (np.abs(ao) < 1) & ~(outra[I, J] & (H[I, J] - y[k] < 1.5) & (np.minimum(s[k] - a, b - s[k]) < 6) & (d > r.w / 2)); I, J, k, d = I[ok], J[ok], k[ok], d[ok]; f = np.minimum(s[k] - a, b - s[k])
             H[I, J] = np.minimum(H[I, J], y[k] + .03 - np.clip((f - 2.6) * .3, 0, .6)); q = (f < 2.6) & (d < r.w / 2 + 1.4) & (H[I, J] < y[k]) & (H[I, J] > y[k] - .6); H[I[q], J[q]] = y[k[q]]
     m_ = antes - H; STATS['terra_sobre_pontes_max_m'] = round(float(m_.max()), 2); log('terra acima das pontes: %d pontos descidos, maximo %.2f m' % ((m_ > .02).sum(), m_.max()))
+def encostos():
+    """Uma rua que entra a meio de uma ponte ficava abaixo da laje e o carro batia no degrau: o terreno sobe em rampa ate a altura do piso."""
+    f = []
+    for r in roads:
+        if r.cls == 'motorway' or len(r.t) < 2 or r.L < 12: continue
+        for e in (0, -1):
+            o = next((q for q in roads if q is not r and q.cls != 'motorway' and q.deck.any() and r.v[e] in q.v and q.deck[max(list(q.v).index(r.v[e]) - 2, 0):list(q.v).index(r.v[e]) + 3].any()), None)
+            if o is None or r.deck[e] or r.deck[1 if e == 0 else -2]: continue
+            s = np.arange(0, min(r.L, 24), .5); u = s if e == 0 else r.L - s; x, z = np.interp(u, r.t, r.xz[:, 0]), np.interp(u, r.t, r.xz[:, 1]); dl = shapely.distance(o.g, shapely.points(x, z)); k0 = int(np.argmax(dl > o.w / 2 + abas(o) + .6)); y0 = float(o.h[list(o.v).index(r.v[e])]) - .04; falta = y0 - float(bil(H, x[k0], z[k0]))
+            if k0 == 0 or not .1 < falta < .9: continue
+            y = y0 - np.maximum(s - s[k0] - 1, 0) * .08; q0, q1 = (int(np.clip((v - Z0) / G, 0, NZ - 1)) for v in (z.min() - 8, z.max() + 8)); p0, p1 = (int(np.clip((v - X0) / G, 0, NX - 1)) for v in (x.min() - 8, x.max() + 8)); I, J = np.mgrid[q0:q1 + 1, p0:p1 + 1]; I, J = I.ravel(), J.ravel()
+            d, k = cKDTree(np.c_[x, z]).query(np.c_[J * G + X0, I * G + Z0]); c = np.clip((r.w / 2 + 4 - d) / 2.6, 0, 1); H[I, J] += c * np.maximum(y[k] - H[I, J], 0); f.append((round(float(x[k0])), round(float(z[k0])), round(falta, 2)))
+    STATS['encostos_de_ponte'] = len(f); log('ruas encostadas ao piso de uma ponte:', len(f), f)
 if CFG.get('sob_tabuleiros', True): sob_tabuleiros()
+encostos()
 for r in roads: r.h = np.where(r.deck, r.h, bil(H, r.xz[:, 0], r.xz[:, 1]))
 for r, v, y in PONTAS: r.h[v] = max(r.h[v], y)       # a media dos quatro pontos a volta apanhava o buraco debaixo da ponte e a ponta ficava ate 30 cm abaixo da rua
 STATS['pavimento_alisado_max_m'] = round(float(np.abs(_dh[_m]).max()), 2); log('pavimento alisado: media %.3f m, p99 %.2f m, maximo %.2f m' % (np.abs(_dh[_m]).mean(), np.percentile(np.abs(_dh[_m]), 99), np.abs(_dh[_m]).max()))
