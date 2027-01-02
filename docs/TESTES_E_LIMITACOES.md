@@ -1,3 +1,16 @@
+# Versão 0.44 (02/01/2027): pessoas, trânsito, trabalhos e noite
+**O mapa muda**: o da 0.43 não serve.
+
+**Mudou**
+- Pessoas com rotinas (café, trabalho, compras, regresso a casa) e horários em todas as lojas e cafés. Com o café fechado não servem.
+- Trânsito e estacionados: 15 modelos reais, com matrículas inventadas, condutor nos que andam e luzes de noite. A GNR anda num Seat Leon. Param nos STOP, dão prioridade, não entram num cruzamento sem saída livre, contornam carros parados e param para quem atravessa. A quantidade muda com a hora.
+- Condução: a carroçaria tem cantos redondos e desliza num toque de raspão em vez de ficar presa; terra e paralelo abanam menos; a direção responde mais depressa.
+- Trabalhos: clientes e pedidos variados, estrelas, bónus e descontos, cinco níveis em cada trabalho e objetivos de bónus nas missões das oficinas.
+- Noite: 4495 candeeiros iluminam o mapa, e as janelas e as montras acendem conforme a hora.
+- Ruas: carros parados, contentores, sinais, entradas e decoração. Os sítios dessas peças são estimados, não são os reais.
+
+@@TESTES@@
+
 # Versão 0.43 (01/01/2027): revisão do jogo
 **O mapa muda**: o da 0.42 não serve. Nada foi recomeçado; é a 0.42 corrigida.
 

@@ -955,7 +955,7 @@ func semaforos(_op) -> void:
 	var s: Semaforos.Sinal = sm.sinais[0]; var lado: Vector3 = s.dir.cross(Vector3.UP); p.carro.repor(s.linha - s.dir * 3.2 + Vector3(0, .2, 0), atan2(-s.dir.x, -s.dir.z)); p.carro.alvo_trav = 1; await _carregado(s.linha); var c: Transito.Civil = tr.carros[0]; var pt := tr._faixa(tr.rede.tracar(s.linha - s.dir * 75, s.linha + s.dir * 25), tr.rede.est[tr.rede.perto(s.linha).i]); var vm := PackedFloat32Array(); vm.resize(pt.size()); vm.fill(13.0)
 	while sm._estado(s) == Semaforos.VERMELHO: sm.passo(.25)
 	while sm._estado(s) != Semaforos.VERMELHO: sm.passo(.25)
-	c.seguir(CarroIA.medir(pt, 2.6, vm, 2.2)); c.s = 8; c.no_ = -1; c.v = 8; c.fila = 0; c.cede = 0; c.passa = 0; c.buz = 0; c.freeze = false; c.colocar(); c.visible = true; c.set_physics_process(true); var mau := false; var n := 0
+	c.seguir(CarroIA.medir(pt, 2.6, vm, 2.2)); c.s = 8; c.no_ = -1; c.v = 8; c.fila = 0; c.cede = 0; c.passa = 0; c.buz = 0; c.freeze = false; c.colocar(); c.visible = true; c.set_physics_process(true); var mau := false; var n := 0; p.transito.buzina.stop()      # o som corre em tempo real e o teste muito mais depressa: uma buzinadela de antes ainda se ouvia aqui
 	while sm._estado(s) == Semaforos.VERMELHO: await passos(1); n += 1; mau = mau or c.passa > 0 or c.fila > .5 or p.transito.buzina.playing
 	ok("nao buzina nem ultrapassa o jogador no vermelho", not mau and c.v < .5 and n > 200, "%.1f s, folga %.1f m" % [n / 120.0, c.folga]); n = 0
 	while c.fila <= 2.5 and n < 1800: await passos(1); n += 1
