@@ -9,7 +9,18 @@
 - Noite: 4495 candeeiros iluminam o mapa, e as janelas e as montras acendem conforme a hora.
 - Ruas: carros parados, contentores, sinais, entradas e decoração. Os sítios dessas peças são estimados, não são os reais.
 
-@@TESTES@@
+**Testado na nuvem, em Linux e sem placa gráfica, no mapa final**
+- 137 de 137 testes, sem as missões antigas. `montagem` só passa sozinho, porque mede tempo (4,5 ms, o limite é 8).
+- Volta ao mapa a conduzir (`percorre`): 431 km, todas as ruas e caminhos, sem trânsito. 21 sítios onde o carro toca, cai ou fica preso; eram 71 na 0.43. 16 são caminhos de terra estreitos ou muito inclinados. Das 5 ruas, só a Rua Retorta (-2586, -1280) volta a tocar de leve quando se repete à parte; as outras quatro passam.
+- Peso: as casas e as ruas pesam o mesmo que na 0.43 (7,60 milhões de triângulos). As peças pequenas novas somam até 9 % nas zonas mais pesadas e só se desenham de perto. Os carros do trânsito pesam menos do que os antigos, e as pessoas somam cerca de 2,7 % no centro de Vila Maior.
+
+**Só se vê no PC:** FPS e pausas, sobretudo à noite e no centro de Vila Maior de manhã; o aspeto das pessoas e das luzes; a resposta nova da direção e o comando.
+
+**Limitações**
+- Numa bateria anterior o jogo fechou-se uma vez num teste, no fio do som. Dois sítios que mudavam o volume de um som ainda a tocar passaram a ter tranca. A causa não está provada; não voltou a acontecer.
+- `mota mundo xf17` falha às vezes (a mota fica presa em 2 de cerca de 40 quedas; o limite é 1). Já era assim.
+- 20 dos 143 letreiros não têm caminho guardado até à porta; alguns são repetidos da mesma loja.
+- Caminhos de terra íngremes de Rebordelo, Carvoeiro e Picôto: ainda se cai ou fica preso.
 
 # Versão 0.43 (01/01/2027): revisão do jogo
 **O mapa muda**: o da 0.42 não serve. Nada foi recomeçado; é a 0.42 corrigida.

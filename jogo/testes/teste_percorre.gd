@@ -67,7 +67,8 @@ func _troco(rota: PackedVector3Array, lim: PackedFloat32Array, quem: Array) -> v
 		var i: int = clampi(prc.acum.bsearch(s), 0, prc.pts.size() - 1); var d: float = Vector2(g.x - prc.pts[i].x, g.z - prc.pts[i].z).length()
 		if g.y < prc.pts[i].y - 2.5: _caso("QUEDA", _rua(g, quem), "%.1f m abaixo da rua" % (prc.pts[i].y - g.y)); adiante = maxf(s, adiante) + 20; s = minf(adiante, fim - 7); await _poe(prc, s); continue
 		if c.global_transform.basis.y.y < .3: _caso("CAPOTOU", _rua(g, quem)); adiante = maxf(s, adiante) + 20; s = minf(adiante, fim - 7); await _poe(prc, s); continue
-		if d > 9 and tt - fora > 5: fora = tt; _caso("FORA", _rua(g, quem), "%.0f m da faixa" % d)
+		var rumo := (prc.pts[mini(i + 1, prc.pts.size() - 1)] - prc.pts[maxi(i - 1, 0)]).normalized() as Vector3; var ao_lado := absf((g - prc.pts[i]).cross(rumo).y)      # so para o lado: enquanto o mapa carrega o carro anda uns metros sem o piloto contar
+		if ao_lado > 9 and tt - fora > 5: fora = tt; _caso("FORA", _rua(g, quem), "%.0f m da faixa" % d)
 		if s > antes + .5: manobras = 0 if s > antes + 9 else manobras; antes = s; par = 0
 		else: par += DT
 		if par > 6 or d > 25:

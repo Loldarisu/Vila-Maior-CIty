@@ -85,9 +85,9 @@ A 0.35 refez a casa 74 e a Travessa do Larvão e trouxe as matrículas no telem�
 
 ### Erros conhecidos
 - **Imagem parada a conduzir, com o som a continuar.** Aconteceu algumas vezes entre a 0.10 e a 0.15, em placas NVIDIA com Vulkan. Voltou a acontecer na 0.25: o relatório do Windows mostra o fio principal preso dentro do `nvoglv64.dll`, o programa da placa NVIDIA. Por isso, desde a 0.26 o jogo abre em DirectX 12 e o Vulkan fica como opção nas Definições. O jogo guarda e reabre sozinho ao fim de uns 15 segundos. Ver `notas/conducao.md` antes de mexer em malhas, materiais ou tarefas paralelas.
-- `choques`: a 220 km/h, 1 ou 2 carros batidos em 80 sobem demais. Visto num dos sítios: é uma encosta a descer.
+- `choques`: a 220 km/h, 1 ou 2 carros batidos em 80 sobem demais. Visto num dos sítios: é uma encosta a descer. Não aconteceu na 0.44.
 - `mota mundo xf17`: a mota fica às vezes presa em 2 das 40 quedas ao acaso (o limite do teste é 1).
-- `percorre`: 71 sítios onde o carro toca ou fica preso, quase todos já assim na 0.42. Repetir um: `percorre 0 1 perto X,Z`. O mapa inteiro em 48 partes demora uma hora com 4 processos.
+- `percorre`: 21 sítios onde o carro toca ou fica preso, 16 deles em caminhos de terra. Repetir um: `percorre 0 1 perto X,Z`. O mapa inteiro em 48 partes demora uma hora com 4 processos.
 - Carros do trânsito tocam-se às vezes em cruzamentos apertados.
 - Melhorias que dependem de uma placa gráfica a sério (FPS, fluidez da pausa) estão por medir.
 
