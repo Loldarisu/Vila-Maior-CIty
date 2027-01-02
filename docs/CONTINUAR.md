@@ -1,5 +1,5 @@
 # Continuar o projeto
-Guia para quem pega no projeto, com ou sem Claude. Versão descrita: **0.43** (01/01/2027).
+Guia para quem pega no projeto, com ou sem Claude. Versão descrita: **0.44** (02/01/2027).
 
 ## 1. O que instalar
 | Programa | Versão | Para quê | Obrigatório |
@@ -41,11 +41,11 @@ Não são precisos conectores, chaves nem contas pagas.
 2. **Sacar o mapa.** São mais de 300 MB que mudam inteiros em cada versão, por isso estão noutro ramo:
 
        git clone --depth 1 --filter=blob:none --sparse -b dados-do-mapa https://github.com/Loldarisu/Vila-Maior-CIty.git dados-do-mapa
-       git -C dados-do-mapa sparse-checkout set 0.43
+       git -C dados-do-mapa sparse-checkout set 0.44
 
    Corre-os fora da pasta do projeto, para o mapa não ir parar a um commit. Assim só saca a versão precisa (cerca de 700 MB em disco, em vez de 2 GB com todas). Também podes sacar os quatro ZIP à mão, na página do ramo no GitHub.
 
-   Extrai todos os ZIP da pasta `0.43` para `jogo/mapas/`. Tem de ficar `jogo/mapas/vila_maior/mapa.json`. Os `.png.import` que já lá estão ficam como estão. O mapa tem de ser o da mesma versão do código. Em vez de o sacar podes gerá-lo (ponto 6).
+   Extrai todos os ZIP da pasta `0.44` para `jogo/mapas/`. Tem de ficar `jogo/mapas/vila_maior/mapa.json`. Os `.png.import` que já lá estão ficam como estão. O mapa tem de ser o da mesma versão do código. Em vez de o sacar podes gerá-lo (ponto 6).
 3. `godot --headless --path jogo --import`. A primeira vez demora até alguns minutos.
 4. `python tools/testar.py`. Têm de passar todos.
 5. Para jogar: abre `jogo/project.godot` no Godot e carrega em F5, ou `godot --path jogo`.
